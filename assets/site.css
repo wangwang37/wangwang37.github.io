@@ -1,0 +1,47 @@
+/* 全站共用：顶部导航栏 + 站点首页。
+   颜色、字体等变量来自 coding-interview/assets/style.css（全站共用这一套主题），
+   所以每个页面都先引入那个文件，再引入本文件。 */
+:root { --sitenav-h: 40px; }
+
+/* ---------- 全站导航栏（所有页面最上方） ---------- */
+.sitenav {
+  position: sticky; top: 0; z-index: 32;
+  height: var(--sitenav-h);
+  display: flex; align-items: center; gap: 4px;
+  padding: 0 16px;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+  font-size: 14px; line-height: 1.2;
+  white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+}
+.sitenav::-webkit-scrollbar { display: none; }
+.sitenav a {
+  padding: 5px 12px; border-radius: 999px;
+  color: var(--text-soft); font-weight: 600;
+}
+.sitenav a:hover { color: var(--text); background: var(--bg-elev); text-decoration: none; }
+.sitenav a.active { color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 560px) {
+  .sitenav { padding: 0 8px; gap: 2px; }
+  .sitenav a { padding: 5px 10px; }
+}
+
+/* ---------- 站点首页 ---------- */
+main.home { margin: 0 auto; max-width: 860px; padding-top: 56px; }
+.home .hero h1 { font-size: 34px; margin-bottom: 6px; }
+.home .hero .lead { font-size: 18px; color: var(--text-soft); margin: 0; }
+.entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 32px; }
+.entry {
+  display: flex; flex-direction: column; gap: 6px;
+  border: 1px solid var(--border); border-radius: 14px; background: var(--bg-elev);
+  padding: 20px 22px; color: var(--text); box-shadow: var(--shadow);
+  transition: border-color .15s, transform .15s;
+}
+.entry:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-2px); }
+.entry-kicker { font-size: 13.5px; color: var(--accent); font-weight: 600; letter-spacing: .04em; }
+.entry-title { font-size: 22px; font-weight: 700; line-height: 1.4; }
+.entry-desc { font-size: 15.5px; color: var(--text-soft); flex: 1; }
+.entry-go { font-size: 14.5px; color: var(--accent); font-weight: 600; margin-top: 6px; }
+@media (max-width: 1000px) {
+  main.home { padding-top: 32px; }
+}
