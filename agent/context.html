@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上下文工程 · AI Agent 学习笔记</title>
+<meta name="description" content="上下文按「多久变一次」分层、长上下文该怎么用、Skills 和系统提示词的区别，以及记忆和知识的几种组织形式各适合什么。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../coding-interview/assets/style.css?v=5c457c52">
+<link rel="stylesheet" href="../assets/site.css?v=5c457c52">
+<link rel="stylesheet" href="assets/notes.css?v=5c457c52">
+</head>
+<body>
+<nav class="sitenav" aria-label="全站导航">
+  <a href="../index.html">首页</a><a href="../coding-interview/index.html">手撕代码</a><a href="../agent/index.html" class="active" aria-current="true">Agent 学习笔记</a>
+</nav>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">AI Agent 学习笔记</span><span class="short">Agent 笔记</span></a>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="笔记目录">
+<div class="nav-top">
+<a href="index.html">栏目首页</a>
+<a href="index.html#interview">面经题索引</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">笔记</div>
+<a href="memory.html"><span class="num">01</span><span class="t">记忆系统</span></a>
+<a href="context.html" class="active"><span class="num">02</span><span class="t">上下文工程</span></a>
+<div class="sub-toc"><a href="#layers">上下文分层</a><a href="#long-context">长上下文</a><a href="#skills">Skills 和系统提示词的区别</a><a href="#organize">记忆和知识怎么组织</a><a href="#reading">延伸阅读</a></div>
+<a href="rag.html"><span class="num">03</span><span class="t">RAG 与检索</span></a>
+<a href="compliance.html"><span class="num">04</span><span class="t">上线合规</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="note">
+<header class="p-head">
+  <div class="p-kicker">笔记 02</div>
+  <h1>上下文工程：分层、长上下文、Skills 和知识组织</h1>
+  <p class="lead">给模型看什么、按什么顺序放、放多少。这一篇讲上下文分层、长上下文、Skills 和系统提示词的区别，以及记忆和知识该怎么组织、组织形式怎样决定检索方式。</p>
+  <nav class="p-toc" aria-label="本页小节"><a href="#layers">上下文分层</a><a href="#long-context">长上下文</a><a href="#skills">Skills 和系统提示词的区别</a><a href="#organize">记忆和知识怎么组织</a><a href="#reading">延伸阅读</a></nav>
+</header>
+<div class="callout key">
+<div class="callout-title">一句话记住</div>
+<p>上下文分层就是：<strong>把要给模型看的东西，按"多久变一次、给谁看"分成几层，按顺序拼起来，每层有自己的预算和更新方式。</strong></p>
+<p>越稳定的层越往前放，前缀缓存的命中率最高。</p>
+</div>
+<section>
+<h2 id="layers">上下文分层</h2>
+<p>以我做的一个租房场景的 Agent 项目（数据为合成示例）为例，一次请求里给模型看的东西分 6 层：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>层</th>
+<th>内容</th>
+<th>多久变一次</th>
+<th>例子里怎么做</th>
+</tr></thead><tbody>
+<tr><td>1 规则层</td><td>角色、必须遵守的规则</td><td>发版才变</td><td>写在代码里的一组规则</td></tr>
+<tr><td>2 知识层</td><td>本楼信息 + 知识库（Wiki）页面</td><td>房东改资料才变</td><td>整份放进去，命中缓存；资料多了改成"常驻目录 + 按需检索"（见 <a href="rag.html#e2e">RAG 与检索</a>）</td></tr>
+<tr><td>3 用户层</td><td>身份 + 长期记忆</td><td>每个人不同</td><td>见<a href="memory.html#read">记忆系统 · 读取</a></td></tr>
+<tr><td>4 时间层</td><td>今天日期、两周的日期对照表</td><td>每天变</td><td>直接给对照表，不让模型自己算星期几（之前模型把"这周六"算错过一天）</td></tr>
+<tr><td>5 会话层</td><td>最近 10 轮对话 + 工具结果</td><td>每轮都变</td><td>超过 10 轮就裁掉旧的</td></tr>
+<tr><td>6 当前输入</td><td>用户这一句话</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p><strong>为什么越稳定越往前</strong>：大模型接口的前缀缓存只能命中"从开头起一模一样的部分"。规则和知识对同一栋楼的所有人都一样，放在最前面，每次请求都能命中缓存；身份、记忆、日期每个人每天都不同，放在后面，不影响前面的缓存。所以系统提示词通常分成两段：<strong>稳定前缀</strong>（第 1、2 层）和<strong>动态后缀</strong>（第 3、4 层）。例子里知识库整份放进稳定前缀时，缓存命中率是 95%。</p>
+</section>
+<section>
+<h2 id="long-context">长上下文</h2>
+<p>现在不少模型支持几十万到上百万 token 的上下文，但不能因此什么都往里塞：</p>
+<ol>
+<li><strong>贵，而且慢</strong></li>
+<li><strong>上下文越长，模型越容易漏看中间的内容</strong>（"lost in the middle"）。Chroma 的 Context Rot 研究（2025）也发现：输入越长越不稳，主题相近但不对的干扰内容伤害最大</li>
+</ol>
+<p>所以长上下文的正确用法是<strong>放得下就不检索</strong>（比如十几页的知识库整份放进去），而不是<strong>不加筛选地堆</strong>。上下文太长时，常见的办法有五种：</p>
+<ul>
+<li>裁掉旧消息</li>
+<li>把旧消息压缩成摘要</li>
+<li>把重要信息写进长期记忆或文件（见<a href="memory.html">记忆系统</a>）</li>
+<li>需要时再检索（见 <a href="rag.html">RAG 与检索</a>）</li>
+<li>把子任务交给子 Agent，只拿回结论</li>
+</ul>
+<div class="callout tip">
+<div class="callout-title">放得下也不一定最好</div>
+<p>"放得下就整份放"是很强的基线，但不是定论。例子里 12 页知识库整份放进去又准又便宜；后来换成"只放目录、每轮先自动检索一次"，在同一套题上反而更准。要不要检索，用评测决定，见<a href="#inject-or-retrieve">下面</a>。</p>
+</div>
+</section>
+<section>
+<h2 id="skills">Skills 和系统提示词的区别</h2>
+<div class="table-wrap"><table>
+<thead><tr>
+<th></th>
+<th>系统提示词</th>
+<th>Skill</th>
+</tr></thead><tbody>
+<tr><td>什么时候进上下文</td><td>每次请求都整份放进去</td><td>平时只有"名字 + 一句话描述"常驻；模型判断用得上时才加载完整内容</td></tr>
+<tr><td>能带什么</td><td>文字</td><td>说明文字，还可以附带脚本和参考资料</td></tr>
+<tr><td>装很多会怎样</td><td>提示词越来越长，每次请求都要带上</td><td>只多几行描述，不会撑爆上下文</td></tr>
+</tbody></table></div>
+<p>Skill 的这种做法叫<strong>渐进式披露</strong>：先让模型知道"有什么"，用到时再看"具体怎么做"。和知识库的"常驻目录 + 按需检索"是同一个思路（见 <a href="rag.html#why-retrieval">RAG 与检索 · 为什么还要做检索</a>）。</p>
+<p>怎么分：每次都必须遵守的规则和身份设定放系统提示词；只在某类任务里才用到的做法（比如"怎么处理某种表格""怎么写某类报告"）写成 Skill。</p>
+</section>
+<section>
+<h2 id="organize">记忆和知识怎么组织</h2>
+<p>外部的记忆和知识有好几种组织形式，没有统一答案，按数据形态选：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>组织形式</th>
+<th>怎么取</th>
+<th>适合什么</th>
+<th>例子</th>
+</tr></thead><tbody>
+<tr><td>结构化字段（用户画像）</td><td>直接读</td><td>字段固定、数量少</td><td>预算、户型、养宠</td></tr>
+<tr><td>条目集合</td><td>少就整份放；多了先过滤再按相似度检索</td><td>内容开放、会不断增长</td><td>每个用户的记忆条目（见<a href="memory.html#record">记忆系统</a>）</td></tr>
+<tr><td>结构化 Markdown 文档</td><td>整份放，或让 Agent 自己翻</td><td>要给人读、给人改、需要审核；总量不大；需要整体理解</td><td>知识库（Wiki）、制度手册、CLAUDE.md</td></tr>
+<tr><td>知识图谱</td><td>按实体和关系多跳查询</td><td>实体多、关系复杂、随时间变化</td><td>组织架构和审批链、"哪个系统归谁管"</td></tr>
+<tr><td>文档切块 + RAG</td><td>按问题检索相关片段</td><td>文档量大、问题长尾、需要给出处</td><td>产品手册、历史工单</td></tr>
+<tr><td>数据库表</td><td>SQL 或工具调用</td><td>要求精确、实时的业务数据</td><td>房源、账单</td></tr>
+</tbody></table></div>
+<p>例子里的选法：精确的业务数据放数据库，用工具查；房东的零散资料整理成 Markdown 知识库；用户偏好用"条目集合"，按用户分 namespace 存。</p>
+<h3 id="retrieval-by-form">组织形式决定检索方式</h3>
+<ul>
+<li>画像不需要检索，直接读</li>
+<li>条目集合用"过滤 + 相似度"</li>
+<li>图谱用遍历，沿着关系一跳一跳地查</li>
+<li>Markdown 文件可以整份注入，也可以给 Agent 文件工具，让它自己搜</li>
+<li>切块后的文档用关键词 / 向量检索（见 <a href="rag.html#compare">RAG 与检索 · 三种检索各强在哪</a>）</li>
+</ul>
+<h3 id="inject-or-retrieve">什么时候直接注入 Markdown，什么时候专门做检索</h3>
+<p>看三件事：</p>
+<ol>
+<li><strong>总量</strong>：放不放得下（几千 token 以内就直接放）</li>
+<li><strong>是否需要整体理解</strong>：需要就整份放</li>
+<li><strong>使用频率</strong>：每次都要用的就常驻</li>
+</ol>
+<p>例子里的两组实验：</p>
+<ul>
+<li><strong>先证明整份注入是强基线</strong>：12 页知识库整份放进提示词，问答准确率 94.9%（当时的评测口径），缓存命中率 95%，每题成本反而比不放知识库还低（0.0012 元对 0.0018 元）</li>
+<li><strong>再用实验修正它</strong>：后来评测口径改成"回答对不对"和"该不该转给房东"分开算。同样 12 页、同样 50 题，"只放目录、每轮先自动检索一次"比"整份放进去"更好：回答准确率 99.1% 对 97.9%，多余转房东率 5.1% 对 12.4%，成本和延迟基本持平。可能的原因是：整份放进去时，模型会给自己找更细的缺口然后转房东；检索后它看到的是和问题最相关的小节，判断更准（这一点是推测，没有单独做实验验证）</li>
+</ul>
+<p>所以更准确的说法是：<strong>放得下时整份注入是很强的基线，但不一定最好；要不要检索，看评测，不看直觉。</strong> 完整过程见 <a href="rag.html">RAG 与检索</a>。</p>
+<h3 id="md-graph-rag">结构化 Markdown、知识图谱、RAG 分别适合什么场景</h3>
+<p>按上面的表，各举一个企业办公的例子：</p>
+<ul>
+<li><strong>结构化 Markdown</strong>：制度手册、SOP、团队约定。人要审核，模型要整体理解</li>
+<li><strong>知识图谱</strong>：组织架构和审批链、"这个系统归谁管"。需要沿着关系多跳查询</li>
+<li><strong>RAG</strong>：海量产品文档、历史工单。量大、问题长尾、回答要给出处</li>
+</ul>
+</section>
+<section>
+<h2 id="reading">延伸阅读</h2>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Anthropic《Effective context engineering for AI agents》</a>：上下文分层、压缩、做笔记、子 Agent</li>
+<li><a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">MemGPT</a>：把上下文窗口当内存、把外部存储当硬盘，由模型自己换入换出</li>
+<li><a href="https://arxiv.org/abs/2501.13956" target="_blank" rel="noopener">Zep</a>：带时间维度的知识图谱记忆</li>
+</ul>
+</section>
+<footer class="p-foot">
+  <div class="prev-next"><a class="pn prev" href="memory.html"><small>上一篇</small>记忆系统</a><a class="pn next" href="rag.html"><small>下一篇</small>RAG 与检索</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/notes.js?v=5c457c52"></script>
+</body>
+</html>

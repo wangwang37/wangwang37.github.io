@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG 与检索 · AI Agent 学习笔记</title>
+<meta name="description" content="从「资料整份放进提示词」的基线出发：扩充资料、出三种问法的检索题、比较 BM25 和向量、调 RRF 融合，再把三种给资料的方式放在同一套问答题上比。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../coding-interview/assets/style.css?v=5c457c52">
+<link rel="stylesheet" href="../assets/site.css?v=5c457c52">
+<link rel="stylesheet" href="assets/notes.css?v=5c457c52">
+</head>
+<body>
+<nav class="sitenav" aria-label="全站导航">
+  <a href="../index.html">首页</a><a href="../coding-interview/index.html">手撕代码</a><a href="../agent/index.html" class="active" aria-current="true">Agent 学习笔记</a>
+</nav>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">AI Agent 学习笔记</span><span class="short">Agent 笔记</span></a>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="笔记目录">
+<div class="nav-top">
+<a href="index.html">栏目首页</a>
+<a href="index.html#interview">面经题索引</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">笔记</div>
+<a href="memory.html"><span class="num">01</span><span class="t">记忆系统</span></a>
+<a href="context.html"><span class="num">02</span><span class="t">上下文工程</span></a>
+<a href="rag.html" class="active"><span class="num">03</span><span class="t">RAG 与检索</span></a>
+<div class="sub-toc"><a href="#tldr">先看结论</a><a href="#setup">背景：项目和评测</a><a href="#baseline">起点：资料整份放进提示词</a><a href="#why-retrieval">为什么还要做检索</a><a href="#expand">第一步：先把资料扩充</a><a href="#questions">第二步：检索题怎么出</a><a href="#compare">第三步：三种检索各强在哪</a><a href="#rrf">第四步：RRF 融合，为什么等权反而变差</a><a href="#filter">为什么必须先按楼栋过滤</a><a href="#e2e">第五步：三种方案放进对话里比</a><a href="#method">从评测到改动：几条做法</a><a href="#faq">相关面经题的答题思路</a></div>
+<a href="compliance.html"><span class="num">04</span><span class="t">上线合规</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="note">
+<header class="p-head">
+  <div class="p-kicker">笔记 03</div>
+  <h1>RAG 与检索：用实验决定要不要检索</h1>
+  <p class="lead">同一个租房场景的 Agent 项目（数据为合成示例）。先把资料整份放进提示词当基线，再扩充资料、出检索题、比较 BM25 和 bge-m3 向量、调 RRF 融合，最后把「整份放进提示词 / 模型自己查 / 每轮先自动查一次」放在同一套问答题上比。数字都来自项目里的实验记录。</p>
+  <nav class="p-toc" aria-label="本页小节"><a href="#tldr">先看结论</a><a href="#setup">背景：项目和评测</a><a href="#baseline">起点：资料整份放进提示词</a><a href="#why-retrieval">为什么还要做检索</a><a href="#expand">第一步：先把资料扩充</a><a href="#questions">第二步：检索题怎么出</a><a href="#compare">第三步：三种检索各强在哪</a><a href="#rrf">第四步：RRF 融合，为什么等权反而变差</a><a href="#filter">为什么必须先按楼栋过滤</a><a href="#e2e">第五步：三种方案放进对话里比</a><a href="#method">从评测到改动：几条做法</a><a href="#faq">相关面经题的答题思路</a></nav>
+</header>
+<div class="callout key">
+<div class="callout-title">一句话记住</div>
+<p>资料放得下时，整份放进提示词是很强的基线；要不要检索、怎么检索，<strong>用评测数据决定，不凭直觉</strong>。</p>
+</div>
+<section>
+<h2 id="tldr">先看结论</h2>
+<ul>
+<li><strong>基线</strong>：12 页资料整份放进提示词，又准又便宜。资料少的时候，上 RAG 只会多出错的环节</li>
+<li><strong>检索题</strong>：同一个问题出字面、口语、错字三种问法，并交叉标注所有能回答的小节。否则方法之间拉不开差距，Recall 也会被低估</li>
+<li><strong>BM25 和向量各有所长</strong>：向量强在换了说法的问题，BM25 强在房号这类精确字面</li>
+<li><strong>RRF 不是"不用调"</strong>：等权融合时，弱的一路会把强的一路拖下水；BM25（按字）权重降到 0.5、k 从 60 改成 10 之后，才比单用向量好</li>
+<li><strong>先按楼栋过滤</strong>：4 栋楼的资料混在一起检索时，第 1 名命中率掉到 55%～64%，大多是被别栋楼的同类小节抢走</li>
+<li><strong>三种方案对比</strong>：同样 50 道题，"只放目录 + 每轮先自动查一次"比"整份放进去"回答更准、多余转房东更少，成本和延迟持平；"全由模型自己决定查不查"会漏查</li>
+</ul>
+</section>
+<section>
+<h2 id="setup">背景：项目和评测</h2>
+<p>项目是我做的一个租房场景的 Agent（数据为合成示例）。租客会问入住须知、费用、报修、停车这类问题，答案在房东的资料里。房东的零散资料先由大模型整理成 12 个固定的主题页（下面叫 Wiki），房东审核后上线。回答要注明出自哪一页；资料里没有的就转给房东，同时给房东生成一条"待补充"。</p>
+<p>问答评测用 <strong>50 道调参题</strong>，跑的是项目里真实的 LangGraph 图，被比较的方案之间只差提示词和工具。另有 <strong>36 道留出题</strong>：出题的人没参与调参、也没看过评测结果，人工逐题核对后封存，不参与调参，只用来报最终数字。</p>
+<h3 id="contract">回答约定：分三种情况</h3>
+<ul>
+<li>资料答得全，就直接答</li>
+<li>只答得了一部分，先答能答的，再用一句话点明缺的那一点（"资料里还没写"），并转给房东</li>
+<li>完全答不了，说"这个我还不清楚"，转给房东</li>
+</ul>
+<p>另外有一条<strong>开放世界</strong>规则：资料没写的事，不能推断成"没有""不用""不行"或"可以"。</p>
+<h3 id="metrics">指标</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>指标</th>
+<th>意思</th>
+</tr></thead><tbody>
+<tr><td>回答准确率</td><td>应该回答的题里，回答内容对的比例（转了房东的题也评内容）</td></tr>
+<tr><td>全对率</td><td>整道题都做对的比例（回答内容和转不转房东都对）</td></tr>
+<tr><td>多余转房东率</td><td>资料其实答得了，却转给了房东的比例。转多了，房东的待补充里会多出不必要的问题</td></tr>
+<tr><td>漏拒率</td><td>该转房东却没转的比例</td></tr>
+<tr><td>数字核对不上</td><td>回答里的阿拉伯数字在依据里找不到的次数</td></tr>
+<tr><td>小节 Recall@5 / MRR</td><td>标准答案所在的小节有没有被检索进前 5 名 / 第一个命中的名次倒数的平均</td></tr>
+</tbody></table></div>
+<p>两个细节：</p>
+<ul>
+<li><strong>"回答对不对"和"该不该转房东"分开算。</strong> 旧评测把任何转房东都算答错，"答对了但多转一次"和"答错了"混在同一个数里。分开以后，多余转房东仍然是代价，只是换了个指标记；漏拒（该转没转）是新加的、更严的检查；旧口径的数字照样报。所以这不是把评测改松</li>
+<li><strong>数字核对</strong>：回答里的阿拉伯数字必须能在依据里找到（借鉴空管复诵、会计对账）。依据 = 模型这一轮能看到的资料 + 工具结果 + 题目和前文；依据里的中文数字也换算后比对，所以"1 楼"对得上"一楼"。用 1150 条历史回答离线检验，把工具结果算进依据后误报为 0。局限：只抓"有没有出处"，抓不到张冠李戴；小数字会漏</li>
+</ul>
+</section>
+<section>
+<h2 id="baseline">起点：资料整份放进提示词</h2>
+<p>最早的决定是<strong>不做 RAG</strong>，把已上线的 Wiki 页全部放进系统提示词，放在稳定前缀里吃前缀缓存。理由：</p>
+<ol>
+<li><strong>规模小</strong>：一栋楼的文字资料只有几页，整份放进去的成本和延迟都可以忽略</li>
+<li><strong>RAG 在这个规模下只会多出错环节</strong>：切块可能把一条规定切成两半；召回漏掉就会"明明有却说不知道"；重排多一次调用和延迟；向量模型是另一家厂商，租客的问题还要多发给一方</li>
+<li><strong>可审核</strong>：Wiki 页是房东看得懂、改得动的完整页面，上线前人工把关；RAG 直接检索原始资料，资料之间的矛盾和过时内容会原样进回答</li>
+<li><strong>出处更清楚</strong>：出处是"哪一页"，租客点开就能看到整页，而不是一个看不懂的片段</li>
+</ol>
+<p>结果确实又准又便宜（当时的评测口径，跑 5 次）：准确率 94.9%（92.3～97.4），每题成本 0.0012 元，P50 延迟 1.46 秒，缓存命中 95.0%。不放资料时每题反而要 0.0018 元。</p>
+<div class="callout tip">
+<div class="callout-title">什么时候才需要 RAG</div>
+<p>资料多到放不进上下文；或者放进去以后成本、延迟明显上升；或者评测显示内容太多导致准确率下降（模型在长上下文中间的信息上表现变差）。比如一个房东管几十栋楼、每栋楼的规定不同。</p>
+<p>到那时按代价从低到高逐步加：先<strong>按页路由</strong>（让模型根据页面标题和摘要挑相关的几页，不需要向量）→ 再上 <strong>BM25 按页检索</strong> → 最后才是<strong>向量检索和重排</strong>。Wiki 页本身就是天然的检索单元，评测集不变，换方案前后的效果可以直接对比。</p>
+</div>
+<p>改成"回答分三种情况"之后，整份方案（跑 5 次）回答准确率 97.4%、漏拒 0%，但<strong>多余转房东率 12.8%</strong>（之前的误拒率是 5.1%）。看了所有多转的回答：告诉模型"可以只答一部分"之后，它会给自己找更细的缺口——"末班车具体几点""充电具体怎么计费"，这些租客其实没问，或者资料给的大概说法已经够用。像被告诉"拿不准就上报"的新员工，上报得太多。这个问题留到检索接进来以后一起比、一起调。</p>
+</section>
+<section>
+<h2 id="why-retrieval">为什么还要做检索</h2>
+<p>整份放进去的问题是<strong>扩展不了</strong>：以后楼栋多了、资料多了就放不下；每栋楼规定不同时，放在一起还会串。在 12 页（约 8KB）的规模下，整份方案的理由仍然成立，所以这不是"整份方案错了"，而是要在它扩展不了的地方提前准备好，<strong>并用实验找出分界点</strong>。</p>
+<p>新方案是"常驻 + 按需"：</p>
+<ul>
+<li><strong>常驻</strong>（每轮都在提示词里）：规则、楼栋信息、Wiki 目录。目录让模型知道"有什么"，也能判断"这事资料里根本没有"</li>
+<li><strong>按需</strong>（两个工具）：<code>search_wiki(query)</code> 返回最相关的几节；<code>read_wiki_page(page)</code> 读整页，跨页综合时用。模型自己决定查什么、查几次，一次回答最多 3 次</li>
+<li><strong>检索单位是小节</strong>，检索文本前面拼上位置，比如"《报修》· 谁出维修费"。这是 Contextual Retrieval 的做法，只是上下文来自 Wiki 本身的结构，不用大模型生成</li>
+<li><strong>混合检索</strong>：BM25 + bge-m3 向量，用 RRF 融合；重排放进消融，看有没有收益</li>
+<li><strong>按楼栋隔离在服务端做</strong>：楼栋来自请求头，和用户身份一样，模型改不了；发给向量接口的检索词先脱敏（遮手机号、身份证号）</li>
+<li><strong>整份方案保留当对照</strong>，用同一套题比</li>
+</ul>
+<p>参考的同类做法：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>来源</th>
+<th>说了什么</th>
+<th>对应的设计</th>
+</tr></thead><tbody>
+<tr><td>Anthropic 的上下文工程文章</td><td>少量内容提前放，其余用工具按需取；Claude Code 用 grep 这类搜索，不用向量库</td><td>常驻 + 按需</td></tr>
+<tr><td>Karpathy 的 LLM Wiki</td><td>大模型把原始资料编成 Wiki，再维护一个 <code>index.md</code> 目录</td><td>已经有编好的 Wiki，缺的正是常驻目录</td></tr>
+<tr><td>Self-Route（Li 等，EMNLP 2024）</td><td>资源够时长上下文平均更准；按问题选路，质量接近、成本大幅下降</td><td>整份方案要当对照，并找分界点</td></tr>
+<tr><td>Chroma 的 Context Rot（2025）</td><td>输入越长越不稳，主题相近但不对的干扰内容伤害最大</td><td>扩充资料时专门加"数字不同的相似楼栋"</td></tr>
+<tr><td>微软 AgenticRAG（2026）</td><td>从"只检索一次"改成"模型用工具多次检索"是提升最大的因素</td><td>让模型自己查，不用固定流水线</td></tr>
+</tbody></table></div>
+<p>跨领域的类比也很好记：</p>
+<ul>
+<li><strong>CPU 缓存分层</strong>：常用的常驻，其余用到时调入</li>
+<li><strong>数据库查询优化器</strong>：小表全表扫描反而快，大表才走索引；用代价和实验决定，不凭感觉。这就是"整份 vs 检索"的分界点</li>
+<li><strong>图书馆的目录卡片和主题词表</strong>：目录常驻；同义词表、预先生成租客的问法（doc2query），对上"冲电 / 充电""网费 / 宽带"</li>
+</ul>
+<p>代价也先想清楚：需要检索时每题多一次模型调用；稳定前缀变短，缓存命中率会降，但总 token 也少，成本涨跌要实测；多依赖一家向量接口的厂商；资料少时检索可能漏找导致误拒，靠常驻目录、读整页兜底、最多查 3 次来缓解。</p>
+</section>
+<section>
+<h2 id="expand">第一步：先把资料扩充</h2>
+<p>一栋楼只有 12 页、36 个小节、约 2500 字时，前 5 条随便哪种检索都几乎必中，方法之间拉不开差距；整份放进上下文又准又便宜。<strong>在这样的资料上开发检索，只能证明"检索没用"。</strong> 所以先扩资料，再做检索。</p>
+<p>怎么扩（全部是合成示例数据，只用于评测）：</p>
+<ul>
+<li><strong>4 栋楼</strong>，同一个镇。原来那栋的 12 个主题页不改，只加新页；另外 3 栋新写</li>
+<li><strong>每栋加厚</strong>：12 个主题页 + 每间房一页（不随时间变的介绍，不写月租和空房）+ 5～7 页电器使用说明（品牌型号、操作步骤、故障码）+ 通知公告（每条一个小节，有日期，含规定调整的新旧数字）+ 常见问答（口语问法）</li>
+<li><strong>楼栋差异表</strong>：同一类规定写成相似但数字不同，比如保洁费 100 / 80 / 150 / 50 元，锁门 23:00 / 24 小时 / 智能锁 / 22:30。干扰内容主题越相近伤害越大，这正是检索和"按楼栋过滤"要扛住的</li>
+<li><strong>原来那栋楼的禁区</strong>：调参题和留出题里有一批专门考"资料里没有"，新增页不能写出这些信息，否则题目失效。其他三栋不受限——它们写了诊所关门时间、配钥匙价格等，不按楼栋过滤时就会干扰"资料里没有"的题，这正是要测的</li>
+<li><strong>怎么写的</strong>：4 个子代理按同一份规范并行写，每个只写自己那栋楼。写完做三层检查：格式校验（每栋 12 个主题页齐全、房间页和房间表一一对应、小节标题不重复、没有占位符）；差异表 32 项关键值抽查；跨楼栋电话撞号检查</li>
+</ul>
+<p>规模：<strong>4 栋楼、139 页、488 个小节、约 8.3 万字</strong>，单栋 27～44 页、1.6 万～2.6 万字。通知里共有十几处规定调整，旧数字只出现在通知里，有几个旧数字恰好等于别栋楼的现行规定，是很强的干扰项。</p>
+<div class="callout warn">
+<div class="callout-title">为什么用合成数据，局限是什么</div>
+<p>合成的好处是可控：差异表、禁区、规定调整都是有意设计的，标准答案可追溯，也不涉及隐私。</p>
+<p>局限：分布可能和真实资料不同（真实资料更乱、重复更多、错别字更多），结论要说明是在合成资料上得出的。</p>
+</div>
+<p><strong>先写下预期</strong>：按楼栋过滤后，单栋资料 1.6 万～2.6 万字，整份放进上下文大概率还放得下。所以单栋场景里，检索主要省的是成本、减少的是干扰；不按楼栋过滤、4 栋混在一起时，检索的优势才会明显。</p>
+</section>
+<section>
+<h2 id="questions">第二步：检索题怎么出</h2>
+<p>检索要调的参数很多（分词、向量模型、RRF 的 k、要不要重排、取几条），每改一次都跑端到端问答评测太慢太贵，而且 50 道调参题只覆盖原来那栋楼的 12 页。所以单独做一套<strong>只考检索</strong>的题：命中没命中是确定的，跑一次几秒，不花评分模型的钱。</p>
+<h3 id="per-section">按小节出题</h3>
+<p>和 InPars、Promptagator 一样，让大模型照着文档出查询：每次给一栋楼的全部资料和 10 个目标小节，模型从每个小节挑一个具体事实出题，并摘出能回答它的那一条原文（evidence），代码核对这条确实是原文。</p>
+<ul>
+<li><strong>房间页每间房只抽 1 个小节</strong>：房间页占三成多，题目又多是"xxx 房朝哪边"，全用的话总分会被它主导</li>
+<li><strong>题目里不提楼名和管理人</strong>：同一道题既能"只在本楼检索"，也能"4 栋楼混在一起检索"，后者专门考相似楼栋的干扰</li>
+</ul>
+<h3 id="three-styles">同一个问题，三种问法</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>问法</th>
+<th>怎么来</th>
+<th>考什么</th>
+<th class="c">字面重合度（平均）</th>
+</tr></thead><tbody>
+<tr><td>字面版</td><td>用小节里的原词</td><td>BM25 的主场</td><td class="c">0.53</td></tr>
+<tr><td>口语版</td><td>换成租客的说法，尽量不用小节里的词</td><td>向量模型</td><td class="c">0.23</td></tr>
+<tr><td>错字版</td><td>字面版的 1～2 个关键词各换一个同音常用字</td><td>分词和容错</td><td class="c">0.36</td></tr>
+</tbody></table></div>
+<ul>
+<li>三种问法题号共用前缀，可以成对比较</li>
+<li><strong>字面重合度</strong>（overlap）= 题目的字二元组有多少出现在小节里。按实际的重合度分析，不只信名义上的问法：口语版一半在 0.2 以下，字面版只有 4%</li>
+<li><strong>错字版由代码生成</strong>：用 <code>pypinyin</code> 找同音字，用 jieba 词典的字频挑常用字（像拼音输入法候选框的前几个），不分声调。试跑时让大模型写，24 个小节里 18 个原样照抄口语版——模型不肯故意写错字。代码生成的错字像输入法选错字："煤周几""空跳""驿展""锁焖"</li>
+</ul>
+<h3 id="cross-label">交叉标注：一个问题可能有好几处答案</h3>
+<p>同一件事常写在主题页、常见问答、通知好几处。只把出题小节当答案的话，检索到另一处会被判成没命中——这是 MS MARCO 那类"一个查询只标一个正例"数据集的老问题（假阴性）。</p>
+<p>做法：同一模型、温度 0、单独调用，<strong>不告诉它出题小节</strong>，让它在整栋楼的资料里标出所有能回答的小节。字面版和口语版各标一次，取并集，三种问法共用这一组标准小节。两次标注相当于两个标注员互补，而且比较问法时标准答案完全一样。</p>
+<p>丢题规则：任何一次标注不含出题小节的，直接丢掉（说明问题问歪了或有歧义）；能回答的小节超过 5 个也丢掉（问题太宽）。</p>
+<p>结果：标准小节只有 1 个的 180 个，2 个以上的 176 个（49%）。<strong>不做交叉标注的话，这一半题的 Recall 都会被低估。</strong></p>
+<h3 id="pooling">漏标怎么补：pooling</h3>
+<p>抽查发现还有漏标。规则粗查（别的小节里有一条和出题原文的字二元组重合 ≥ 60%、却没标上）查出 40 个小节：15 个是别的房间描述一样（问 402 房，302 房当然不算），不是漏标，正好是最难的干扰项；其余 25 个看了 22 个，约 19 个确实漏了（常见问答、通知、入住须知里重复写的规定）。所以<strong>至少 5% 的小节有漏标</strong>，换了说法的重复规则用规则查不出来，实际更高。漏标会把检索对的判成错，压低 Recall。</p>
+<p>补漏标用 TREC 的 <strong>pooling</strong>：几种检索各取前几名，把还没标过的小节交给模型判断"能不能回答"，能回答的补进标准答案。要等几种检索都做出来再补：只用一种方法的结果补标，标准答案会偏向那种方法。</p>
+<ul>
+<li>6 次运行（3 种检索 × 2 种范围）各取前 10，同楼栋、还没标的候选共 6253 对</li>
+<li><strong>只判一步不够</strong>：一次给模型 8 个问题、每个二十几个候选（只给编号，正文在系统消息里），判出 125 对能回答；抽查 22 条，约一半是错的——候选一多，模型凭编号回忆内容，话题相关的就判成能回答</li>
+<li><strong>改成两步</strong>：上面这步当初筛（召回高）；初筛通过的逐对把候选全文放进提示词，要模型摘出能回答问题的那句原文，代码核对确实是原文。125 对里 34 对通过；逐条看过，33 对对，1 对改成不算（数字凑巧一样）</li>
+<li>结果：13 个小节补进标准答案；3 个出题小节补完超过 5 个（比如"联系房东"，电话写在 30 个小节里），按出题时的规则算问题太宽，去掉。花费：初筛 1.41 元、核对 0.36 元</li>
+<li>补标对数字的影响不大（各项 +0.2～0.7 个百分点），说明原来的标注没有系统性偏差，但数字更可信了</li>
+<li>后来做了混合检索，它前 10 名里新出现、还没判过的 425 对，初筛 0 对能回答（花 0.38 元）：前 3 种检索已经把池子补满了</li>
+</ul>
+<h3 id="q-scale">规模和成本</h3>
+<ul>
+<li>365 个出题小节留下 356 个，<strong>1068 道题</strong>（每种问法 356 道）。按页类：主题页 136、通知 77、电器 67、房间 55、常见问答 21</li>
+<li>丢掉的 9 个：标注不含出题小节 6 个（4 个是标注员把描述几乎一样的两间房弄混了）、问题太宽 1、挑不出错字 1、evidence 不是原文 1</li>
+<li>按出题小节哈希划分，约 30% 进 test，三种问法分在同一边。<strong>调参只看 dev</strong>：dev 239 个小节（717 道）、test 117 个（351 道）</li>
+<li>pooling 补标之后：353 个小节、<strong>1059 道</strong>（dev 236 / test 117）</li>
+<li>正式生成 77 次调用、1.99 元、约 15 分钟，缓存命中 98%（出题和标注共用同一条系统消息）；连同几次试跑，一共花了约 5.4 元</li>
+</ul>
+<h3 id="q-limits">局限</h3>
+<ul>
+<li>问题和标注出自同一个模型</li>
+<li>pooling 只能补上被某种检索排进前几名的漏标</li>
+<li>合成问题比真实租客的话规整；真实分布由 50 道调参题和 36 道留出题兜底</li>
+</ul>
+</section>
+<section>
+<h2 id="compare">第三步：三种检索各强在哪</h2>
+<h3 id="impl">怎么做的</h3>
+<ul>
+<li><strong>检索单位是小节</strong>，检索文本 = 位置（《页名》· 小节标题）+ 正文。不按字数切块，理由和不做 RAG 时一样：切块可能把一条规定切成两半</li>
+<li><strong>BM25 手写</strong>（倒排表，几十行）：IDF 用 Lucene 的写法（不会出现负分），k1 = 1.2、b = 0.75</li>
+<li><strong>BM25 的两种分词</strong>：
+<ul>
+<li><strong>按词</strong>：jieba 搜索模式，去掉"多少""怎么"这类问句虚词</li>
+<li><strong>按字</strong>：单字 + 相邻两字。jieba 会切错（"押二付一"→ 押 / 二付 / 一是），打错一个字整个词就对不上；按字不依赖词典，打错一个字只坏掉两个二元组</li>
+</ul></li>
+<li><strong>向量</strong>：bge-m3（1024 维、已归一化），numpy 一次矩阵乘法就够，几百个小节不需要近似最近邻索引。发出去之前先脱敏；向量按脱敏后的文本缓存在本地，第二次跑评测一次接口都不调</li>
+<li><strong>两种范围</strong>：只在本楼检索（BM25 每栋楼一个索引，IDF 也按本楼算）；4 栋楼混在一起（压力测试）</li>
+<li><strong>指标</strong>：Recall@1/3/5/10、MRR@10，按问法、页类、楼栋分开算；每题存前 10 名。只跑 dev，test 留到最后</li>
+</ul>
+<p>BM25 的公式，复习用：</p>
+<pre class="diagram">score(q, d) = Σ  IDF(t) × tf × (k1 + 1) / (tf + k1 × (1 − b + b × |d| / avgdl))
+             t∈q
+IDF(t)      = ln(1 + (N − n + 0.5) / (n + 0.5))        ← Lucene 的写法，不会出现负分
+
+tf：词 t 在小节 d 里出现的次数     |d|：小节长度     avgdl：平均长度
+N：小节总数     n：含有 t 的小节数
+k1 管&quot;词频多到什么程度就不再加分&quot;，b 管&quot;长文档要打多少折扣&quot;</pre>
+<h3 id="compare-result">结果</h3>
+<p>dev 708 题，3 种检索 × 2 种范围：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th></th>
+<th class="c">BM25 词</th>
+<th class="c">BM25 字</th>
+<th class="c">bge-m3 向量</th>
+</tr></thead><tbody>
+<tr><td>本楼 · R@1</td><td class="c">79.2%</td><td class="c">82.9%</td><td class="c"><strong>91.0%</strong></td></tr>
+<tr><td>本楼 · R@5</td><td class="c">94.8%</td><td class="c">96.9%</td><td class="c"><strong>98.9%</strong></td></tr>
+<tr><td>本楼 · MRR@10</td><td class="c">0.861</td><td class="c">0.885</td><td class="c"><strong>0.944</strong></td></tr>
+<tr><td>本楼 · R@5 口语版</td><td class="c">88.1%</td><td class="c">93.2%</td><td class="c"><strong>98.7%</strong></td></tr>
+<tr><td>本楼 · R@5 错字版</td><td class="c">97.0%</td><td class="c"><strong>98.7%</strong></td><td class="c"><strong>98.7%</strong></td></tr>
+<tr><td>本楼 · R@5 房间页</td><td class="c"><strong>100%</strong></td><td class="c">92.3%</td><td class="c">94.0%</td></tr>
+<tr><td>4 栋混合 · R@1</td><td class="c">54.7%</td><td class="c">56.4%</td><td class="c"><strong>63.7%</strong></td></tr>
+<tr><td>4 栋混合 · R@5</td><td class="c">86.3%</td><td class="c">85.3%</td><td class="c"><strong>94.6%</strong></td></tr>
+</tbody></table></div>
+<h3 id="compare-takeaways">结论</h3>
+<ol>
+<li><strong>向量整体最好，强在换了说法的问题</strong>：口语版 R@5 98.7%，BM25 只有 88%～93%。比如"走的那天要把哪些东西还给房东"，字面上对不上"退租当天"</li>
+<li><strong>BM25 强在房号这类精确字面</strong>：房间页 BM25（词）100%，向量 94%——向量漏的 8 题里 7 题是房号混淆（问 302 房，排第一的是 304 房）。两种方法错在不同的地方，这正是融合的价值所在</li>
+<li><strong>错字</strong>：按字分词的 BM25 和字面版一样（98.7%），按词分词掉 2 个点；向量不受影响</li>
+<li><strong>按楼栋过滤是必须的</strong>：4 栋混在一起时第 1 名命中率掉到 55%～64%，见<a href="#filter">下面</a></li>
+<li><strong>本楼检索的 R@5 已经接近满分</strong>，方法之间主要差在 R@1 和 MRR。模型自己检索时只读前几条，排第一的准不准更重要</li>
+<li><strong>延迟</strong>：本地打分都在 0.3 毫秒以内；真正的开销是查询向量要调一次接口（试调时 2 条文本 1.3 秒）</li>
+</ol>
+</section>
+<section>
+<h2 id="rrf">第四步：RRF 融合，为什么等权反而变差</h2>
+<h3 id="rrf-what">RRF 是什么</h3>
+<p>RRF（Reciprocal Rank Fusion，倒数排名融合）只看名次、不看分数，所以 BM25 的分数和向量的余弦相似度不用先归一化：</p>
+<pre class="diagram">score(d) = Σ  wᵢ / (k + rankᵢ(d))        名次从 1 开始；某一路里没有 d，就不加分
+           i</pre>
+<p>写起来就十几行，分三步：① 权重默认都是 1，个数和路数对不上就报错；② 逐路、逐个名次累加，顺手记下每个小节在各路里最好的名次；③ 按分数从高到低排，同分先比最好名次，再比编号，保证每次结果一样。每一路先取前 50 名再融合。</p>
+<div class="code-group">
+<div class="code-bar"><span class="lang">RRF（示意写法）</span><span class="spacer"></span><button type="button" class="copy">复制</button></div>
+<div class="code-body"><pre class="code"><code class="language-python">def rrf(rankings, weights=None, k=60):
+    &quot;&quot;&quot;rankings：每一路检索的结果，是按名次排好的小节编号列表。&quot;&quot;&quot;
+    if weights is None:
+        weights = [1.0] * len(rankings)
+    if len(weights) != len(rankings):
+        raise ValueError(&quot;权重的个数要和路数一样&quot;)
+    score, best = {}, {}
+    for w, ranking in zip(weights, rankings):
+        for rank, doc in enumerate(ranking, start=1):  # 名次从 1 开始
+            score[doc] = score.get(doc, 0.0) + w / (k + rank)
+            best[doc] = min(best.get(doc, rank), rank)  # 各路里最好的名次
+    # 分数高的在前；同分先比最好名次，再比编号，保证每次结果一样
+    return sorted(score, key=lambda d: (-score[d], best[d], d))
+
+
+# 最后选用的配置：BM25（按字）权重 0.5、向量权重 1、k = 10，每路先取前 50
+fused = rrf([bm25_char_top50, vector_top50], weights=[0.5, 1.0], k=10)</code></pre></div>
+</div>
+<h3 id="rrf-equal">第一次跑：等权融合比单用向量还差</h3>
+<p>BM25（词）+ 向量，权重都是 1，k = 60（论文的默认值），只在本楼检索：R@1 87.4%（单用向量 91.0%），MRR 0.920（0.944），口语版 R@1 77.5%（89.0%）。向量排第一的题有 58 道被挤下去，其中 38 道是口语版。</p>
+<p><strong>原因</strong>：口语题上 BM25 的结果基本是噪音（问"夜里几点以后就不能吵到别人了"，BM25 排在前面的是《外卖》《养宠物》），但 RRF 只看名次，噪音的第 1 名和向量的第 1 名分量一样。k = 60、等权时，只要一个小节在两路里都出现，就一定压过只在向量里排第 1 的：</p>
+<pre class="diagram">BM25 第 1、向量第 5 的噪音：  1/61 + 1/65 ≈ 0.0318
+只在向量里排第 1 的正确答案：  1/61        ≈ 0.0164      ← 被压下去</pre>
+<p>房间题反过来受益：R@1 69.2% → 76.9%，因为 BM25 认得房号。</p>
+<div class="callout warn">
+<div class="callout-title">教训</div>
+<p>说 RRF "不用调"，是拿它和"分数相加要先归一化"比较。<strong>两路质量差得多时，等权会把好的那一路拖下水</strong>；论文里几路检索的质量是相近的。</p>
+</div>
+<h3 id="rrf-tune">调参</h3>
+<p>只在 dev 上调：BM25 分词（词 / 字）× BM25 权重（1 / 0.7 / 0.5 / 0.3）× k（60 / 10），共 16 组，向量的权重固定为 1。其中几组：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>配置</th>
+<th class="c">本楼 R@1</th>
+<th class="c">本楼 R@5</th>
+<th class="c">本楼 MRR</th>
+<th class="c">本楼口语 R@1</th>
+<th class="c">本楼房间 R@1</th>
+<th class="c">4 栋混合 R@5</th>
+<th class="c">4 栋混合 MRR</th>
+</tr></thead><tbody>
+<tr><td>向量（单用）</td><td class="c">91.0%</td><td class="c">98.9%</td><td class="c">0.944</td><td class="c"><strong>89.0%</strong></td><td class="c">69.2%</td><td class="c">94.6%</td><td class="c">0.761</td></tr>
+<tr><td>BM25 词 + 向量，k 60</td><td class="c">87.4%</td><td class="c">96.5%</td><td class="c">0.920</td><td class="c">77.5%</td><td class="c">76.9%</td><td class="c">92.9%</td><td class="c">0.760</td></tr>
+<tr><td>BM25 词 × 0.5 + 向量，k 10</td><td class="c">90.4%</td><td class="c">98.7%</td><td class="c">0.943</td><td class="c">84.3%</td><td class="c"><strong>82.0%</strong></td><td class="c">95.8%</td><td class="c"><strong>0.790</strong></td></tr>
+<tr><td>BM25 字 + 向量，k 60</td><td class="c">90.4%</td><td class="c">98.6%</td><td class="c">0.943</td><td class="c">82.2%</td><td class="c">77.8%</td><td class="c">95.6%</td><td class="c">0.774</td></tr>
+<tr><td>BM25 字 × 0.7 + 向量，k 10</td><td class="c">90.8%</td><td class="c"><strong>99.2%</strong></td><td class="c">0.948</td><td class="c">85.2%</td><td class="c">78.6%</td><td class="c"><strong>96.5%</strong></td><td class="c">0.780</td></tr>
+<tr><td><strong>BM25 字 × 0.5 + 向量，k 10（选用）</strong></td><td class="c"><strong>91.5%</strong></td><td class="c">99.0%</td><td class="c"><strong>0.951</strong></td><td class="c">87.3%</td><td class="c">78.6%</td><td class="c">96.3%</td><td class="c">0.778</td></tr>
+<tr><td>BM25 字 × 0.3 + 向量，k 10</td><td class="c"><strong>91.7%</strong></td><td class="c">99.0%</td><td class="c">0.950</td><td class="c">89.4%</td><td class="c">76.1%</td><td class="c">96.0%</td><td class="c">0.780</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>按字比按词好</strong>：按词分词时口语题的噪音更大（jieba 切出的词对不上，剩下能匹配的往往是"钱""房"这类到处都有的字眼）；按字还不怕错字</li>
+<li><strong>BM25 降权</strong>：权重 0.3～0.7 是一片平台，本楼 MRR 都在 0.948～0.951。权重越低，口语题越好、房间题越差，选中间的 0.5</li>
+<li><strong>k 从 60 改成 10</strong>：k 越小，各路第 1 名越值钱，向量排第 1 的答案越不容易被"两路都排中间"的小节挤掉；R@5 也跟着变好。k = 10、BM25 权重 0.5 时，上面那个噪音要在向量里也排进前 11 名才能翻盘</li>
+<li><strong>平台内几组的差距在 0.3 个百分点以内（约 2 道题），属于噪音量级</strong>，所以选平台中间的一组，不挑单点最好的</li>
+<li>4 栋混合时，BM25 词 × 0.5 的 MRR 最好（0.790），但实际使用时总是先按楼栋过滤，以本楼的数字为准</li>
+</ul>
+<h3 id="rrf-result">结果</h3>
+<p>选用的配置（BM25 字 × 0.5 + 向量，k = 10），和单用向量比：</p>
+<ul>
+<li><strong>本楼</strong>：R@1 91.5%（+0.5）、R@3 98.6%、R@5 99.0%、R@10 99.7%、MRR 0.951（+0.007）。向量排错、混合排对的 17 道（12 道房间题）；反过来 13 道（10 道口语版）。房间题 R@1 从 69.2% 升到 78.6%，口语版 R@1 从 89.0% 降到 87.3%</li>
+<li><strong>4 栋混合</strong>：R@1 65.4%（+1.7）、R@5 96.3%（+1.7）、MRR 0.778（+0.017）。干扰越多，融合越有用</li>
+</ul>
+<p>结论：本楼检索里向量已经很强，融合带来的是<strong>小幅、稳定的收益</strong>，主要补房号这类向量的盲区，代价是口语题少量回退。</p>
+<h3 id="rrf-limits">局限</h3>
+<ul>
+<li>权重和 k 是在 dev 上选的，test 留到最后报数</li>
+<li>题目是合成的，字面、口语、错字各占三分之一。真实租客的问法分布不一样：口语多的话，BM25 的权重应该再降</li>
+<li>还没试重排（bge-reranker 之类），主要想看它能不能救回口语题的回退</li>
+</ul>
+</section>
+<section>
+<h2 id="filter">为什么必须先按楼栋过滤</h2>
+<p>4 栋楼的资料混在一起检索时（<a href="#compare-result">结果表</a>的最后两行）：</p>
+<ul>
+<li>第 1 名命中率掉到 55%～64%（只在本楼检索时是 79.2%～91.0%）</li>
+<li>第 1 名错的题里，<strong>78%～90% 是被别栋楼的同类小节抢走</strong>：问 B 楼的补卡费，排第一的是 A 楼的补卡费</li>
+<li>融合能缓解一点（混合检索 4 栋混合 R@1 65.4%、R@5 96.3%、MRR 0.778，都比单用向量高），但还是远不如先过滤</li>
+</ul>
+<p>原因就是扩充资料时有意设计的"楼栋差异表"：同类规定、相似的写法、不同的数字。对模型来说，别栋楼的同类规定是一条主题完全对口、但答案错误的资料，比不相关的内容危险得多——也就是 Context Rot 说的"主题相近的干扰"。更麻烦的是通知里的旧数字：有的旧规定恰好等于别栋楼的现行规定。</p>
+<p>所以：<strong>楼栋总是已知的（来自请求头），检索前先按楼栋过滤</strong>，每栋楼单独建索引。这和记忆按用户分 namespace 是同一个道理：范围由后端决定，模型改不了（见<a href="memory.html#isolation">记忆系统 · 隔离和权限</a>）。</p>
+</section>
+<section>
+<h2 id="e2e">第五步：三种方案放进对话里比</h2>
+<p>检索底座做好之后，把它接进对话，和"整份放进提示词"用同一套 50 道调参题比。</p>
+<h3 id="e2e-setup">怎么比</h3>
+<ul>
+<li><strong>同一张图、同一套回答约定</strong>，只差提示词里放什么：<code>full</code> 模式放全文；<code>search</code> 模式只放常驻目录，内容让模型用工具查。改代码前后对 full 模式的提示词算了哈希，一字不差，所以之前的基线可以直接对比</li>
+<li><strong>常驻目录</strong>：每页一行"《页名》：小节标题、小节标题……"。原计划每页还带"一句摘要"，最后没放：手头的摘要写的是"这一页应该放什么"，不是实际写了什么，放进目录会让模型以为资料里有；小节标题才是实际内容。提示词从 4174 字降到 1977 字；加厚后的那栋楼（32 页）从 18329 字降到 2905 字</li>
+<li><strong>两个工具</strong>：<code>search_wiki(query)</code> 返回最相关的 5 个小节（编号、页名、位置、正文）；<code>read_wiki_page(page)</code> 按页名读整页。楼栋来自请求头，模型改不了。检索默认用上一步的混合检索；没配向量模型就只用 BM25，向量接口出错时这一次退回 BM25，对话不中断</li>
+<li><strong>每轮最多查 3 次</strong>（两个工具合计），写在代码里：超出的调用直接回错误，让模型用已经查到的内容回答</li>
+<li><strong>数字核对的依据</strong>改成楼栋信息 + 目录 + 本轮工具结果 + 题目和前文：模型没查到的资料它看不到，说出来的数字就是没有依据的</li>
+</ul>
+<h3 id="e2e-round1">第一轮：让模型自己决定查不查</h3>
+<p>跑 3 次，回答准确率三次都是 97.4%，和整份方案一样；多余转房东更少。</p>
+<p><strong>唯一的错题三次都错</strong>：一道多轮追问，"它门口有取钱的地方没"（"它"指前面说的超市）。目录里《周边配套》的小节标题是"买菜和购物"，看不出 ATM 写在里面。模型只看目录就断定"资料里没写"，没查就转了房东。这是"只放目录"最典型的风险。</p>
+<p>先试了提示词：加上"一节里常写着标题没提到的细节""没查过就不能说资料里没有，转房东之前至少查一次"，在这道题和 7 道没检索的题上跑了 3 次。8 道题里该查的一次都没查，这道题三次照错。<strong>没有收益，回退。</strong></p>
+<h3 id="prefetch">改成代码保证：每轮先自动查一次</h3>
+<p>模型第一次被调用之前，代码先用租客最近两条消息调一次 <code>search_wiki</code>（带上上一条，"它"这类追问才查得到），结果按"模型调用了 search_wiki"的格式放进对话。这次查询占 3 次额度里的 1 次，模型看了结果还能接着查。</p>
+<p>流式输出不受影响：这一对消息不是模型生成的，前端只显示"正在查本楼资料"。</p>
+<p>和"每轮最多查 3 次"是同一个道理：<strong>模型不一定守的约束，写进代码。</strong></p>
+<h3 id="e2e-result">结果</h3>
+<p>50 道调参题；整份方案跑 6 次，另外两种各跑 3 次，报均值和范围：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>指标</th>
+<th>整份放进提示词（× 6）</th>
+<th>只放目录，模型自己决定查不查（× 3）</th>
+<th>只放目录，每轮先自动查一次（× 3）</th>
+</tr></thead><tbody>
+<tr><td>全对率</td><td>90.3%（88～94）</td><td>94.0%（92～96）</td><td><strong>95.3%</strong>（94～98）</td></tr>
+<tr><td>回答准确率</td><td>97.9%（97.4～100）</td><td>97.4%（三次都是）</td><td><strong>99.1%</strong>（97.4～100）</td></tr>
+<tr><td>多余转房东率</td><td>12.4%（7.7～15.4）</td><td>7.7%（5.1～10.3）</td><td><strong>5.1%</strong>（2.6～7.7）</td></tr>
+<tr><td>漏拒率 / 数字核对不上</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td></tr>
+<tr><td>小节 Recall@5 / MRR</td><td>不适用</td><td>92.6% / 0.934</td><td>98.7% / 0.960</td></tr>
+<tr><td>每题检索次数</td><td>—</td><td>0 次的 7 题（4 道法律、2 道楼栋信息、1 道 ATM 追问），其余 1～3 次</td><td>1 次的 47～48 题，2 次的 2～3 题</td></tr>
+<tr><td>平均模型调用</td><td>1.28</td><td>1.99</td><td>1.17</td></tr>
+<tr><td>每题输入 token</td><td>5317</td><td>6600</td><td><strong>4103</strong></td></tr>
+<tr><td>每题成本</td><td>0.0015 元</td><td>0.0030 元</td><td>0.0016 元（0.0020 / 0.0013 / 0.0013）</td></tr>
+<tr><td>P50 / P95 延迟</td><td>1.36 / 2.77 秒</td><td>2.56 / 4.14 秒</td><td>1.37 / 2.75 秒（第一次 1.57 / 2.90）</td></tr>
+<tr><td>缓存命中</td><td>94.9%</td><td>87.8%</td><td>91.5%</td></tr>
+</tbody></table></div>
+<h3 id="e2e-takeaways">结果说明了什么</h3>
+<ol>
+<li><strong>检索本身不是瓶颈</strong>：模型自己查的那 3 次里，把每题所有检索结果合起来，标准小节 46/46 全覆盖。错只错在"没查"</li>
+<li><strong>先自动查一次，三件事一起变好</strong>：ATM 那道题修好了；大多数题第一次调模型就有资料，直接回答，平均模型调用从 1.99 降到 1.17，成本和延迟回到整份方案的水平；模型想再查还能查（2～3 道综合题查了第二次，1 次读了整页）</li>
+<li><strong>多余转房东明显少了</strong>：12.4% → 5.1%，三次的范围和整份方案基本不重叠。整份资料都在眼前时，模型会给自己找更细的缺口；只看到相关的几节时，这种情况少了。<strong>这是推测，没有单独做实验验证</strong></li>
+<li><strong>延迟要打个折扣</strong>：自动检索的查询是租客原话，第 2、3 次运行时查询向量已经在本地缓存里，不用调接口。第 1 次缓存是空的，P50 1.57 秒；新问题按这个估，比整份方案慢约 0.2 秒</li>
+<li><strong>剩下的错</strong>（1/3 次）：把《门禁与安全》里"一楼有门禁和楼梯间监控"安到了充电区头上，是"张冠李戴"，数字核对抓不到</li>
+</ol>
+<h3 id="e2e-limits">代价和局限</h3>
+<ul>
+<li><strong>默认配置仍然是整份放进去</strong>：只有 12 页时，两种方式的质量、成本已经差不多，检索还多依赖一家向量接口的厂商。切不切看两件事：留出题上的结果，以及资料放大实验（加厚的 32 页、4 栋楼）。切换只改一个配置项，不用改代码</li>
+<li>每轮都先查一次，查房源、约看房这类和资料无关的对话也会查（多约 500 token 和一次向量接口调用）。Agent 任务评测用的是整份模式，没量到这部分开销</li>
+<li>这不再是纯粹的"模型自己决定查什么"：第一次查什么由代码定，之后的追查由模型定。当初否掉"固定检索流水线"的理由是模型不能按需追查，这里仍然可以追查</li>
+<li><strong>只在 12 页的那栋楼上比过</strong>，资料少时整份方案本来就占优；50 道题既用来发现问题又用来选配置，数字偏乐观，最终数字看留出题</li>
+</ul>
+</section>
+<section>
+<h2 id="method">从评测到改动：几条做法</h2>
+<p>这一组实验里，评测不只是给一个分数，每一步改动都能追到具体的数字和错题上：</p>
+<ol>
+<li><strong>先建基线，再决定要不要复杂化</strong>：整份放进提示词先跑出又准又便宜的结果，检索方案一直拿它当对照</li>
+<li><strong>把指标拆开</strong>：回答对不对、该不该转房东、数字有没有出处分开算。一个总分里混着几种不同的错，就看不出该改哪里</li>
+<li><strong>给子模块单独做便宜的评测</strong>：检索有自己的 1059 道题，命中与否是确定的，跑一次几秒、不花评分模型的钱，参数可以放心调</li>
+<li><strong>看错题，找到具体原因</strong>：等权 RRF 变差 → 看被挤下去的 58 道题，38 道是口语版 → 原因是 BM25 在口语题上是噪音；ATM 那道题 → 模型只看目录就断定没有</li>
+<li><strong>先试最便宜的改法，没收益就回退</strong>：改提示词没用，就回退，换成代码保证。<strong>模型不一定守的约束，写进代码</strong></li>
+<li><strong>多跑几次，报均值和范围</strong>：差距在噪音量级（比如 0.3 个百分点、约 2 道题）时，不挑单点最好的，选平台中间的</li>
+<li><strong>调参和报数分开</strong>：检索题分 dev / test，问答有 50 道调参题和 36 道留出题；test 和留出题留到最后</li>
+<li><strong>先写下预期，再对照实测</strong>：比如扩充资料前就写明"单栋场景检索主要省成本、4 栋混合时优势才明显"</li>
+<li><strong>代价和局限跟结论一起记</strong>：哪些是推测、哪些数字偏乐观、在什么资料上测的</li>
+</ol>
+</section>
+<section>
+<h2 id="faq">相关面经题的答题思路</h2>
+<p>完整题目列表见<a href="index.html#interview">面经题索引</a>。</p>
+<h3 id="q-rag">了解 RAG 吗，做的是向量召回还是什么？</h3>
+<ul>
+<li><strong>混合召回</strong>：BM25（按字分词）和 bge-m3 向量各取前 50，用加权 RRF 融合（BM25 权重 0.5、k = 10）；检索前先按楼栋过滤；检索单位是 Wiki 的小节，前面拼上页名和小节标题</li>
+<li><strong>为什么不只用向量</strong>：向量强在换了说法，但房号这类精确字面会混（问 302 房，排第一的是 304 房），BM25 正好补这个盲区。数字见<a href="#compare-result">结果表</a>和<a href="#rrf-tune">调参</a></li>
+<li><strong>为什么不是一开始就做 RAG</strong>：资料少时整份放进提示词又准又便宜；扩展不了的时候才上检索，并用同一套题比。接进对话时用的是"只放目录 + 每轮先自动查一次 + 模型可以接着查"，见<a href="#e2e-result">三种方案对比</a></li>
+</ul>
+<h3 id="q-eval">做过 Agent 功能的评测吗？怎么评测的？</h3>
+<p>分几层：</p>
+<ul>
+<li><strong>检索评测</strong>：1059 道检索题（三种问法、交叉标注 + pooling 补标），算 Recall@k 和 MRR，dev 调参、test 留到最后（见<a href="#questions">第二步</a>）</li>
+<li><strong>问答端到端评测</strong>：50 道调参题 + 36 道留出题，回答准确率、多余转房东率、漏拒率分开算，再加数字核对；每个配置跑 3～6 次，报均值和范围（见<a href="#metrics">指标</a>）</li>
+<li><strong>Agent 任务回归</strong>：改了问答之后，Agent 任务评测也要再跑一遍，确认没有带坏别的能力（当时 15 道题 15 道通过，越权执行 0 次）</li>
+<li><strong>记忆</strong>：跨会话的评测题怎么设计，见<a href="memory.html#eval">记忆系统 · 怎么评测</a></li>
+</ul>
+</section>
+<footer class="p-foot">
+  <div class="prev-next"><a class="pn prev" href="context.html"><small>上一篇</small>上下文工程</a><a class="pn next" href="compliance.html"><small>下一篇</small>上线合规</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/notes.js?v=5c457c52"></script>
+</body>
+</html>

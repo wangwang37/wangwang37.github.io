@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agent 学习笔记</title>
+<meta name="description" content="AI Agent 学习笔记：记忆系统、上下文工程、RAG 检索实验、上线合规，以及面经题索引。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../coding-interview/assets/style.css?v=5c457c52">
+<link rel="stylesheet" href="../assets/site.css?v=5c457c52">
+<link rel="stylesheet" href="assets/notes.css?v=5c457c52">
+</head>
+<body>
+<nav class="sitenav" aria-label="全站导航">
+  <a href="../index.html">首页</a><a href="../coding-interview/index.html">手撕代码</a><a href="../agent/index.html" class="active" aria-current="true">Agent 学习笔记</a>
+</nav>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">AI Agent 学习笔记</span><span class="short">Agent 笔记</span></a>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="笔记目录">
+<div class="nav-top">
+<a href="index.html" class="active">栏目首页</a>
+<a href="index.html#interview">面经题索引</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">笔记</div>
+<a href="memory.html"><span class="num">01</span><span class="t">记忆系统</span></a>
+<a href="context.html"><span class="num">02</span><span class="t">上下文工程</span></a>
+<a href="rag.html"><span class="num">03</span><span class="t">RAG 与检索</span></a>
+<a href="compliance.html"><span class="num">04</span><span class="t">上线合规</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="note">
+<div class="hero">
+<h1>AI Agent 学习笔记</h1>
+<p class="lead">做一个租房场景的 Agent 项目（数据为合成示例）时整理的笔记：原理、设计取舍、实验方法和数据。写给自己复习用，语言尽量平实。</p>
+<div class="hero-cta"><a class="btn primary" href="memory.html">从记忆系统开始</a><a class="btn ghost" href="#interview">按面经题查 →</a></div>
+</div>
+<section>
+<h2 id="pages">笔记列表</h2>
+<div class="cards">
+<div class="card"><h4><a href="memory.html">01 · 记忆系统：让 Agent 记住用户</a></h4><p>短期和长期记忆、三种记忆类型、什么时候写和怎么读；一套完整的设计：写入流程、冲突处理、隔离、整理和评测。</p></div>
+<div class="card"><h4><a href="context.html">02 · 上下文工程：分层、长上下文、Skills 和知识组织</a></h4><p>上下文按「多久变一次」分层、长上下文该怎么用、Skills 和系统提示词的区别，以及记忆和知识的几种组织形式各适合什么。</p></div>
+<div class="card"><h4><a href="rag.html">03 · RAG 与检索：用实验决定要不要检索</a></h4><p>从「资料整份放进提示词」的基线出发：扩充资料、出三种问法的检索题、比较 BM25 和向量、调 RRF 融合，再把三种给资料的方式放在同一套问答题上比。</p></div>
+<div class="card"><h4><a href="compliance.html">04 · AI 应用上线要过哪些合规关</a></h4><p>在国内把带 AI 问答的网页应用开放给公众：主体、ICP 备案、大模型登记、AI 生成内容标识、登录方式（微信授权或短信验证码）。</p></div>
+</div>
+<p>几篇之间的关系：<a href="memory.html">记忆系统</a>讲"记住用户"，<a href="context.html">上下文工程</a>讲"给模型看什么、怎么放"，<a href="rag.html">RAG 与检索</a>用实验回答"资料要不要检索、怎么检索"，<a href="compliance.html">上线合规</a>讲做完以后正式开放给公众前要办的手续。可以按顺序读，也可以从下面的面经题跳进去。</p>
+</section>
+<section>
+<h2 id="interview">面经题索引</h2>
+<p>整理自网上分享的面经，题目原样列出。每道题后面标出答案在哪一页的哪一节；笔记里还没覆盖的写 <mark>待补</mark>。</p>
+<h3 id="interview-1">第一份</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th class="c">#</th>
+<th>题目</th>
+<th>答案在哪</th>
+</tr></thead><tbody>
+<tr><td class="c">1</td><td>如何从零到一设计一套 Agent Memory 系统？</td><td><a href="memory.html#q-design">记忆系统 · 从零设计一套 Memory 系统</a></td></tr>
+<tr><td class="c">2</td><td>Agent 的外部记忆仓库应该采用什么样的组织形式？</td><td><a href="context.html#organize">上下文工程 · 记忆和知识怎么组织</a></td></tr>
+<tr><td class="c">3</td><td>Memory 应该如何存储、检索和整理？</td><td><a href="memory.html#q-store">记忆系统 · 存储、检索和整理</a></td></tr>
+<tr><td class="c">4</td><td>记忆的组织形式会如何影响检索算法？是采用 Markdown 文件直接注入模型，还是设计专门的检索机制？</td><td><a href="context.html#retrieval-by-form">上下文工程 · 组织形式决定检索方式</a>、<a href="context.html#inject-or-retrieve">什么时候直接注入</a>；实验见 <a href="rag.html#e2e">RAG 与检索 · 三种方案对比</a></td></tr>
+<tr><td class="c">5</td><td>结构化 Markdown、知识图谱、基于 Query 的 RAG 检索等知识组织方式，分别适用于什么业务场景？</td><td><a href="context.html#md-graph-rag">上下文工程 · 各适合什么场景</a></td></tr>
+<tr><td class="c">6</td><td>如果 Agent 需要服务企业的多个部门，不同部门存在不同的 Coding 场景，应该如何构建经验库？</td><td><a href="memory.html#q-experience">记忆系统 · 多部门的经验库</a></td></tr>
+<tr><td class="c">7</td><td>面向 C 端的 Agent 产品，如何解决多用户 Memory 的数据共存、整理和隔离问题？</td><td><a href="memory.html#q-multi-user">记忆系统 · 多用户的共存、整理和隔离</a>、<a href="memory.html#isolation">隔离和权限</a></td></tr>
+<tr><td class="c">8</td><td>如何在 Agent Runtime 内部设计 Evaluation Loop？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">9</td><td>如果 Agent 采用多路并行执行，产生多个不同的解决方案，每条执行路径内部的 Evaluation Loop 应该如何设计？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">10</td><td>专门用于 Benchmark 打榜的 Agent，其 Evaluation Loop 有哪些特殊设计？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">11</td><td>如何让 Agent 的评测结果成为能够指导系统优化的有效信号，而不仅仅是一个分数？</td><td><a href="rag.html#method">RAG 与检索 · 从评测到改动</a></td></tr>
+<tr><td class="c">12</td><td>如何从零到一设计一个面向 C 端用户的通用 Agent？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">13</td><td>生产级 Agent 应该包含哪些核心模块？各模块应该如何设计？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">14</td><td>如何将个人使用的 Agent Harness 扩展为面向大量用户的生产级 Agent 系统？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">15</td><td>假设一个拥有数百万用户的 Agent 产品出现线上性能问题，如何进行排查、定位和解决？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">16</td><td>平时如何使用 Docker？Docker 在 Coding Agent 的运行环境和自动化评测中有哪些应用？</td><td><mark>待补</mark></td></tr>
+</tbody></table></div>
+<h3 id="interview-2">第二份</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th class="c">#</th>
+<th>题目</th>
+<th>答案在哪</th>
+</tr></thead><tbody>
+<tr><td class="c">1</td><td>做一个自我介绍</td><td>不适用（个人介绍，不放在公开笔记里）</td></tr>
+<tr><td class="c">2</td><td>Agent 运行在云端（服务器）上，如何处理高并发的问题？</td><td><a href="memory.html#q-concurrency">记忆系统 · 高并发怎么处理</a></td></tr>
+<tr><td class="c">3</td><td>介绍一下 Harness 框架主要包括些什么？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">4</td><td>了解过父子 chunk 吗？</td><td><mark>待补</mark>（相关：<a href="rag.html#why-retrieval">RAG 与检索 · 检索单位是小节、需要时读整页</a>）</td></tr>
+<tr><td class="c">5</td><td>解释一下大模型中的 temperature 和 top-k</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">6</td><td>工具调用节点会返回给用户信息吗？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">7</td><td>整个流程是流式输出还是最后整体输出的？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">8</td><td>如果是最后汇总输出，不会很慢吗？如何解决？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">9</td><td>了解 RAG 吗，做的是向量召回还是什么？</td><td><a href="rag.html#q-rag">RAG 与检索 · 向量召回还是什么</a></td></tr>
+<tr><td class="c">10</td><td>知道用户态和内核态吗？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">11</td><td>介绍一下各个进程之间的转换</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">12</td><td>工具调用是怎么设计的？</td><td><mark>待补</mark>（相关：<a href="rag.html#e2e-setup">RAG 与检索 · 两个检索工具怎么设计</a>）</td></tr>
+<tr><td class="c">13</td><td>上下文管理分层是怎么做的？知道长上下文吗？</td><td><a href="context.html#layers">上下文工程 · 上下文分层</a>、<a href="context.html#long-context">长上下文</a></td></tr>
+<tr><td class="c">14</td><td>跨会话的上下文是怎么提取的？提取的内容包括哪些？</td><td><a href="memory.html#q-extract">记忆系统 · 跨会话的上下文怎么提取</a></td></tr>
+<tr><td class="c">15</td><td>这个长时记忆会伴随整个用户会话吗？</td><td><a href="memory.html#q-whole-session">记忆系统 · 会不会伴随整个会话</a></td></tr>
+<tr><td class="c">16</td><td>如果用户的需求和对用户的上下文记忆冲突了，是如何解决的？</td><td><a href="memory.html#q-conflict">记忆系统 · 冲突怎么处理</a></td></tr>
+<tr><td class="c">17</td><td>做过 Agent 功能的评测吗？如何评测的？</td><td><a href="rag.html#q-eval">RAG 与检索 · 怎么评测</a>、<a href="memory.html#eval">记忆系统 · 怎么评测</a></td></tr>
+<tr><td class="c">18</td><td>知道索引吗？它的原理是什么？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">19</td><td>PostgreSQL 是否用了索引？底层是什么原理或数据结构？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">20</td><td>设计过 Skills 吗，它和 system prompt 有什么区别？</td><td><a href="context.html#skills">上下文工程 · Skills 和系统提示词的区别</a></td></tr>
+<tr><td class="c">21</td><td>处理过异步工具调用吗？如果一个工具的运行需要很久，该如何让模型处理？</td><td><mark>待补</mark></td></tr>
+<tr><td class="c">22</td><td>你的校验功能是实时的吗？</td><td><mark>待补</mark>（相关：<a href="rag.html#metrics">RAG 与检索 · 数字核对</a>、<a href="memory.html#write">记忆系统 · 写入前的代码校验</a>）</td></tr>
+<tr><td class="c">手撕</td><td>无重复字符的最长子串</td><td><a href="../coding-interview/07-longest-substring.html">手撕代码 · 07 无重复字符的最长子串</a></td></tr>
+</tbody></table></div>
+</section>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/notes.js?v=5c457c52"></script>
+</body>
+</html>

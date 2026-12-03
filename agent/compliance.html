@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上线合规 · AI Agent 学习笔记</title>
+<meta name="description" content="在国内把带 AI 问答的网页应用开放给公众：主体、ICP 备案、大模型登记、AI 生成内容标识、登录方式（微信授权或短信验证码）。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../coding-interview/assets/style.css?v=5c457c52">
+<link rel="stylesheet" href="../assets/site.css?v=5c457c52">
+<link rel="stylesheet" href="assets/notes.css?v=5c457c52">
+</head>
+<body>
+<nav class="sitenav" aria-label="全站导航">
+  <a href="../index.html">首页</a><a href="../coding-interview/index.html">手撕代码</a><a href="../agent/index.html" class="active" aria-current="true">Agent 学习笔记</a>
+</nav>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">AI Agent 学习笔记</span><span class="short">Agent 笔记</span></a>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="笔记目录">
+<div class="nav-top">
+<a href="index.html">栏目首页</a>
+<a href="index.html#interview">面经题索引</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">笔记</div>
+<a href="memory.html"><span class="num">01</span><span class="t">记忆系统</span></a>
+<a href="context.html"><span class="num">02</span><span class="t">上下文工程</span></a>
+<a href="rag.html"><span class="num">03</span><span class="t">RAG 与检索</span></a>
+<a href="compliance.html" class="active"><span class="num">04</span><span class="t">上线合规</span></a>
+<div class="sub-toc"><a href="#checklist">要过的几道关</a><a href="#wechat-vs-sms">微信授权登录 vs 自建网页 + 短信验证码</a><a href="#conclusion">结论</a><a href="#sources">来源</a></div>
+</div>
+  </nav>
+  <main id="main">
+<article class="note">
+<header class="p-head">
+  <div class="p-kicker">笔记 04</div>
+  <h1>AI 应用上线要过哪些合规关</h1>
+  <p class="lead">把一个带 AI 问答的网页应用正式开放给公众，不只是把代码部署上去。这一篇整理国内要过的几道关，并对比「微信授权登录」和「自建网页 + 短信验证码」两条路。</p>
+  <nav class="p-toc" aria-label="本页小节"><a href="#checklist">要过的几道关</a><a href="#wechat-vs-sms">微信授权登录 vs 自建网页 + 短信验证码</a><a href="#conclusion">结论</a><a href="#sources">来源</a></nav>
+</header>
+<div class="callout warn">
+<div class="callout-title">2026-12 查的资料，以官方为准</div>
+<p>资料多数来自微信开放社区、云厂商的文档和第三方文章，规则会变。实际要求以微信公众平台后台、云厂商控制台、通信管理局和网信办的公告为准。来源附在<a href="#sources">文末</a>。</p>
+</div>
+<div class="callout key">
+<div class="callout-title">一句话记住</div>
+<p>AI 应用上线不只是部署代码，还要过<strong>主体、ICP 备案、大模型登记、AI 生成内容标识、隐私</strong>几道关。</p>
+<p><strong>真正的关键是主体</strong>：个人主体基本走不通，要用个体工商户或公司。</p>
+</div>
+<section>
+<h2 id="checklist">要过的几道关</h2>
+<p>以"手机网页 + AI 问答，面向公众开放"为例：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>关</th>
+<th>要办什么</th>
+<th>个人主体能不能办</th>
+</tr></thead><tbody>
+<tr><td>主体</td><td>决定后面每一项能不能办</td><td>—</td></tr>
+<tr><td>ICP 备案</td><td>服务器在境内，域名要做 ICP 备案</td><td>个人能备案，但个人备案的网站不能做经营性内容；网站内容是经营性业务的，应该用个体户或公司主体</td></tr>
+<tr><td>大模型登记</td><td>面向公众提供生成式 AI 服务，要到省级网信办做"大模型登记"：只调用已备案模型 API 的走登记，不走备案；拿到编号后要在页面显著位置展示</td><td>公开资料都以企业为主体；周期一般以月计</td></tr>
+<tr><td>AI 生成内容标识</td><td>2025-09-01 起，聊天界面要明显标出"内容由 AI 生成"，用户协议里要说明标识方式</td><td>和主体无关，都要做</td></tr>
+<tr><td>登录</td><td>微信网页授权要已认证的服务号；短信验证码要有短信签名</td><td>都卡在主体上，见<a href="#wechat-vs-sms">下一节</a></td></tr>
+<tr><td>隐私</td><td>收集手机号等个人信息，要有隐私政策和告知同意</td><td>都要做</td></tr>
+</tbody></table></div>
+<p>几条补充：</p>
+<ul>
+<li><strong>微信公众号</strong>：网页授权登录要已认证的服务号，认证费约 300 元/年。未认证的服务号和订阅号都没有网页授权；个人只能注册订阅号，服务号要企业、个体户等主体</li>
+<li><strong>微信小程序</strong>：要做小程序备案；带 AI 问答要选"深度合成"类目，要提供算法备案等材料。个人能注册小程序，但"深度合成"类目不对个人开放，带 AI 问答的小程序会被驳回</li>
+<li><strong>开发阶段</strong>：个人可以申请微信公众平台的"接口测试号"，它支持网页授权，能把登录流程完整跑通，只是只能给关注了测试号的少数人用</li>
+</ul>
+</section>
+<section>
+<h2 id="wechat-vs-sms">微信授权登录 vs 自建网页 + 短信验证码</h2>
+<p>不用微信，改成自建网页 + 手机短信验证码行不行？可以，但<strong>绕不开主要门槛</strong>。两条路对比：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th></th>
+<th>微信授权登录</th>
+<th>自建网页 + 短信验证码</th>
+</tr></thead><tbody>
+<tr><td>登录这一环</td><td>要认证服务号（企业、个体户等主体，约 300 元/年）</td><td>短信签名要做运营商实名报备，<strong>个人认证的云账号申请不了"自用"签名</strong>，要升级成企业认证；只发验证码的话，阿里云"号码认证服务"里的短信认证个人也能开，但签名和模板是固定的，不能自定义</td></tr>
+<tr><td>域名备案（服务器在境内）</td><td>一般也要</td><td>要。个人可以备案，但网站内容是经营性业务时，用个人名义大概率不合适，用个体户做"非经营性备案"更稳；不在网上收钱就不需要经营性许可证。各省管局尺度不同</td></tr>
+<tr><td>网信办大模型登记</td><td>要</td><td><strong>一样要</strong>，和走不走微信无关</td></tr>
+<tr><td>AI 生成内容标识</td><td>要</td><td><strong>一样要</strong>：2025-09-01 起，聊天界面要明显标出"内容由 AI 生成"，用户协议里要说明标识方式</td></tr>
+<tr><td>隐私</td><td>拿到的是 openid</td><td>收集手机号，要有隐私政策和告知同意</td></tr>
+<tr><td>用户体验</td><td>一键登录</td><td>要输手机号、等验证码</td></tr>
+<tr><td>成本</td><td>认证费</td><td>短信按条收费，还要防"短信轰炸"（图形验证码、同号码和同 IP 限频）</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2 id="conclusion">结论</h2>
+<ul>
+<li>换成自建网页，<strong>省掉的只是"服务号认证"这一项</strong>，ICP 备案和大模型登记照样要办</li>
+<li><strong>真正的关键是主体</strong>：有了个体户或公司主体，两条路都能走；没有主体，两条路都走不通</li>
+<li>服务器放境外能免 ICP 备案，但境内访问慢、不稳定，而且面向境内公众提供 AI 服务，照样要遵守国内的规定</li>
+<li>大致的顺序：先确定主体（个体工商户或公司）→ 走微信的话，用这个主体注册并认证服务号 → 域名做 ICP 备案 → 到省级网信办做大模型登记；AI 生成内容标识、隐私政策和告知同意直接做进产品里</li>
+</ul>
+<div class="callout tip">
+<div class="callout-title">早点弄清楚</div>
+<p>大模型登记这类手续的周期以月计，主体又决定了每一项能不能办。最好在开发早期就弄清楚，别等功能做完了才发现卡在主体上。</p>
+</div>
+</section>
+<section>
+<h2 id="sources">来源</h2>
+<p>2026-12 查，以官方为准：</p>
+<ul>
+<li><a href="https://developers.weixin.qq.com/community/develop/doc/000c44dfda43c8aae79fdf5bb56000" target="_blank" rel="noopener">微信开放社区：网页授权需要已认证服务号</a></li>
+<li><a href="https://developers.weixin.qq.com/community/minihome/doc/000240324d04c0da3b74f179b61401?page=1" target="_blank" rel="noopener">微信开放社区：AI 应用及线上工具小程序成长计划（个人暂不开放深度合成类目）</a></li>
+<li><a href="https://juejin.cn/post/7496808950017540148" target="_blank" rel="noopener">掘金：AI 相关小程序没有深度合成类目会被驳回</a></li>
+<li><a href="https://www.lexology.com/library/detail.aspx?g=6593b591-069c-4af7-b7c6-f7492e81aa3e" target="_blank" rel="noopener">Lexology：生成式 AI 产品上线与网信办大模型登记</a></li>
+<li><a href="https://zhuanlan.zhihu.com/p/1995509116588815593" target="_blank" rel="noopener">知乎：仅调用 API 的大模型登记怎么做</a></li>
+<li><a href="https://help.aliyun.com/zh/sms/user-guide/qualification-application-description" target="_blank" rel="noopener">阿里云：短信资质材料说明（个人认证自用资质无法通过签名实名制报备）</a></li>
+<li><a href="https://cloud.tencent.com/document/product/382/13300" target="_blank" rel="noopener">腾讯云：短信签名相关问题（个人认证用户无法申请自用签名）</a></li>
+<li><a href="https://blog.cccyun.cn/post-561.html" target="_blank" rel="noopener">第三方博客：个人开发者用阿里云号码认证服务发验证码</a></li>
+<li><a href="https://help.aliyun.com/document_detail/36978.html" target="_blank" rel="noopener">阿里云：ICP 备案与经营性许可证</a></li>
+<li><a href="https://www.cac.gov.cn/2025-03/14/c_1743654685896173.htm" target="_blank" rel="noopener">国家网信办：《人工智能生成合成内容标识办法》</a></li>
+</ul>
+</section>
+<footer class="p-foot">
+  <div class="prev-next"><a class="pn prev" href="rag.html"><small>上一篇</small>RAG 与检索</a><a class="pn next" href="index.html#interview"><small>回到</small>面经题索引</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/notes.js?v=5c457c52"></script>
+</body>
+</html>

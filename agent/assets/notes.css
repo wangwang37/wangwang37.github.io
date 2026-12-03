@@ -1,0 +1,43 @@
+/* AI Agent 学习笔记 —— 在手撕代码栏目的 style.css 基础上，只补 Markdown 笔记需要的几样 */
+
+/* 页头的一句话介绍 */
+.note .p-head .lead { color: var(--text-soft); margin: 6px 0 0; }
+
+/* 左侧目录：当前这篇下面列出本页小节 */
+.sidebar .sub-toc {
+  display: grid; gap: 1px; margin: 2px 0 8px 20px; padding-left: 8px;
+  border-left: 2px solid var(--border);
+}
+.sidebar .sub-toc a { padding: 3px 10px; font-size: 13.5px; color: var(--text-soft); border-radius: 6px; }
+.sidebar .sub-toc a.current { color: var(--accent); background: var(--accent-soft); }
+
+/* 代码块：只有一种语言，左上角显示语言或标题 */
+.code-bar .lang { padding: 2px 8px; font-weight: 600; color: var(--accent); }
+
+/* 普通引用 */
+blockquote {
+  margin: 14px 0; padding: 8px 16px;
+  border-left: 4px solid var(--border); border-radius: 0 10px 10px 0;
+  background: var(--bg-elev); color: var(--text-soft);
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+
+/* 提示框里的列表、表格别撑太开 */
+.callout ul, .callout ol { margin: 6px 0; }
+.callout .table-wrap { background: var(--bg-elev); }
+
+/* 表格：数字列居中 / 右对齐；表头允许换行，长表头不把表格撑太宽 */
+th.c, td.c { text-align: center; }
+th.r, td.r { text-align: right; }
+.note th { white-space: normal; min-width: 4.5em; }
+.note td:first-child:not(.c) { min-width: 7.5em; }
+.note td { font-size: 14.5px; }
+.note td code { font-size: .85em; }
+
+/* 卡片标题是链接 */
+.card h4 a { color: var(--text); }
+.card h4 a:hover { color: var(--accent); }
+
+/* 示意图里的中文和字符画对齐得更好一点 */
+pre.diagram { line-height: 1.55; }
