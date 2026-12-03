@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09. 合并两个有序链表 · 面试手撕代码 20 题</title>
+<meta name="description" content="合并两个有序链表（LeetCode 21）：用一个哑节点开头，每次接上较小的那个">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=5a7f765e">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">面试手撕代码 20 题</span><span class="short">手撕 20 题</span></a>
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="代码语言">
+      <button type="button" data-lang="python">Python</button><button type="button" data-lang="java">Java</button>
+    </div>
+    <label class="practice-toggle" title="打开后代码会被遮住，先自己写，写完再点开对答案"><input type="checkbox" id="practice"> 练习模式</label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="题目目录">
+<div class="nav-top">
+<a href="index.html">首页 · 学习路线</a>
+<a href="basics.html">语法速查 · 先热身</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">数组与哈希表</div>
+<a href="01-two-sum.html" class="" data-id="1"><span class="num">01</span><span class="t">两数之和</span><span class="d easy">简</span></a>
+<a href="02-move-zeroes.html" class="" data-id="2"><span class="num">02</span><span class="t">移动零</span><span class="d easy">简</span></a>
+<a href="03-merge-sorted-array.html" class="" data-id="3"><span class="num">03</span><span class="t">合并两个有序数组</span><span class="d easy">简</span></a>
+<a href="04-best-time-stock.html" class="" data-id="4"><span class="num">04</span><span class="t">买卖股票的最佳时机</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">字符串与栈</div>
+<a href="05-valid-parentheses.html" class="" data-id="5"><span class="num">05</span><span class="t">有效的括号</span><span class="d easy">简</span></a>
+<a href="06-valid-palindrome.html" class="" data-id="6"><span class="num">06</span><span class="t">验证回文串</span><span class="d easy">简</span></a>
+<a href="07-longest-substring.html" class="" data-id="7"><span class="num">07</span><span class="t">无重复字符的最长子串</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">链表</div>
+<a href="08-reverse-linked-list.html" class="" data-id="8"><span class="num">08</span><span class="t">反转链表</span><span class="d easy">简</span></a>
+<a href="09-merge-two-lists.html" class="active" data-id="9"><span class="num">09</span><span class="t">合并两个有序链表</span><span class="d easy">简</span></a>
+<a href="10-linked-list-cycle.html" class="" data-id="10"><span class="num">10</span><span class="t">环形链表</span><span class="d easy">简</span></a>
+<a href="11-remove-nth-from-end.html" class="" data-id="11"><span class="num">11</span><span class="t">删除链表的倒数第 N 个结点</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">栈与队列</div>
+<a href="12-queue-using-stacks.html" class="" data-id="12"><span class="num">12</span><span class="t">用栈实现队列</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">查找与排序</div>
+<a href="13-binary-search.html" class="" data-id="13"><span class="num">13</span><span class="t">二分查找</span><span class="d easy">简</span></a>
+<a href="14-quick-sort.html" class="" data-id="14"><span class="num">14</span><span class="t">快速排序</span><span class="d medium">中</span></a>
+<a href="15-merge-sort.html" class="" data-id="15"><span class="num">15</span><span class="t">归并排序</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">二叉树</div>
+<a href="16-inorder-traversal.html" class="" data-id="16"><span class="num">16</span><span class="t">二叉树的中序遍历</span><span class="d easy">简</span></a>
+<a href="17-max-depth.html" class="" data-id="17"><span class="num">17</span><span class="t">二叉树的最大深度</span><span class="d easy">简</span></a>
+<a href="18-level-order.html" class="" data-id="18"><span class="num">18</span><span class="t">二叉树的层序遍历</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">动态规划</div>
+<a href="19-climbing-stairs.html" class="" data-id="19"><span class="num">19</span><span class="t">爬楼梯</span><span class="d easy">简</span></a>
+<a href="20-maximum-subarray.html" class="" data-id="20"><span class="num">20</span><span class="t">最大子数组和</span><span class="d medium">中</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="problem">
+<header class="p-head">
+  <div class="p-kicker">第 9 题 · 链表</div>
+  <h1>合并两个有序链表</h1>
+  <div class="p-meta">
+    <span class="badge easy">简单</span><span class="tag">链表</span><span class="tag">双指针</span>
+    <a class="lc-link" href="https://leetcode.cn/problems/merge-two-sorted-lists/" target="_blank" rel="noopener">LeetCode 21 去做题 ↗</a>
+  </div>
+  <nav class="p-toc" aria-label="本页小节"><a href="#problem">题目在说什么</a><a href="#brute">先想最笨的办法</a><a href="#idea">核心思路：哑节点 + 每次接上较小的那个</a><a href="#walk">手动走一遍</a><a href="#code">代码</a><a href="#explain">代码逐行讲解</a><a href="#complexity">复杂度分析</a><a href="#pitfalls">易错点</a><a href="#interview">面试时可以这样说</a><a href="#more">举一反三</a></nav>
+</header>
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p>先放一个<strong>哑节点</strong> <code>dummy</code> 当假的头，<code>tail</code> 指着新链表的末尾；每次比较两条链表当前的节点，把<strong>小的那个</strong>接到 <code>tail</code> 后面；有一条走完了，就把另一条<strong>剩下的整段</strong>直接接上，最后返回 <code>dummy.next</code>。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>给你两条<strong>已经从小到大排好序</strong>的链表 <code>list1</code> 和 <code>list2</code>（传进来的是它们的头节点）。请把它们合并成<strong>一条</strong>从小到大排好序的链表，返回新链表的头节点。</p>
+<p>题目要求新链表由原来两条链表的节点<strong>拼接</strong>而成——也就是说，不用新建节点，把原来的节点重新串起来就行。要点：</p>
+<ul>
+  <li>两条链表都<strong>可能为空</strong>，也可能都为空；</li>
+  <li>每条链表最多 50 个节点，值在 -100 到 100 之间；</li>
+  <li>两条链表本身都是<strong>非递减</strong>的（从小到大，允许有相等的值）。</li>
+</ul>
+<div class="example"><b>输入：</b>list1 = [1, 2, 4], list2 = [1, 3, 4]
+<b>输出：</b>[1, 1, 2, 3, 4, 4]
+<b>解释：</b>[1, 2, 4] 表示链表 1 → 2 → 4，只是写起来方便；合并后是 1 → 1 → 2 → 3 → 4 → 4</div>
+<div class="example"><b>输入：</b>list1 = [], list2 = []
+<b>输出：</b>[]</div>
+<div class="example"><b>输入：</b>list1 = [], list2 = [0]
+<b>输出：</b>[0]
+<b>解释：</b>一条是空的，结果就是另一条</div>
+<p>如果链表的基础概念（节点、<code>val</code>、<code>next</code>、<code>None</code> / <code>null</code>、变量是贴在节点上的标签）已经忘了，先看 <a href="08-reverse-linked-list.html#linked-list">第 8 题里的「先认识链表」</a>。</p>
+</section>
+
+<section>
+<h2 id="brute">先想最笨的办法</h2>
+<p>不管链表不链表，先用最熟悉的工具：<strong>数组 + 排序</strong>。</p>
+<ol class="steps">
+  <li>把两条链表各走一遍，所有值倒进同一个数组：<code>[1, 2, 4, 1, 3, 4]</code>。</li>
+  <li>对数组排序：<code>[1, 1, 2, 3, 4, 4]</code>。</li>
+  <li>按顺序新建节点，一个个接成一条新链表。</li>
+</ol>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">暴力解法：倒进数组，排序，再建新链表</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import Optional
+
+
+# 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+class Solution:
+    def mergeTwoLists(self, list1: Optional[ListNode],
+                      list2: Optional[ListNode]) -&gt; Optional[ListNode]:
+        # 第一步：两条链表各走一遍，把所有值倒进同一个数组
+        values = []
+        cur = list1
+        while cur:
+            values.append(cur.val)
+            cur = cur.next
+        cur = list2
+        while cur:
+            values.append(cur.val)
+            cur = cur.next
+        # 第二步：排序
+        values.sort()
+        # 第三步：按顺序新建节点，一个个接到新链表的尾巴上
+        new_head = None  # 新链表的头
+        tail = None      # 新链表的最后一个节点
+        for v in values:
+            node = ListNode(v)
+            if new_head is None:  # 第一个节点要单独处理：它就是头
+                new_head = node
+            else:
+                tail.next = node  # 之后的节点：接到尾巴后面
+            tail = node
+        return new_head
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# build 和 to_list 只是为了测试（列表 &lt;-&gt; 链表互相转换），面试不用写
+def build(values):
+    head = None
+    for v in reversed(values):  # 倒着来，每次把新节点插到最前面
+        head = ListNode(v, head)
+    return head
+
+
+def to_list(head):
+    values = []
+    while head:
+        values.append(head.val)
+        head = head.next
+    return values
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    head = s.mergeTwoLists(build([1, 2, 4]), build([1, 3, 4]))
+    print(to_list(head))  # 输出: [1, 1, 2, 3, 4, 4]
+    head = s.mergeTwoLists(build([]), build([0]))
+    print(to_list(head))  # 输出: [0]</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+        // 第一步：两条链表各走一遍，把所有值倒进同一个 ArrayList
+        List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+        for (ListNode p = list1; p != null; p = p.next) {
+            values.add(p.val);
+        }
+        for (ListNode p = list2; p != null; p = p.next) {
+            values.add(p.val);
+        }
+        // 第二步：排序
+        Collections.sort(values);
+        // 第三步：按顺序新建节点，一个个接到新链表的尾巴上
+        ListNode newHead = null;  // 新链表的头
+        ListNode tail = null;     // 新链表的最后一个节点
+        for (int v : values) {
+            ListNode node = new ListNode(v);
+            if (newHead == null) {  // 第一个节点要单独处理：它就是头
+                newHead = node;
+            } else {
+                tail.next = node;   // 之后的节点：接到尾巴后面
+            }
+            tail = node;
+        }
+        return newHead;
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // build 和 toList 只是为了测试（数组 &lt;-&gt; 链表互相转换），面试不用写
+    static ListNode build(int... values) {
+        ListNode head = null;
+        for (int i = values.length - 1; i &gt;= 0; i--) {
+            head = new ListNode(values[i], head);  // 插到最前面
+        }
+        return head;
+    }
+
+    static List&lt;Integer&gt; toList(ListNode head) {
+        List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+        for (ListNode p = head; p != null; p = p.next) {
+            values.add(p.val);
+        }
+        return values;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        ListNode head = s.mergeTwoLists(build(1, 2, 4), build(1, 3, 4));
+        System.out.println(toList(head));  // 输出: [1, 1, 2, 3, 4, 4]
+        head = s.mergeTwoLists(build(), build(0));
+        System.out.println(toList(head));  // 输出: [0]
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p>这个方法能得到正确答案，但不够好：</p>
+<ul>
+  <li><strong>白白浪费了「已经有序」这个条件</strong>。排序要 O(N log N)（N 是两条链表的总长度），而两条链表本来就各自有序，明明可以更快。</li>
+  <li><strong>额外用了 O(N) 空间</strong>：一个数组，再加上一整条新建的链表。题目希望的是把原来的节点「拼接」起来。</li>
+</ul>
+<p>另外请注意暴力代码第三步里的那个 <code>if</code>：<strong>新链表的第一个节点要单独处理</strong>（它前面没东西可接，它自己就是头），后面的节点才是「接到尾巴后面」。下一节的「哑节点」就是专门用来消灭这个 <code>if</code> 的。</p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：哑节点 + 每次接上较小的那个</h2>
+
+<h3>关键观察：只需要比较两个「排头兵」</h3>
+<p>两条链表都从小到大排好了，所以每条链表<strong>最小的值就在它的头上</strong>。那么两条链表合起来最小的值是谁？<mark>一定是两个头节点里较小的那个</mark>，不可能藏在后面。</p>
+<p>把它摘下来放到结果里之后，剩下的问题和原问题一模一样：还是两条有序链表（其中一条少了一个头），再比较两个头……一直重复，直到有一条被摘空。</p>
+<div class="callout analogy">
+  <div class="callout-title">打个比方：两队按身高排好的小朋友合成一队</div>
+  <p>两队小朋友各自已经从矮到高排好了。老师站在两队队首，每次只看两个排头的小朋友，让<strong>矮的那个</strong>出列，站到新队伍的末尾。某一队走空了，另一队剩下的小朋友本来就排好了，直接整队跟在后面就行，不用再一个个比。</p>
+</div>
+
+<h3>为什么剩下的可以「整段直接接上」</h3>
+<p>循环在「有一条链表空了」时结束。这时另一条链表剩下的部分：</p>
+<ul>
+  <li>本身就是有序的（原链表是有序的，剩下的是它的后半截）；</li>
+  <li>里面每个值都<strong>不小于</strong>已经放进结果的所有值（因为每次放进去的都是当时两边最小的）。</li>
+</ul>
+<p>所以只要一句 <code>tail.next = 剩下的那条</code>，整段一次接上，不需要再循环。链表的好处在这里体现出来了：接一整段只要改一根箭头。</p>
+
+<h3>哑节点（dummy）：为什么好用</h3>
+<p>新链表是一个个节点「接到尾巴后面」长出来的，所以我们需要一个变量 <code>tail</code> 一直指着新链表的最后一个节点，每接一个节点就执行：</p>
+<pre class="diagram">tail.next = 要接的节点
+tail = tail.next</pre>
+<p>问题出在<strong>最开始</strong>：新链表还一个节点都没有，<code>tail</code> 指向谁？<code>tail.next = ...</code> 没法执行。不用哑节点的话，就得像暴力解法那样，每次接之前都问一句「是不是第一个节点？」：</p>
+<pre class="diagram"># 不用哑节点：第一个节点要特殊处理
+head = None
+tail = None
+每来一个要接的节点 node：
+    if head is None:      # 第一个：它就是头
+        head = node
+    else:                 # 之后的：接到尾巴后面
+        tail.next = node
+    tail = node
+return head
+
+# 用哑节点：先放一个假的头，所有节点一视同仁
+dummy = ListNode()
+tail = dummy
+每来一个要接的节点 node：
+    tail.next = node      # 第一个节点也是「接到尾巴后面」
+    tail = node
+return dummy.next         # 假头的下一个，才是真正的头</pre>
+<p><strong>哑节点</strong>（dummy node，也叫哨兵节点、虚拟头节点）就是这个「假的头」：一个不存真实数据的节点，<strong>放在新链表的最前面，专门给 <code>tail</code> 当起点</strong>。有了它，<code>tail</code> 一开始就指着一个真实存在的节点，第一个节点和后面的节点都用同一句 <code>tail.next = node</code> 接上，不用 <code>if</code>。最后真正的头是 <code>dummy.next</code>。</p>
+<div class="callout analogy">
+  <div class="callout-title">打个比方：火车头</div>
+  <p>哑节点就像一个<strong>不载客的火车头</strong>。车厢（真正的节点）一节节挂在最后一节后面。如果没有车头，第一节车厢就得特殊对待（「它前面没东西可挂」）；有了车头，每一节车厢都是「挂到最后一节后面」，规则完全一样。到站后，乘客从车头后面的第一节车厢开始数——也就是返回 <code>dummy.next</code>。</p>
+</div>
+<p>哑节点还顺手解决了各种边界情况：两条都为空时，循环一次都不进，<code>dummy.next</code> 是 <code>tail.next = list2</code> 接上的空，返回空，正确；一条为空时，直接把另一条整段接上，也正确。<mark>不需要为这些情况写任何额外的 <code>if</code>。</mark>哑节点的值随便填（我们填 0），因为它永远不会被当成答案的一部分。</p>
+<div class="callout tip">
+  <div class="callout-title">什么时候想到哑节点？</div>
+  <p>只要你要<strong>新建一条链表</strong>（一个个往后接），或者操作<strong>可能会改到头节点</strong>（比如删除节点时可能删的就是头，见 <a href="11-remove-nth-from-end.html">第 11 题</a>），就先放一个哑节点。代价只是多一个节点，O(1) 的空间。</p>
+</div>
+
+<h3>具体步骤</h3>
+<ol class="steps">
+  <li>建一个哑节点 <code>dummy</code>，让 <code>tail = dummy</code>。</li>
+  <li>当 <code>list1</code> 和 <code>list2</code> <strong>都不为空</strong>时，比较它们当前节点的值：
+    <ul>
+      <li>如果 <code>list1.val &lt;= list2.val</code>：把 <code>list1</code> 当前节点接到 <code>tail</code> 后面，<code>list1</code> 往后走一格；</li>
+      <li>否则：把 <code>list2</code> 当前节点接到 <code>tail</code> 后面，<code>list2</code> 往后走一格；</li>
+      <li>然后 <code>tail</code> 挪到刚接上的那个节点（<code>tail = tail.next</code>）。</li>
+    </ul>
+  </li>
+  <li>循环结束后，至少有一条空了，把<strong>不为空的那条</strong>（或者两条都空时就是空）接到 <code>tail</code> 后面。</li>
+  <li>返回 <code>dummy.next</code>。</li>
+</ol>
+<div class="callout warn">
+  <div class="callout-title">几个「为什么」</div>
+  <p><strong>为什么循环条件是「两条都不为空」（<code>and</code> / <code>&amp;&amp;</code>）？</strong>因为循环里要比较 <code>list1.val</code> 和 <code>list2.val</code>，任何一条是空的，访问 <code>.val</code> 都会报错。只要有一条空了，就不需要比较了，交给循环后面那句处理。</p>
+  <p><strong>为什么 <code>list1</code>、<code>list2</code> 可以直接往后挪？</strong>它们只是参数变量，也就是贴在节点上的标签，挪动它们不会改变链表本身。我们用它们表示「这条链表还没被摘走的部分从哪开始」。</p>
+  <p><strong>比较用 <code>&lt;=</code> 还是 <code>&lt;</code>？</strong>两个都对。相等时先接谁，结果的值都一样。用 <code>&lt;=</code> 的好处是值相等时 <code>list1</code> 的节点排在前面，保持了「原来的先后顺序」（这叫<strong>稳定</strong>，在<a href="15-merge-sort.html">第 15 题 归并排序</a>里会讲到为什么有时这很重要）。</p>
+  <p><strong>为什么最后返回 <code>dummy.next</code>，而不是 <code>tail</code> 或 <code>dummy</code>？</strong><code>tail</code> 已经走到了末尾；<code>dummy</code> 是假头，它的值 0 不是数据。真正的第一个节点在 <code>dummy</code> 后面。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>用 <code>list1 = 1 → 2 → 4</code>、<code>list2 = 1 → 3 → 4</code> 走一遍。为了分清节点来自哪条链表：<span class="ll"><span class="node ok">绿</span></span> 来自 <code>list1</code>，<span class="ll"><span class="node hl">橙</span></span> 来自 <code>list2</code>，<span class="ll"><span class="node">哑</span></span> 是哑节点。橙色小字是变量，标在它所指节点的左边。</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>这一轮做了什么</th><th>做完之后：新链表 / list1 剩下 / list2 剩下</th></tr></thead>
+  <tbody>
+    <tr><td class="note"><strong>开始</strong>：建哑节点，<code>tail = dummy</code></td><td>
+      <div><div class="ll"><span class="lbl">dummy/tail</span><span class="node">哑</span><span class="arrow">→</span><span class="null">null</span></div></div>
+      <div><div class="ll"><span class="lbl">list1</span><span class="node ok">1</span><span class="arrow">→</span><span class="node ok">2</span><span class="arrow">→</span><span class="node ok">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+      <div><div class="ll"><span class="lbl">list2</span><span class="node hl">1</span><span class="arrow">→</span><span class="node hl">3</span><span class="arrow">→</span><span class="node hl">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+    </td></tr>
+    <tr><td class="note"><strong>第 1 轮</strong>：1 ≤ 1，接上 <code>list1</code> 的 1；<code>list1</code> 后移，<code>tail</code> 后移</td><td>
+      <div><div class="ll"><span class="lbl">dummy</span><span class="node">哑</span><span class="arrow">→</span><span class="lbl">tail</span><span class="node ok">1</span></div></div>
+      <div><div class="ll"><span class="lbl">list1</span><span class="node ok">2</span><span class="arrow">→</span><span class="node ok">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+      <div><div class="ll"><span class="lbl">list2</span><span class="node hl">1</span><span class="arrow">→</span><span class="node hl">3</span><span class="arrow">→</span><span class="node hl">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+    </td></tr>
+    <tr><td class="note"><strong>第 2 轮</strong>：2 &gt; 1，接上 <code>list2</code> 的 1；<code>list2</code> 后移</td><td>
+      <div><div class="ll"><span class="lbl">dummy</span><span class="node">哑</span><span class="arrow">→</span><span class="node ok">1</span><span class="arrow">→</span><span class="lbl">tail</span><span class="node hl">1</span></div></div>
+      <div><div class="ll"><span class="lbl">list1</span><span class="node ok">2</span><span class="arrow">→</span><span class="node ok">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+      <div><div class="ll"><span class="lbl">list2</span><span class="node hl">3</span><span class="arrow">→</span><span class="node hl">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+    </td></tr>
+    <tr><td class="note"><strong>第 3 轮</strong>：2 ≤ 3，接上 <code>list1</code> 的 2；<code>list1</code> 后移</td><td>
+      <div><div class="ll"><span class="lbl">dummy</span><span class="node">哑</span><span class="arrow">→</span><span class="node ok">1</span><span class="arrow">→</span><span class="node hl">1</span><span class="arrow">→</span><span class="lbl">tail</span><span class="node ok">2</span></div></div>
+      <div><div class="ll"><span class="lbl">list1</span><span class="node ok">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+      <div><div class="ll"><span class="lbl">list2</span><span class="node hl">3</span><span class="arrow">→</span><span class="node hl">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+    </td></tr>
+    <tr><td class="note"><strong>第 4 轮</strong>：4 &gt; 3，接上 <code>list2</code> 的 3；<code>list2</code> 后移</td><td>
+      <div><div class="ll"><span class="lbl">dummy</span><span class="node">哑</span><span class="arrow">→</span><span class="node ok">1</span><span class="arrow">→</span><span class="node hl">1</span><span class="arrow">→</span><span class="node ok">2</span><span class="arrow">→</span><span class="lbl">tail</span><span class="node hl">3</span></div></div>
+      <div><div class="ll"><span class="lbl">list1</span><span class="node ok">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+      <div><div class="ll"><span class="lbl">list2</span><span class="node hl">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+    </td></tr>
+    <tr><td class="note"><strong>第 5 轮</strong>：4 ≤ 4，接上 <code>list1</code> 的 4；<code>list1</code> 后移，变成空</td><td>
+      <div><div class="ll"><span class="lbl">dummy</span><span class="node">哑</span><span class="arrow">→</span><span class="node ok">1</span><span class="arrow">→</span><span class="node hl">1</span><span class="arrow">→</span><span class="node ok">2</span><span class="arrow">→</span><span class="node hl">3</span><span class="arrow">→</span><span class="lbl">tail</span><span class="node ok">4</span></div></div>
+      <div><div class="ll"><span class="lbl">list1</span><span class="null">null</span></div></div>
+      <div><div class="ll"><span class="lbl">list2</span><span class="node hl">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+    </td></tr>
+    <tr><td class="note"><strong>循环结束</strong>：<code>list1</code> 空了。执行 <code>tail.next = list2</code>，把剩下的 4 整段接上</td><td>
+      <div><div class="ll"><span class="lbl">dummy</span><span class="node">哑</span><span class="arrow">→</span><span class="node ok">1</span><span class="arrow">→</span><span class="node hl">1</span><span class="arrow">→</span><span class="node ok">2</span><span class="arrow">→</span><span class="node hl">3</span><span class="arrow">→</span><span class="lbl">tail</span><span class="node ok">4</span><span class="arrow">→</span><span class="node hl">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+    </td></tr>
+    <tr class="hit"><td class="note"><strong>返回</strong> <code>dummy.next</code>，也就是第一个 1</td><td>
+      <div><div class="ll"><span class="node ok">1</span><span class="arrow">→</span><span class="node hl">1</span><span class="arrow">→</span><span class="node ok">2</span><span class="arrow">→</span><span class="node hl">3</span><span class="arrow">→</span><span class="node ok">4</span><span class="arrow">→</span><span class="node hl">4</span><span class="arrow">→</span><span class="null">null</span></div></div>
+    </td></tr>
+  </tbody>
+</table>
+</div>
+<p>可以看到合并后的链表里绿橙交错——节点都是原来的节点，只是 <code>next</code> 箭头被重新连了一遍，没有新建任何数据节点。</p>
+<div class="callout tip">
+  <div class="callout-title">图里没画出来的一个细节</div>
+  <p>每一轮结束时，<code>tail</code> 所指节点的 <code>next</code> 其实<strong>还指着它在原链表里的下一个节点</strong>。比如第 1 轮后，绿色的 1 的 <code>next</code> 还指着绿色的 2。图里没画，是因为这根箭头马上就会被覆盖：下一轮的 <code>tail.next = ...</code>，或者循环结束后的 <code>tail.next = 剩下的那条</code>，一定会把它改成正确的值。所以最后那句 <strong>不能省</strong>，它保证了结果末尾接的是正确的东西。</p>
+</div>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>下面是完整代码。上半部分 <code>ListNode</code> 和 <code>Solution</code> 是面试时要写的；分隔线下面的 <code>build</code>（列表变链表）和 <code>to_list</code> / <code>toList</code>（链表变列表，方便打印）只是为了在本地测试，面试不用写。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">迭代 + 哑节点（推荐）</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import Optional
+
+
+# 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val    # 这个节点存的值
+        self.next = next  # 指向下一个节点；最后一个节点的 next 是 None
+
+
+class Solution:
+    def mergeTwoLists(self, list1: Optional[ListNode],
+                      list2: Optional[ListNode]) -&gt; Optional[ListNode]:
+        # 哑节点：一个假的头，值随便，只为了让 tail 一开始就有地方可接
+        dummy = ListNode()
+        tail = dummy  # tail 永远指向新链表的最后一个节点
+        # 两条都还有节点时，才需要比较谁小
+        while list1 and list2:
+            if list1.val &lt;= list2.val:
+                tail.next = list1   # 把 list1 的当前节点接到尾巴后面
+                list1 = list1.next  # list1 往后走一格
+            else:
+                tail.next = list2   # 把 list2 的当前节点接到尾巴后面
+                list2 = list2.next  # list2 往后走一格
+            tail = tail.next  # 尾巴挪到刚接上的那个节点
+        # 走到这里，至少有一条已经空了；另一条剩下的本来就有序，整段接上
+        tail.next = list1 if list1 else list2
+        return dummy.next  # 哑节点后面的那个，才是真正的头
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# build 和 to_list 只是为了测试（列表 &lt;-&gt; 链表互相转换），面试不用写
+def build(values):
+    head = None
+    for v in reversed(values):  # 倒着来，每次把新节点插到最前面
+        head = ListNode(v, head)
+    return head
+
+
+def to_list(head):
+    values = []
+    while head:
+        values.append(head.val)
+        head = head.next
+    return values
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    head = s.mergeTwoLists(build([1, 2, 4]), build([1, 3, 4]))
+    print(to_list(head))  # 输出: [1, 1, 2, 3, 4, 4]
+    head = s.mergeTwoLists(build([]), build([]))
+    print(to_list(head))  # 输出: []
+    head = s.mergeTwoLists(build([]), build([0]))
+    print(to_list(head))  # 输出: [0]</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode {
+    int val;        // 这个节点存的值
+    ListNode next;  // 指向下一个节点；最后一个节点的 next 是 null
+
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+        ListNode dummy = new ListNode(0);  // 哑节点：一个假的头，值随便
+        ListNode tail = dummy;             // tail 永远指向新链表的最后一个节点
+        // 两条都还有节点时，才需要比较谁小
+        while (list1 != null &amp;&amp; list2 != null) {
+            if (list1.val &lt;= list2.val) {
+                tail.next = list1;   // 把 list1 的当前节点接到尾巴后面
+                list1 = list1.next;  // list1 往后走一格
+            } else {
+                tail.next = list2;   // 把 list2 的当前节点接到尾巴后面
+                list2 = list2.next;  // list2 往后走一格
+            }
+            tail = tail.next;  // 尾巴挪到刚接上的那个节点
+        }
+        // 至少有一条已经空了；另一条剩下的本来就有序，整段接上
+        tail.next = (list1 != null) ? list1 : list2;
+        return dummy.next;  // 哑节点后面的那个，才是真正的头
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // build 和 toList 只是为了测试（数组 &lt;-&gt; 链表互相转换），面试不用写
+    // int... values 表示可以传任意多个 int，在方法里当数组用
+    static ListNode build(int... values) {
+        ListNode head = null;
+        for (int i = values.length - 1; i &gt;= 0; i--) {
+            head = new ListNode(values[i], head);  // 插到最前面
+        }
+        return head;
+    }
+
+    static List&lt;Integer&gt; toList(ListNode head) {
+        List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+        for (ListNode p = head; p != null; p = p.next) {
+            values.add(p.val);
+        }
+        return values;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        ListNode head = s.mergeTwoLists(build(1, 2, 4), build(1, 3, 4));
+        System.out.println(toList(head));  // 输出: [1, 1, 2, 3, 4, 4]
+        head = s.mergeTwoLists(build(), build());
+        System.out.println(toList(head));  // 输出: []
+        head = s.mergeTwoLists(build(), build(0));
+        System.out.println(toList(head));  // 输出: [0]
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+
+<h3>另一种写法：递归</h3>
+<p>这道题也有一个很漂亮的递归写法。思路是：</p>
+<ul>
+  <li><strong>出口</strong>：有一条是空的，合并结果就是另一条，直接返回。</li>
+  <li><strong>一般情况</strong>：两个头里较小的那个（比如 <code>list1</code>）一定是合并后的头。它后面应该接什么？接「<code>list1.next</code> 和 <code>list2</code> 合并之后的结果」——这正是同一个问题的小一号版本，交给递归去做：<code>list1.next = mergeTwoLists(list1.next, list2)</code>，然后返回 <code>list1</code>。</li>
+</ul>
+<p>用例子展开前几层：<code>merge([1,2,4], [1,3,4])</code> → 1 ≤ 1，结果是 <code>list1</code> 的 1，后面接 <code>merge([2,4], [1,3,4])</code> → 2 &gt; 1，结果是 <code>list2</code> 的 1，后面接 <code>merge([2,4], [3,4])</code> → …… 一直到某一条为空，开始逐层返回，每一层把自己的节点接在下一层返回的结果前面。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">递归写法</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import Optional
+
+
+# 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+class Solution:
+    def mergeTwoLists(self, list1: Optional[ListNode],
+                      list2: Optional[ListNode]) -&gt; Optional[ListNode]:
+        # 递归出口：有一条是空的，合并结果就是另一条
+        if list1 is None:
+            return list2
+        if list2 is None:
+            return list1
+        # 两个头里小的那个，就是合并后的头；
+        # 它后面接上「剩下的部分合并后的结果」（交给递归去做）
+        if list1.val &lt;= list2.val:
+            list1.next = self.mergeTwoLists(list1.next, list2)
+            return list1
+        else:
+            list2.next = self.mergeTwoLists(list1, list2.next)
+            return list2
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# build 和 to_list 只是为了测试（列表 &lt;-&gt; 链表互相转换），面试不用写
+def build(values):
+    head = None
+    for v in reversed(values):  # 倒着来，每次把新节点插到最前面
+        head = ListNode(v, head)
+    return head
+
+
+def to_list(head):
+    values = []
+    while head:
+        values.append(head.val)
+        head = head.next
+    return values
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    head = s.mergeTwoLists(build([1, 2, 4]), build([1, 3, 4]))
+    print(to_list(head))  # 输出: [1, 1, 2, 3, 4, 4]
+    head = s.mergeTwoLists(build([]), build([]))
+    print(to_list(head))  # 输出: []
+    head = s.mergeTwoLists(build([]), build([0]))
+    print(to_list(head))  # 输出: [0]</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+        // 递归出口：有一条是空的，合并结果就是另一条
+        if (list1 == null) {
+            return list2;
+        }
+        if (list2 == null) {
+            return list1;
+        }
+        // 两个头里小的那个，就是合并后的头；
+        // 它后面接上「剩下的部分合并后的结果」（交给递归去做）
+        if (list1.val &lt;= list2.val) {
+            list1.next = mergeTwoLists(list1.next, list2);
+            return list1;
+        } else {
+            list2.next = mergeTwoLists(list1, list2.next);
+            return list2;
+        }
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // build 和 toList 只是为了测试（数组 &lt;-&gt; 链表互相转换），面试不用写
+    static ListNode build(int... values) {
+        ListNode head = null;
+        for (int i = values.length - 1; i &gt;= 0; i--) {
+            head = new ListNode(values[i], head);  // 插到最前面
+        }
+        return head;
+    }
+
+    static List&lt;Integer&gt; toList(ListNode head) {
+        List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+        for (ListNode p = head; p != null; p = p.next) {
+            values.add(p.val);
+        }
+        return values;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        ListNode head = s.mergeTwoLists(build(1, 2, 4), build(1, 3, 4));
+        System.out.println(toList(head));  // 输出: [1, 1, 2, 3, 4, 4]
+        head = s.mergeTwoLists(build(), build());
+        System.out.println(toList(head));  // 输出: []
+        head = s.mergeTwoLists(build(), build(0));
+        System.out.println(toList(head));  // 输出: [0]
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p>递归版不需要哑节点，代码也短，但每合并一个节点就递归一层，总共 m + n 层，要占 <strong>O(m + n)</strong> 的调用栈空间。面试时<strong>推荐先写迭代 + 哑节点</strong>，空间 O(1)，也更不容易出错；面试官问到再补充递归写法。</p>
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>def mergeTwoLists(self, list1: Optional[ListNode], list2: ...)</code>：参数太长，我们在逗号后面<strong>换了行</strong>。Python 里括号内部可以随便换行，不影响运行。<code>Optional[ListNode]</code> 是类型注解，表示「节点或 <code>None</code>」，只是给人看的。</li>
+  <li><code>dummy = ListNode()</code>：不传参数，用默认值，得到一个值为 0、<code>next</code> 为 <code>None</code> 的节点。</li>
+  <li><code>tail = dummy</code>：<code>tail</code> 和 <code>dummy</code> 此时贴在同一个节点上。之后 <code>tail</code> 不断往后挪，<code>dummy</code> 一直留在原地，所以最后还能通过 <code>dummy.next</code> 找到头。</li>
+  <li><code>while list1 and list2:</code>：等价于 <code>while list1 is not None and list2 is not None:</code>。<code>and</code> 是「并且」。</li>
+  <li><code>tail.next = list1</code>：<strong>改箭头</strong>，把 <code>list1</code> 当前指着的节点接到结果末尾。接着 <code>list1 = list1.next</code> 只是<strong>挪标签</strong>。</li>
+  <li><code>tail = tail.next</code>：此时 <code>tail.next</code> 就是刚接上的节点，所以这句让 <code>tail</code> 挪到新的末尾。写成 <code>tail = list1</code> 是错的，因为 <code>list1</code> 已经往后走了一格。</li>
+  <li><code>tail.next = list1 if list1 else list2</code>：Python 的<strong>条件表达式</strong>，读作「如果 <code>list1</code> 不为空就是 <code>list1</code>，否则是 <code>list2</code>」。也有人写 <code>tail.next = list1 or list2</code>，效果一样，但初学者看着容易糊涂。</li>
+  <li>递归版的 <code>self.mergeTwoLists(...)</code>：类里的方法调用自己，要加 <code>self.</code>。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>ListNode dummy = new ListNode(0);</code>：建一个值为 0 的哑节点。写 <code>new ListNode()</code> 也可以（用的是无参构造方法，<code>val</code> 默认为 0）。</li>
+  <li><code>while (list1 != null &amp;&amp; list2 != null)</code>：<code>&amp;&amp;</code> 是「并且」。Java 不能写 <code>while (list1 &amp;&amp; list2)</code>，对象不能直接当真假用，必须和 <code>null</code> 比较。</li>
+  <li><code>tail.next = (list1 != null) ? list1 : list2;</code>：Java 的<strong>三元运算符</strong> <code>条件 ? A : B</code>，条件成立取 A，否则取 B。和 Python 的 <code>A if 条件 else B</code> 是同一个意思，只是顺序不同。</li>
+  <li>递归版直接写 <code>mergeTwoLists(list1.next, list2)</code>，Java 在类里调用自己的方法不用加 <code>this.</code>。</li>
+  <li>暴力解法里的 <code>Collections.sort(values)</code>：给 <code>List</code> 排序；<code>for (int v : values)</code> 是「增强 for 循环」，依次取出每个元素，相当于 Python 的 <code>for v in values</code>。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<p>设两条链表长度分别是 m 和 n。</p>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(m + n)</div><p>每一轮循环接上一个节点，每个节点最多被接一次；最后剩下的那段是一句话整段接上的，更快。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(1)</div><p>只多建了一个哑节点和一个 <code>tail</code> 变量，结果用的都是原来的节点。</p></div>
+</div>
+<ul>
+  <li><strong>暴力解法</strong>：排序要 O((m+n) log(m+n)) 的时间，数组和新链表要 O(m + n) 的空间。</li>
+  <li><strong>递归写法</strong>：时间 O(m + n)，但递归最多 m + n 层，调用栈要 <strong>O(m + n)</strong> 的空间。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>不用哑节点，又忘了特殊处理头</strong>：一开始 <code>tail</code> 是空，执行 <code>tail.next = ...</code> 直接报错 → 用哑节点，<code>tail</code> 从 <code>dummy</code> 出发。</li>
+  <li><strong>返回了 <code>dummy</code> 或 <code>tail</code></strong>：返回 <code>dummy</code> 会让结果多出一个 0；返回 <code>tail</code> 只剩最后一两个节点 → 返回 <code>dummy.next</code>。</li>
+  <li><strong>忘了 <code>tail = tail.next</code></strong>：<code>tail</code> 一直停在 <code>dummy</code>，每次接上的节点都把上一个覆盖掉 → 每接一个节点，<code>tail</code> 都要后移。</li>
+  <li><strong>循环条件写成 <code>or</code> / <code>||</code></strong>：一条空了还继续比较，访问空的 <code>.val</code> 报错 → 用 <code>and</code> / <code>&amp;&amp;</code>，剩下的交给循环后那一句。</li>
+  <li><strong>循环结束后忘了接上剩下的部分</strong>：结果会丢掉一截，或者末尾挂着错误的箭头 → 一定要写 <code>tail.next = list1 if list1 else list2</code>。</li>
+  <li><strong>把剩下的部分也一个个循环接上</strong>：结果对，但多写了代码 → 链表接一整段只要改一根箭头。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>最直接的做法是把两条链表的值都放进数组，排序后再建一条新链表，时间 O((m+n)log(m+n))，还要额外空间，而且没用上两条链表本身有序这个条件。</p>
+  <p>因为两条链表都有序，合并后最小的节点一定是两个头节点中较小的那个。所以我用双指针分别指向两条链表的当前节点，每次把较小的那个接到结果末尾，然后那条链表往后走一步。</p>
+  <p>为了不单独处理结果的头节点，我先建一个哑节点，用 tail 指向结果的末尾，最后返回 dummy.next。当有一条链表走完时，另一条剩下的部分本身有序、而且都不小于已合并的部分，直接整段接到 tail 后面。</p>
+  <p>时间 O(m+n)，空间 O(1)。也可以写成递归，但递归需要 O(m+n) 的栈空间。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>「要一个个往后接、拼出一条新链表」或者「可能要改头节点」→ 先放一个哑节点。</strong>这是链表题里最常用的小技巧，<a href="11-remove-nth-from-end.html">第 11 题 删除链表的倒数第 N 个结点</a>也会用到它。</li>
+  <li><strong>「两个有序序列合并」→ 双指针，每次取较小的。</strong>数组版就是 <a href="03-merge-sorted-array.html">第 3 题 合并两个有序数组</a>。</li>
+  <li>这个合并过程正是 <a href="15-merge-sort.html">第 15 题 归并排序</a>的「并」那一步。</li>
+  <li><strong>合并 K 个升序链表</strong>（LeetCode 23）：K 条链表时，每次要从 K 个头里找最小的，可以用小顶堆（优先队列），或者两两合并。</li>
+  <li><strong>两数相加</strong>（LeetCode 2）、<strong>分隔链表</strong>（LeetCode 86）：都要一边遍历一边拼出新链表，用哑节点会让代码简洁很多。</li>
+</ul>
+</section>
+
+<footer class="p-foot">
+  <button type="button" class="master-btn" data-id="9">标记为「已掌握」</button>
+  <div class="prev-next"><a class="pn prev" href="08-reverse-linked-list.html"><small>上一题</small>08 反转链表</a><a class="pn next" href="10-linked-list-cycle.html"><small>下一题</small>10 环形链表</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js?v=5a7f765e"></script>
+</body>
+</html>

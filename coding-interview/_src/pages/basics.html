@@ -1,0 +1,206 @@
+<article class="problem">
+<header class="p-head">
+  <div class="p-kicker">开始刷题之前</div>
+  <h1>语法速查：一年没写代码，先把手感找回来</h1>
+  <p class="muted">这一页把 20 道题里会用到的 Python / Java 语法、数据结构和几个基本概念集中过一遍。不用背，先扫一遍有个印象，做题时忘了再回来查。页面里的每段代码都可以直接复制运行。</p>
+  <nav class="p-toc" aria-label="本页小节">
+    <a href="#run">怎么运行代码</a><a href="#leetcode">LeetCode 代码格式</a><a href="#acm">ACM 模式</a><a href="#complexity">复杂度</a><a href="#syntax">语法对照表</a><a href="#lists">数组和列表</a><a href="#maps">哈希表和集合</a><a href="#strings">字符串</a><a href="#stack-queue">栈和队列</a><a href="#nodes">链表和树节点</a><a href="#recursion">递归</a>
+  </nav>
+</header>
+
+<section>
+<h2 id="run">怎么运行代码</h2>
+<p>每道题的代码块都是<strong>完整的程序</strong>：上半部分是解法，下半部分是测试代码。复制下来就能跑，跑出来的结果和代码里 <code># 输出: …</code>、<code>// 输出: …</code> 注释写的一模一样（网站构建时自动核对过）。</p>
+<!--CODE:hello|第一个程序-->
+<h3>Python</h3>
+<ol class="steps">
+  <li>把代码保存成一个文件，比如 <code>hello.py</code>。</li>
+  <li>打开终端，进入文件所在的文件夹，运行 <kbd>python3 hello.py</kbd>（Windows 上可能是 <kbd>python hello.py</kbd>）。</li>
+</ol>
+<h3>Java</h3>
+<ol class="steps">
+  <li>把代码保存成 <code>Main.java</code>。<strong>文件名必须和 <code>public class</code> 后面的名字一样</strong>，我们所有代码里都叫 <code>Main</code>。</li>
+  <li>先编译：<kbd>javac Main.java</kbd>（生成 <code>.class</code> 文件），再运行：<kbd>java Main</kbd>。</li>
+</ol>
+<div class="callout tip">
+  <div class="callout-title">不想装环境？</div>
+  <p>每道题标题下面都有「LeetCode 去做题」的链接。在 LeetCode 网站上只需要粘贴 <code>class Solution</code> 那部分（不用粘贴测试代码），点「运行」或「提交」就行。Java 8 以上、Python 3 都可以。</p>
+</div>
+</section>
+
+<section>
+<h2 id="leetcode">LeetCode 的代码格式：为什么都写在 class Solution 里</h2>
+<p>LeetCode 用的是「<strong>核心代码模式</strong>」：它已经帮你写好了读输入、打印输出的部分，你只需要实现一个函数，并且这个函数要写在一个叫 <code>Solution</code> 的类里面。例如：</p>
+<div class="table-wrap"><table class="cmp">
+<thead><tr><th></th><th>Python</th><th>Java</th></tr></thead>
+<tbody>
+<tr><td>LeetCode 给你的样子</td><td><code>class Solution:</code><br><code>&nbsp;&nbsp;def twoSum(self, nums, target):</code></td><td><code>class Solution {</code><br><code>&nbsp;&nbsp;public int[] twoSum(int[] nums, int target) {</code></td></tr>
+<tr><td>自己测试时怎么调用</td><td><code>Solution().twoSum([2, 7], 9)</code></td><td><code>new Solution().twoSum(new int[]{2, 7}, 9)</code></td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Python 的 <code>self</code></strong>：类里的方法第一个参数必须是 <code>self</code>（代表「这个对象自己」），调用时不用传，Python 自动帮你传。</li>
+  <li><strong>Python 的类型注解</strong>：<code>nums: List[int]</code>、<code>-&gt; bool</code> 只是「说明书」，告诉读者参数和返回值的类型，不影响运行，手写时可以省略。<code>Optional[ListNode]</code> 的意思是「可能是一个 <code>ListNode</code>，也可能是 <code>None</code>」。</li>
+  <li><strong>Java 的 <code>public</code></strong>：方法前面的 <code>public</code> 表示外部可以调用。一个 <code>.java</code> 文件里只能有一个 <code>public class</code>，所以我们的 <code>Solution</code> 前面不写 <code>public</code>，把 <code>public</code> 留给有 <code>main</code> 方法的 <code>Main</code>。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="acm">笔试常见的「ACM 模式」：自己读输入</h2>
+<p>很多公司的在线笔试（牛客、赛码等）用 <strong>ACM 模式</strong>：没有现成的函数框架，你要自己从「标准输入」读数据、自己打印答案。下面的例子：第一行是 <code>n</code>，第二行是 <code>n</code> 个整数，输出它们的和。</p>
+<!--CODE:acm|ACM 模式读输入-->
+<p>运行时在终端输入 <kbd>3</kbd> 回车、<kbd>1 2 3</kbd> 回车，再按 <kbd>Ctrl</kbd>+<kbd>D</kbd>（Windows 是 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 回车）结束输入，会打印 <code>6</code>。</p>
+<div class="callout tip">
+  <div class="callout-title">面试「手撕」一般是哪种？</div>
+  <p>视频面试里的手撕通常是核心代码模式（和 LeetCode 一样，只写函数），也有面试官要求你自己写 <code>main</code> 和测试用例。所以本站的代码都附带了测试部分，顺便练一下。</p>
+</div>
+</section>
+
+<section>
+<h2 id="complexity">时间复杂度：用大白话理解</h2>
+<p>时间复杂度回答的问题是：<strong>输入变大时，程序要做的事情多了多少？</strong>我们不关心具体几秒，只关心「增长的趋势」，用大 O 表示。<code>n</code> 一般指输入的规模（数组长度、链表长度、节点个数）。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>写法</th><th>名字</th><th>大白话</th><th>典型代码</th><th>n = 10 万时大约要做</th></tr></thead>
+<tbody>
+<tr><td><code>O(1)</code></td><td>常数</td><td>不管 n 多大，几步就完</td><td>数组按下标取值、哈希表查找</td><td>1 次</td></tr>
+<tr><td><code>O(log n)</code></td><td>对数</td><td>每次砍掉一半</td><td>二分查找</td><td>17 次</td></tr>
+<tr><td><code>O(n)</code></td><td>线性</td><td>每个元素看一遍</td><td>一层 for 循环</td><td>10 万次</td></tr>
+<tr><td><code>O(n log n)</code></td><td>线性对数</td><td>好的排序算法</td><td>快速排序、归并排序</td><td>约 170 万次</td></tr>
+<tr><td><code>O(n²)</code></td><td>平方</td><td>每一对都看一遍</td><td>两层嵌套 for 循环</td><td>100 亿次（太慢）</td></tr>
+<tr><td><code>O(2ⁿ)</code></td><td>指数</td><td>每多一个元素，工作量翻倍</td><td>不加记忆的暴力递归</td><td>天文数字</td></tr>
+</tbody></table></div>
+<div class="callout tip">
+  <div class="callout-title">一个实用的估算</div>
+  <p>普通电脑 1 秒大约能做 <strong>1000 万 ~ 1 亿</strong>次简单运算。所以 n 是 10 万时，O(n²) 的 100 亿次肯定超时，O(n log n) 就很轻松。这就是面试官总问「能不能更快」的原因。</p>
+</div>
+<p><strong>空间复杂度</strong>同理，回答「除了输入本身，还额外用了多少内存」。新建一个和输入一样长的数组或哈希表是 O(n)；只用几个变量是 O(1)。<strong>递归也要算空间</strong>：函数每调用一层，系统都要在「调用栈」上记一笔，递归 n 层就是 O(n) 的空间。</p>
+<p>估算规则：<strong>只看最大的那一项，忽略常数</strong>。比如先排序 O(n log n) 再遍历一遍 O(n)，总共是 O(n log n)；循环跑了 <code>2n</code> 次，也写 O(n)。</p>
+</section>
+
+<section>
+<h2 id="syntax">Python / Java 语法对照表</h2>
+<div class="table-wrap"><table class="cmp">
+<thead><tr><th>想做的事</th><th>Python</th><th>Java</th></tr></thead>
+<tbody>
+<tr><td>注释</td><td><code># 注释</code></td><td><code>// 注释</code></td></tr>
+<tr><td>定义变量</td><td><code>x = 1</code>（不用写类型）</td><td><code>int x = 1;</code>（要写类型，语句以 <code>;</code> 结尾）</td></tr>
+<tr><td>空值</td><td><code>None</code></td><td><code>null</code></td></tr>
+<tr><td>真 / 假</td><td><code>True</code> / <code>False</code></td><td><code>true</code> / <code>false</code></td></tr>
+<tr><td>且 / 或 / 非</td><td><code>and</code> / <code>or</code> / <code>not</code></td><td><code>&amp;&amp;</code> / <code>||</code> / <code>!</code></td></tr>
+<tr><td>整除</td><td><code>7 // 2</code> → 3</td><td><code>7 / 2</code> → 3（两个都是 int 时）</td></tr>
+<tr><td>取余</td><td><code>7 % 2</code> → 1</td><td><code>7 % 2</code> → 1</td></tr>
+<tr><td>最大 / 最小</td><td><code>max(a, b)</code> / <code>min(a, b)</code></td><td><code>Math.max(a, b)</code> / <code>Math.min(a, b)</code></td></tr>
+<tr><td>无穷大</td><td><code>float('inf')</code></td><td><code>Integer.MAX_VALUE</code></td></tr>
+<tr><td>if 判断</td><td><code>if a &gt; b:</code> … <code>elif</code> … <code>else:</code></td><td><code>if (a &gt; b) { } else if () { } else { }</code></td></tr>
+<tr><td>三元表达式</td><td><code>x if cond else y</code></td><td><code>cond ? x : y</code></td></tr>
+<tr><td>计数循环</td><td><code>for i in range(n):</code></td><td><code>for (int i = 0; i &lt; n; i++) { }</code></td></tr>
+<tr><td>倒着循环</td><td><code>for i in range(n - 1, -1, -1):</code></td><td><code>for (int i = n - 1; i &gt;= 0; i--) { }</code></td></tr>
+<tr><td>遍历元素</td><td><code>for x in nums:</code></td><td><code>for (int x : nums) { }</code></td></tr>
+<tr><td>while 循环</td><td><code>while left &lt; right:</code></td><td><code>while (left &lt; right) { }</code></td></tr>
+<tr><td>定义函数</td><td><code>def f(x):</code></td><td><code>int f(int x) { }</code>（要写返回类型）</td></tr>
+<tr><td>打印</td><td><code>print(x)</code></td><td><code>System.out.println(x);</code></td></tr>
+<tr><td>代码块</td><td>靠<strong>缩进</strong>（4 个空格）</td><td>靠<strong>大括号</strong> <code>{ }</code></td></tr>
+</tbody></table></div>
+<p class="small muted">Java 里 <code>int</code> 最大约 21 亿（2³¹ − 1），超过会「溢出」变成负数，需要更大的数用 <code>long</code>。Python 的整数没有上限，不用担心。</p>
+</section>
+
+<section>
+<h2 id="lists">数组和列表</h2>
+<p>Python 只有<strong>列表</strong> <code>list</code>，长度可以随便变。Java 有两种：<strong>数组</strong> <code>int[]</code>（长度创建后就固定）和 <strong><code>ArrayList</code></strong>（长度可变，用法更像 Python 的列表）。LeetCode 的 Java 题目参数大多是数组。</p>
+<!--CODE:lists|数组和列表的常用操作-->
+<div class="callout warn">
+  <div class="callout-title">两个常见坑</div>
+  <ul>
+    <li><strong>Python 二维列表</strong>不能写成 <code>[[0] * 3] * 2</code>，那样两行其实是<strong>同一个列表</strong>，改一行另一行也跟着变。要用 <code>[[0] * 3 for _ in range(2)]</code>。</li>
+    <li><strong>Java 打印数组</strong>直接 <code>println(nums)</code> 只会得到一串类似 <code>[I@1b6d3586</code> 的地址，要用 <code>Arrays.toString(nums)</code>；<code>ArrayList</code> 可以直接打印。</li>
+  </ul>
+</div>
+</section>
+
+<section>
+<h2 id="maps">哈希表和集合</h2>
+<p><strong>哈希表</strong>存的是「键 → 值」的配对，最大的本事是<strong>按键查找平均只要 O(1)</strong>，不管里面存了多少东西。它就像一本带索引的通讯录：报名字，立刻翻到电话号码，不用从第一页翻起。</p>
+<p><strong>集合</strong>可以理解成「只有键、没有值」的哈希表，只用来回答「某个东西在不在」，并且自动去重。</p>
+<div class="table-wrap"><table class="cmp">
+<thead><tr><th></th><th>Python</th><th>Java</th></tr></thead>
+<tbody>
+<tr><td>哈希表</td><td><code>d = {}</code></td><td><code>Map&lt;K, V&gt; d = new HashMap&lt;&gt;();</code></td></tr>
+<tr><td>存</td><td><code>d[k] = v</code></td><td><code>d.put(k, v)</code></td></tr>
+<tr><td>取</td><td><code>d[k]</code> / <code>d.get(k, 默认值)</code></td><td><code>d.get(k)</code> / <code>d.getOrDefault(k, 默认值)</code></td></tr>
+<tr><td>在不在</td><td><code>k in d</code></td><td><code>d.containsKey(k)</code></td></tr>
+<tr><td>集合</td><td><code>s = set()</code>；<code>s.add(x)</code>；<code>x in s</code>；<code>s.remove(x)</code></td><td><code>Set&lt;T&gt; s = new HashSet&lt;&gt;();</code>；<code>add</code>；<code>contains</code>；<code>remove</code></td></tr>
+</tbody></table></div>
+<!--CODE:maps|哈希表和集合的常用操作-->
+<div class="callout tip">
+  <div class="callout-title">Java 的尖括号里为什么写 Integer 不写 int？</div>
+  <p>Java 的集合类（<code>HashMap</code>、<code>ArrayList</code>、<code>HashSet</code> 等）只能装「对象」，不能装 <code>int</code>、<code>char</code> 这种基本类型，所以要写它们的「包装类」：<code>int → Integer</code>、<code>char → Character</code>、<code>long → Long</code>、<code>boolean → Boolean</code>。存取时 Java 会自动转换，平时感觉不到区别。</p>
+</div>
+</section>
+
+<section>
+<h2 id="strings">字符串</h2>
+<!--CODE:strings|字符串的常用操作-->
+<ul>
+  <li><strong>字符串都不能原地修改</strong>（Python 和 Java 都是）。要「改」字符串，其实是生成一个新的。</li>
+  <li>Java 的单个字符是 <code>char</code>，用<strong>单引号</strong> <code>'a'</code>；字符串 <code>String</code> 用<strong>双引号</strong> <code>"a"</code>。Python 单双引号没区别。</li>
+  <li>Java 比较字符串内容一定用 <code>a.equals(b)</code>，不要用 <code>==</code>。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="stack-queue">栈和队列</h2>
+<div class="cards">
+  <div class="card"><h4>栈（Stack）：后进先出</h4><p>像一摞盘子：新盘子放在最上面，拿也只能从最上面拿。最后放进去的，最先被拿出来。</p></div>
+  <div class="card"><h4>队列（Queue）：先进先出</h4><p>像食堂排队：新来的站到队尾，打饭从队头走。先来的先走。</p></div>
+</div>
+<!--CODE:stackqueue|栈和队列的常用操作-->
+<div class="callout warn">
+  <div class="callout-title">两个注意</div>
+  <ul>
+    <li>Python 的队列不要用 <code>list.pop(0)</code>：从列表开头删元素，后面所有元素都要往前挪一格，是 O(n)。用 <code>collections.deque</code> 的 <code>popleft()</code> 是 O(1)。</li>
+    <li>Java 老的 <code>Stack</code> 类不推荐用（设计较老、自带同步开销），用 <code>ArrayDeque</code> 当栈和队列都可以。注意 <code>ArrayDeque</code> <strong>不能放 <code>null</code></strong>。</li>
+  </ul>
+</div>
+</section>
+
+<section>
+<h2 id="nodes">链表节点和二叉树节点</h2>
+<p>链表和二叉树都是由一个个「节点」用「指针」（引用）连起来的。LeetCode 会提前给出节点类的定义，但面试时有时需要你自己写，下面这段要会默写。</p>
+<div class="viz"><div class="ll"><span class="lbl">head</span><span class="node">1</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="null">None / null</span></div><div class="viz-cap">链表：每个节点记着自己的值 val，以及下一个节点是谁 next。最后一个节点的 next 是空。</div></div>
+<pre class="diagram">        1          ← 根节点 root
+       / \
+      2   3        ← 1 的左孩子是 2，右孩子是 3
+     / \
+  None  None       ← 2 没有孩子，它是「叶子节点」</pre>
+<!--CODE:nodes|节点的定义和遍历-->
+<ul>
+  <li><strong>Python 的 <code>__init__</code></strong> 是构造函数，新建对象时自动调用；<code>val=0, next=None</code> 是默认参数，不传就用默认值。</li>
+  <li><strong>Java 的构造函数</strong>名字和类名一样、没有返回类型；<code>this.val = val</code> 的意思是「把参数 val 存到这个对象自己的 val 字段里」。</li>
+  <li>链表<strong>不能按下标访问</strong>，想找第 3 个节点只能从 <code>head</code> 开始一个个往后走。这正是很多链表题的难点。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="recursion">递归：30 秒入门</h2>
+<p><strong>递归就是函数自己调用自己</strong>，用来解决「大问题可以拆成同样结构的小问题」的情况。写递归只需要想清楚三件事：</p>
+<ol class="steps">
+  <li><strong>这个函数是干什么的？</strong>用一句话说清楚它的输入和输出。比如 <code>factorial(n)</code> 返回 n 的阶乘。</li>
+  <li><strong>最小的情况是什么？</strong>（递归出口）比如 <code>n &lt;= 1</code> 时直接返回 1。没有出口，函数会无限调用自己，直到「栈溢出」报错。</li>
+  <li><strong>怎么用小问题的答案拼出大问题的答案？</strong>比如 <code>n! = n × (n−1)!</code>。这里要「<strong>相信</strong>」<code>factorial(n - 1)</code> 能返回正确答案，不要试图在脑子里一层层展开。</li>
+</ol>
+<!--CODE:recursion|递归求阶乘-->
+<p>如果你想看它实际是怎么执行的，<code>factorial(4)</code> 的过程是这样的：先一层层「往下调用」，到出口后再一层层「带着答案返回」：</p>
+<pre class="diagram">factorial(4)
+= 4 * factorial(3)
+      = 3 * factorial(2)
+            = 2 * factorial(1)
+                  = 1            ← 到达出口，开始往回算
+            = 2 * 1 = 2
+      = 3 * 2 = 6
+= 4 * 6 = 24</pre>
+<p>每一层没算完的调用都要在内存里「排队等着」，这就是为什么递归 n 层要占 O(n) 的空间。树的题目（第 16~18 题）几乎都会用到递归。</p>
+</section>
+
+<footer class="p-foot">
+  <div class="prev-next"><a class="pn prev" href="index.html"><small>返回</small>首页 · 学习路线</a><a class="pn next" href="01-two-sum.html"><small>开始刷题</small>01 两数之和</a></div>
+</footer>
+</article>

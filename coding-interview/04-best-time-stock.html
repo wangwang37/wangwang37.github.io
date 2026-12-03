@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04. 买卖股票的最佳时机 · 面试手撕代码 20 题</title>
+<meta name="description" content="买卖股票的最佳时机（LeetCode 121）：记住到今天为止的最低价，算今天卖出能赚多少">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=5a7f765e">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">面试手撕代码 20 题</span><span class="short">手撕 20 题</span></a>
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="代码语言">
+      <button type="button" data-lang="python">Python</button><button type="button" data-lang="java">Java</button>
+    </div>
+    <label class="practice-toggle" title="打开后代码会被遮住，先自己写，写完再点开对答案"><input type="checkbox" id="practice"> 练习模式</label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="题目目录">
+<div class="nav-top">
+<a href="index.html">首页 · 学习路线</a>
+<a href="basics.html">语法速查 · 先热身</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">数组与哈希表</div>
+<a href="01-two-sum.html" class="" data-id="1"><span class="num">01</span><span class="t">两数之和</span><span class="d easy">简</span></a>
+<a href="02-move-zeroes.html" class="" data-id="2"><span class="num">02</span><span class="t">移动零</span><span class="d easy">简</span></a>
+<a href="03-merge-sorted-array.html" class="" data-id="3"><span class="num">03</span><span class="t">合并两个有序数组</span><span class="d easy">简</span></a>
+<a href="04-best-time-stock.html" class="active" data-id="4"><span class="num">04</span><span class="t">买卖股票的最佳时机</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">字符串与栈</div>
+<a href="05-valid-parentheses.html" class="" data-id="5"><span class="num">05</span><span class="t">有效的括号</span><span class="d easy">简</span></a>
+<a href="06-valid-palindrome.html" class="" data-id="6"><span class="num">06</span><span class="t">验证回文串</span><span class="d easy">简</span></a>
+<a href="07-longest-substring.html" class="" data-id="7"><span class="num">07</span><span class="t">无重复字符的最长子串</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">链表</div>
+<a href="08-reverse-linked-list.html" class="" data-id="8"><span class="num">08</span><span class="t">反转链表</span><span class="d easy">简</span></a>
+<a href="09-merge-two-lists.html" class="" data-id="9"><span class="num">09</span><span class="t">合并两个有序链表</span><span class="d easy">简</span></a>
+<a href="10-linked-list-cycle.html" class="" data-id="10"><span class="num">10</span><span class="t">环形链表</span><span class="d easy">简</span></a>
+<a href="11-remove-nth-from-end.html" class="" data-id="11"><span class="num">11</span><span class="t">删除链表的倒数第 N 个结点</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">栈与队列</div>
+<a href="12-queue-using-stacks.html" class="" data-id="12"><span class="num">12</span><span class="t">用栈实现队列</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">查找与排序</div>
+<a href="13-binary-search.html" class="" data-id="13"><span class="num">13</span><span class="t">二分查找</span><span class="d easy">简</span></a>
+<a href="14-quick-sort.html" class="" data-id="14"><span class="num">14</span><span class="t">快速排序</span><span class="d medium">中</span></a>
+<a href="15-merge-sort.html" class="" data-id="15"><span class="num">15</span><span class="t">归并排序</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">二叉树</div>
+<a href="16-inorder-traversal.html" class="" data-id="16"><span class="num">16</span><span class="t">二叉树的中序遍历</span><span class="d easy">简</span></a>
+<a href="17-max-depth.html" class="" data-id="17"><span class="num">17</span><span class="t">二叉树的最大深度</span><span class="d easy">简</span></a>
+<a href="18-level-order.html" class="" data-id="18"><span class="num">18</span><span class="t">二叉树的层序遍历</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">动态规划</div>
+<a href="19-climbing-stairs.html" class="" data-id="19"><span class="num">19</span><span class="t">爬楼梯</span><span class="d easy">简</span></a>
+<a href="20-maximum-subarray.html" class="" data-id="20"><span class="num">20</span><span class="t">最大子数组和</span><span class="d medium">中</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="problem">
+<header class="p-head">
+  <div class="p-kicker">第 4 题 · 数组与哈希表</div>
+  <h1>买卖股票的最佳时机</h1>
+  <div class="p-meta">
+    <span class="badge easy">简单</span><span class="tag">数组</span><span class="tag">贪心</span>
+    <a class="lc-link" href="https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/" target="_blank" rel="noopener">LeetCode 121 去做题 ↗</a>
+  </div>
+  <nav class="p-toc" aria-label="本页小节"><a href="#problem">题目在说什么</a><a href="#brute">先想最笨的办法</a><a href="#idea">核心思路：记住「到今天为止的最低价」</a><a href="#walk">手动走一遍</a><a href="#code">代码</a><a href="#explain">代码逐行讲解</a><a href="#complexity">复杂度分析</a><a href="#pitfalls">易错点</a><a href="#interview">面试时可以这样说</a><a href="#more">举一反三</a></nav>
+</header>
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p>从左往右走一遍，用一个变量记住<strong>「到今天为止的最低价」</strong>；每天都假设「今天卖出」，算 <code>今天价格 − 之前最低价</code>，所有天里取最大的那个。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>给你一个数组 <code>prices</code>，<code>prices[i]</code> 是某支股票第 <code>i</code> 天的价格（下标从 0 开始）。你<strong>只能做一次交易</strong>：选一天买入，再选<strong>之后的某一天</strong>卖出。问最多能赚多少钱。</p>
+<p>要点：</p>
+<ul>
+  <li>只买一次、只卖一次；</li>
+  <li><strong>必须先买后卖</strong>：卖出的那天必须在买入那天之后，不能「穿越回过去」低价买；</li>
+  <li>如果怎么交易都赚不到钱，就<strong>不交易</strong>，返回 <code>0</code>（不会返回负数）；</li>
+  <li>数组至少有 1 天，长度最多 10 万。</li>
+</ul>
+<div class="example"><b>输入：</b>prices = [7, 1, 5, 3, 6, 4]
+<b>输出：</b>5
+<b>解释：</b>在下标 1 那天（价格 1）买入，在下标 4 那天（价格 6）卖出，赚 6 − 1 = 5。不能在价格 1 那天买、价格 7 那天卖，因为价格 7 那天在前面，那时候还没买</div>
+<div class="example"><b>输入：</b>prices = [7, 6, 4, 3, 1]
+<b>输出：</b>0
+<b>解释：</b>价格一路下跌，哪天买都会亏，所以不交易，利润为 0</div>
+</section>
+
+<section>
+<h2 id="brute">先想最笨的办法</h2>
+<p>把所有「买入日 <code>i</code>、卖出日 <code>j</code>」的组合都试一遍，要求 <code>j &gt; i</code>，算出 <code>prices[j] - prices[i]</code>，取最大的。这又是熟悉的两层循环（和 <a href="01-two-sum.html">第 1 题 两数之和</a> 的暴力解法一个样子）：</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">暴力解法：两层循环枚举买入日和卖出日</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import List
+
+
+class Solution:
+    def maxProfit(self, prices: List[int]) -&gt; int:
+        n = len(prices)
+        max_profit = 0  # 不交易就是 0，所以从 0 开始
+        # 第 i 天买入
+        for i in range(n):
+            # 第 j 天卖出：必须在买入之后，所以 j 从 i + 1 开始
+            for j in range(i + 1, n):
+                profit = prices[j] - prices[i]
+                if profit &gt; max_profit:
+                    max_profit = profit
+        return max_profit
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    print(s.maxProfit([7, 1, 5, 3, 6, 4]))  # 输出: 5
+    print(s.maxProfit([7, 6, 4, 3, 1]))     # 输出: 0</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+class Solution {
+    public int maxProfit(int[] prices) {
+        int n = prices.length;
+        int maxProfit = 0;  // 不交易就是 0，所以从 0 开始
+        // 第 i 天买入
+        for (int i = 0; i &lt; n; i++) {
+            // 第 j 天卖出：必须在买入之后，所以 j 从 i + 1 开始
+            for (int j = i + 1; j &lt; n; j++) {
+                int profit = prices[j] - prices[i];
+                if (profit &gt; maxProfit) {
+                    maxProfit = profit;
+                }
+            }
+        }
+        return maxProfit;
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        int[] a = {7, 1, 5, 3, 6, 4};
+        System.out.println(s.maxProfit(a));  // 输出: 5
+        int[] b = {7, 6, 4, 3, 1};
+        System.out.println(s.maxProfit(b));  // 输出: 0
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p>注意 <code>max_profit</code> 从 <code>0</code> 开始，这样如果所有组合都亏钱，答案自然就是 0，正好对应「不交易」。</p>
+<p>这个方法是对的，但时间是 <strong>O(n²)</strong>。题目里 <code>n</code> 最多 10 万，组合数大约是 <code>10万 × 10万 ÷ 2 = 50 亿</code>，在 LeetCode 上会<strong>超时</strong>。</p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：记住「到今天为止的最低价」</h2>
+<p>换个角度看暴力解法。我们<strong>固定卖出日</strong> <code>j</code>，内层循环在干什么？它在前面所有天里找一个买入日，让利润最大——其实就是在找<mark>「<code>j</code> 之前的最低价」</mark>。卖出价已经定了，买得越便宜赚得越多。</p>
+<p>所以问题变成：每走到一天，我能不能<strong>立刻知道「之前的最低价」</strong>，而不用回头再扫一遍？</p>
+<p>当然可以：<strong>最低价是可以一路「接力」更新的</strong>。前 <code>j + 1</code> 天的最低价，等于「前 <code>j</code> 天的最低价」和「今天的价格」里较小的那个。所以只要一个变量 <code>min_price</code>，边走边更新，它就始终是「到今天为止的最低价」。</p>
+
+<div class="callout analogy">
+  <div class="callout-title">打个比方</div>
+  <p>你每天收盘后都写日记，但只记一件事：<strong>「目前为止见过的最低价」</strong>。每天你都做一次「事后诸葛亮」：</p>
+  <p>「如果我当初在那个最低价买了，今天卖掉能赚多少？」——再和日记本上记的「历史最好成绩」比一比，更高就改掉。</p>
+  <p>你不需要记住每一天的价格，只要记住两个数：最低价、最好成绩。</p>
+</div>
+
+<h3>具体步骤</h3>
+<ol class="steps">
+  <li><code>min_price = prices[0]</code>：第一天的价格是目前唯一见过的价格，也就是最低价。<code>max_profit = 0</code>：还没交易，利润是 0。</li>
+  <li>从左到右看每一天的价格 <code>price</code>。</li>
+  <li>如果 <code>price &lt; min_price</code>，更新 <code>min_price = price</code>。</li>
+  <li>算「今天卖出」的利润 <code>profit = price - min_price</code>；如果比 <code>max_profit</code> 大，就更新 <code>max_profit</code>。</li>
+  <li>走完所有天，返回 <code>max_profit</code>。</li>
+</ol>
+
+<div class="callout warn">
+  <div class="callout-title">为什么不能直接用「最高价 − 最低价」？</div>
+  <p>因为<strong>时间有先后</strong>。看 <code>prices = [3, 8, 1, 4]</code>：最高价 8，最低价 1，相减是 7。但 1 出现在 8 <strong>之后</strong>，不能先在 1 买、再回到过去在 8 卖。真正的答案是 3 买 8 卖，利润 5。</p>
+  <p>我们的做法里，<code>min_price</code> 只包含<strong>今天以及今天之前</strong>的价格，所以「买入日不晚于卖出日」是自动保证的。</p>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">先更新最低价、再算利润，会不会变成「同一天买卖」？</div>
+  <p>会，但没关系。如果今天恰好是新的最低价，先更新后 <code>min_price</code> 就等于今天的价格，算出来 <code>profit = 0</code>，相当于「今天买今天卖」。利润 0 不会比 <code>max_profit</code>（至少是 0）更大，所以不影响答案。</p>
+  <p>反过来「先算利润、再更新最低价」也完全正确，那样就是严格用「今天之前」的最低价。两种顺序选一种写熟就行。</p>
+</div>
+
+<div class="callout tip">
+  <div class="callout-title">这算什么算法？</div>
+  <p>题目标签里写着「贪心」：<strong>贪心</strong>就是每一步都做「当前看起来最好」的选择——这里就是「买入价永远选到目前为止最便宜的」。你也可以把它看成最简单的动态规划：「前 i 天的最低价」由「前 i−1 天的最低价」推出来。动态规划会在 <a href="19-climbing-stairs.html">第 19 题 爬楼梯</a> 详细讲，到时候回头看这题会更有感觉。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>用 <code>prices = [7, 1, 5, 3, 6, 4]</code> 走一遍：</p>
+<div class="viz">
+  <div class="arr">
+    <div class="cell"><span class="v">7</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell ok"><span class="v">1</span><span class="i">1</span><span class="p">买</span></div>
+    <div class="cell"><span class="v">5</span><span class="i">2</span><span class="p"></span></div>
+    <div class="cell"><span class="v">3</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell hl"><span class="v">6</span><span class="i">4</span><span class="p">卖</span></div>
+    <div class="cell"><span class="v">4</span><span class="i">5</span><span class="p"></span></div>
+  </div>
+  <div class="viz-cap">最佳方案：价格 1 那天买，价格 6 那天卖，利润 5</div>
+</div>
+<p>表里的 min_price 和 max_profit 都是这一天<strong>处理完之后</strong>的值：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>下标</th><th>price</th><th>比最低价低吗？</th><th>min_price</th><th>profit = price − min_price</th><th>max_profit</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>7</td><td class="note">初始就是 7</td><td>7</td><td>0</td><td>0</td></tr>
+    <tr><td>1</td><td>1</td><td class="note">是，更新</td><td class="hl">1</td><td>0</td><td>0</td></tr>
+    <tr><td>2</td><td>5</td><td class="note">否</td><td>1</td><td>4</td><td class="hl">4</td></tr>
+    <tr><td>3</td><td>3</td><td class="note">否</td><td>1</td><td>2</td><td>4</td></tr>
+    <tr class="hit"><td>4</td><td>6</td><td class="note">否</td><td>1</td><td>5</td><td class="hl">5</td></tr>
+    <tr><td>5</td><td>4</td><td class="note">否</td><td>1</td><td>3</td><td>5</td></tr>
+  </tbody>
+</table>
+</div>
+<p>答案是 5。</p>
+<p>再走一遍「陷阱」例子 <code>prices = [3, 8, 1, 4]</code>，看看最低价<strong>后来变了</strong>会不会把之前的好成绩弄丢：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>下标</th><th>price</th><th>min_price</th><th>profit</th><th>max_profit</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>3</td><td>3</td><td>0</td><td>0</td></tr>
+    <tr class="hit"><td>1</td><td>8</td><td>3</td><td>5</td><td class="hl">5</td></tr>
+    <tr><td>2</td><td>1</td><td class="hl">1</td><td>0</td><td>5</td></tr>
+    <tr><td>3</td><td>4</td><td>1</td><td>3</td><td>5</td></tr>
+  </tbody>
+</table>
+</div>
+<p>下标 2 时最低价变成了 1，但「3 买 8 卖」的利润 5 早已记在 <code>max_profit</code> 里，不会丢。之后用 1 买、4 卖只能赚 3，比 5 小，不更新。答案 5，而不是错误的 8 − 1 = 7。</p>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>只用一次循环、两个变量。上半部分 <code>Solution</code> 是面试时要写的，下半部分是本地测试用的。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">一次遍历，记录最低价（推荐）</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import List
+
+
+class Solution:
+    def maxProfit(self, prices: List[int]) -&gt; int:
+        min_price = prices[0]  # 到今天为止见过的最低价（题目保证至少有 1 天）
+        max_profit = 0         # 最大利润；一次都不交易就是 0
+        for price in prices:
+            # 1. 更新最低价：今天如果更便宜，就记下来当「买入候选」
+            if price &lt; min_price:
+                min_price = price
+            # 2. 假设今天卖出，买入价取「之前的最低价」，能赚多少？
+            profit = price - min_price
+            # 3. 比历史最好成绩高，就更新
+            if profit &gt; max_profit:
+                max_profit = profit
+        return max_profit
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    print(s.maxProfit([7, 1, 5, 3, 6, 4]))  # 输出: 5
+    print(s.maxProfit([7, 6, 4, 3, 1]))     # 输出: 0
+    print(s.maxProfit([3, 8, 1, 4]))        # 输出: 5</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+class Solution {
+    public int maxProfit(int[] prices) {
+        int minPrice = prices[0];  // 到今天为止见过的最低价
+        int maxProfit = 0;         // 最大利润；一次都不交易就是 0
+        // 增强 for 循环：依次取出每一天的价格
+        for (int price : prices) {
+            // 1. 更新最低价：今天如果更便宜，就记下来当「买入候选」
+            if (price &lt; minPrice) {
+                minPrice = price;
+            }
+            // 2. 假设今天卖出，买入价取「之前的最低价」，能赚多少？
+            int profit = price - minPrice;
+            // 3. 比历史最好成绩高，就更新
+            if (profit &gt; maxProfit) {
+                maxProfit = profit;
+            }
+        }
+        return maxProfit;
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        int[] a = {7, 1, 5, 3, 6, 4};
+        System.out.println(s.maxProfit(a));  // 输出: 5
+        int[] b = {7, 6, 4, 3, 1};
+        System.out.println(s.maxProfit(b));  // 输出: 0
+        int[] c = {3, 8, 1, 4};
+        System.out.println(s.maxProfit(c));  // 输出: 5
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p>熟练以后，循环里的两个 <code>if</code> 常常简写成两行：Python <code>min_price = min(min_price, price)</code>、<code>max_profit = max(max_profit, price - min_price)</code>；Java 用 <code>Math.min</code>、<code>Math.max</code>。意思完全一样，面试时写哪种都行。</p>
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>min_price = prices[0]</code>：用第一天的价格作为初始最低价。题目保证数组至少有 1 个元素，所以 <code>prices[0]</code> 不会越界。也可以写 <code>min_price = float('inf')</code>（正无穷大，比任何数都大），第一天一来就会被更新。</li>
+  <li><code>max_profit = 0</code>：利润从 0 开始，这一步同时处理了「一直跌、不交易」的情况。</li>
+  <li><code>for price in prices:</code>：直接取出每个价格，这题不需要下标，所以不用 <code>range(len(prices))</code>。</li>
+  <li>变量名用 <code>min_price</code> 而不是 <code>min</code>：<code>min</code> 和 <code>max</code> 是 Python 的内置函数名，拿来当变量名会把它们「盖住」，后面想用 <code>min()</code> 时就会报错。</li>
+  <li><code>return max_profit</code>：写在循环<strong>外面</strong>（缩进和 <code>for</code> 对齐），走完所有天才返回。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>for (int price : prices)</code>：Java 的<strong>增强 for 循环</strong>（for-each），冒号读作「in」，依次把数组里的每个元素赋给 <code>price</code>，相当于 Python 的 <code>for price in prices</code>。</li>
+  <li><code>int profit = price - minPrice;</code>：在循环里面声明的变量，<strong>只在这一轮循环里有效</strong>，下一轮会重新声明，循环外面访问不到它。</li>
+  <li>也可以用 <code>int minPrice = Integer.MAX_VALUE;</code>（int 能表示的最大值，约 21 亿）当初始值，效果和 Python 的 <code>float('inf')</code> 类似。</li>
+  <li>Java 变量习惯用<strong>驼峰命名</strong>（<code>minPrice</code>、<code>maxProfit</code>），Python 习惯用<strong>下划线</strong>（<code>min_price</code>）。只是风格，不影响运行。</li>
+  <li>不会溢出吗？价格最大 1 万，差值也就 1 万左右，<code>int</code> 足够。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(n)</div><p>只从左到右走一遍，每天做两次比较。n = 10 万时也就几十万次操作。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(1)</div><p>只用了 <code>min_price</code>、<code>max_profit</code> 等几个变量，和数组长度无关。</p></div>
+</div>
+<p>对比：暴力解法时间 O(n²)。优化的关键是把「每次回头找之前的最低价」（O(n)）变成「随手维护一个最低价」（O(1)）。</p>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>用「最大值 − 最小值」</strong>：忽略了先买后卖的顺序，<code>[3, 8, 1, 4]</code> 会算出 7，正确答案是 5。</li>
+  <li><strong><code>min_price</code> 初始化成 0</strong>：价格都不小于 0，最低价永远不会被更新，等于假设「花 0 元买入」，结果变成「最高价 − 0」。初始值要用 <code>prices[0]</code> 或者无穷大。</li>
+  <li><strong><code>max_profit</code> 没从 0 开始</strong>（比如从 <code>-inf</code> 或第一笔利润开始）：价格一路下跌时会返回负数，而题目要求不交易时返回 0。</li>
+  <li><strong>暴力解法里 <code>j</code> 从 0 开始</strong>：会算到「先卖后买」的组合。<code>j</code> 必须从 <code>i + 1</code> 开始。</li>
+  <li><strong><code>return</code> 缩进错了，写进了循环里</strong>：只看完第一天就返回了。</li>
+  <li><strong>和 LeetCode 122 搞混</strong>：122 是「可以买卖很多次」，做法不同（把每一段上涨都吃掉）。本题只能交易<strong>一次</strong>。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>暴力做法是两层循环枚举买入日和卖出日，时间 O(n²)，n 到 10 万会超时。</p>
+  <p>观察到：如果固定在第 j 天卖出，最优的买入价就是 j 之前的最低价。而这个最低价可以在遍历时顺手维护。</p>
+  <p>所以我只遍历一次，用 minPrice 记录到当前为止的最低价，每天用当前价格减去 minPrice 作为「今天卖出」的利润，更新最大利润。</p>
+  <p>最大利润初始为 0，这样一直下跌时返回 0。时间 O(n)，空间 O(1)。因为 minPrice 只来自今天及之前，自然保证了先买后卖。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>「求 <code>j &gt; i</code> 时某种『后面减前面』的最大值」→ 一边遍历，一边维护「前面的最小值（或最优值）」</strong>，把两层循环压成一层。</li>
+  <li>LeetCode 2016 增量元素之间的最大差值：几乎就是本题原题。</li>
+  <li>LeetCode 1014 最佳观光组合：求 <code>values[i] + i + values[j] - j</code> 的最大值，也是一边走一边记住前面 <code>values[i] + i</code> 的最大值。</li>
+  <li>LeetCode 122 买卖股票的最佳时机 II：可以多次交易，贪心地把所有「今天比昨天涨」的差价加起来。</li>
+  <li>和 <a href="20-maximum-subarray.html">第 20 题 最大子数组和</a> 是「亲戚」：把每天的涨跌算出来，<code>[7, 1, 5, 3, 6, 4]</code> 的涨跌是 <code>[-6, 4, -2, 3, -2]</code>。在第 i 天买、第 j 天卖的利润，就是中间这一段涨跌<strong>连续加起来</strong>的和。所以本题等价于「求涨跌数组的最大子数组和（不够 0 就取 0）」：<code>4 - 2 + 3 = 5</code>。</li>
+</ul>
+</section>
+
+<footer class="p-foot">
+  <button type="button" class="master-btn" data-id="4">标记为「已掌握」</button>
+  <div class="prev-next"><a class="pn prev" href="03-merge-sorted-array.html"><small>上一题</small>03 合并两个有序数组</a><a class="pn next" href="05-valid-parentheses.html"><small>下一题</small>05 有效的括号</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js?v=5a7f765e"></script>
+</body>
+</html>

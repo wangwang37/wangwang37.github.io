@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17. 二叉树的最大深度 · 面试手撕代码 20 题</title>
+<meta name="description" content="二叉树的最大深度（LeetCode 104）：树的深度 = 左右子树深度的较大值 + 1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=5a7f765e">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">面试手撕代码 20 题</span><span class="short">手撕 20 题</span></a>
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="代码语言">
+      <button type="button" data-lang="python">Python</button><button type="button" data-lang="java">Java</button>
+    </div>
+    <label class="practice-toggle" title="打开后代码会被遮住，先自己写，写完再点开对答案"><input type="checkbox" id="practice"> 练习模式</label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="题目目录">
+<div class="nav-top">
+<a href="index.html">首页 · 学习路线</a>
+<a href="basics.html">语法速查 · 先热身</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">数组与哈希表</div>
+<a href="01-two-sum.html" class="" data-id="1"><span class="num">01</span><span class="t">两数之和</span><span class="d easy">简</span></a>
+<a href="02-move-zeroes.html" class="" data-id="2"><span class="num">02</span><span class="t">移动零</span><span class="d easy">简</span></a>
+<a href="03-merge-sorted-array.html" class="" data-id="3"><span class="num">03</span><span class="t">合并两个有序数组</span><span class="d easy">简</span></a>
+<a href="04-best-time-stock.html" class="" data-id="4"><span class="num">04</span><span class="t">买卖股票的最佳时机</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">字符串与栈</div>
+<a href="05-valid-parentheses.html" class="" data-id="5"><span class="num">05</span><span class="t">有效的括号</span><span class="d easy">简</span></a>
+<a href="06-valid-palindrome.html" class="" data-id="6"><span class="num">06</span><span class="t">验证回文串</span><span class="d easy">简</span></a>
+<a href="07-longest-substring.html" class="" data-id="7"><span class="num">07</span><span class="t">无重复字符的最长子串</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">链表</div>
+<a href="08-reverse-linked-list.html" class="" data-id="8"><span class="num">08</span><span class="t">反转链表</span><span class="d easy">简</span></a>
+<a href="09-merge-two-lists.html" class="" data-id="9"><span class="num">09</span><span class="t">合并两个有序链表</span><span class="d easy">简</span></a>
+<a href="10-linked-list-cycle.html" class="" data-id="10"><span class="num">10</span><span class="t">环形链表</span><span class="d easy">简</span></a>
+<a href="11-remove-nth-from-end.html" class="" data-id="11"><span class="num">11</span><span class="t">删除链表的倒数第 N 个结点</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">栈与队列</div>
+<a href="12-queue-using-stacks.html" class="" data-id="12"><span class="num">12</span><span class="t">用栈实现队列</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">查找与排序</div>
+<a href="13-binary-search.html" class="" data-id="13"><span class="num">13</span><span class="t">二分查找</span><span class="d easy">简</span></a>
+<a href="14-quick-sort.html" class="" data-id="14"><span class="num">14</span><span class="t">快速排序</span><span class="d medium">中</span></a>
+<a href="15-merge-sort.html" class="" data-id="15"><span class="num">15</span><span class="t">归并排序</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">二叉树</div>
+<a href="16-inorder-traversal.html" class="" data-id="16"><span class="num">16</span><span class="t">二叉树的中序遍历</span><span class="d easy">简</span></a>
+<a href="17-max-depth.html" class="active" data-id="17"><span class="num">17</span><span class="t">二叉树的最大深度</span><span class="d easy">简</span></a>
+<a href="18-level-order.html" class="" data-id="18"><span class="num">18</span><span class="t">二叉树的层序遍历</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">动态规划</div>
+<a href="19-climbing-stairs.html" class="" data-id="19"><span class="num">19</span><span class="t">爬楼梯</span><span class="d easy">简</span></a>
+<a href="20-maximum-subarray.html" class="" data-id="20"><span class="num">20</span><span class="t">最大子数组和</span><span class="d medium">中</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="problem">
+<header class="p-head">
+  <div class="p-kicker">第 17 题 · 二叉树</div>
+  <h1>二叉树的最大深度</h1>
+  <div class="p-meta">
+    <span class="badge easy">简单</span><span class="tag">二叉树</span><span class="tag">递归</span>
+    <a class="lc-link" href="https://leetcode.cn/problems/maximum-depth-of-binary-tree/" target="_blank" rel="noopener">LeetCode 104 去做题 ↗</a>
+  </div>
+  <nav class="p-toc" aria-label="本页小节"><a href="#problem">题目在说什么</a><a href="#brute">先想最直观的办法</a><a href="#idea">核心思路：递归三问</a><a href="#walk">手动走一遍</a><a href="#code">代码</a><a href="#explain">代码逐行讲解</a><a href="#complexity">复杂度分析</a><a href="#pitfalls">易错点</a><a href="#interview">面试时可以这样说</a><a href="#more">举一反三</a></nav>
+</header>
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p>树的最大深度 = <strong>max(左子树的深度, 右子树的深度) + 1</strong>，空树的深度是 0。写递归前先回答「递归三问」：<strong>函数是什么意思？最小的情况返回什么？怎么用子问题的答案拼出当前的答案？</strong></p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>给你一棵二叉树的根节点 <code>root</code>，返回这棵树的<strong>最大深度</strong>。</p>
+<p><strong>最大深度</strong>：从根节点出发，往下走到<strong>最远的叶子节点</strong>，这条路径上一共有<strong>几个节点</strong>。也可以理解成「这棵树一共有几层」。</p>
+<ul>
+  <li>空树（<code>root</code> 为空）深度是 <strong>0</strong>；只有一个根节点的树深度是 <strong>1</strong>；</li>
+  <li>注意 LeetCode 这里数的是<strong>节点个数</strong>，不是边的条数（有些教材按边数算，会少 1）；</li>
+  <li>节点数在 0～10⁴ 之间。</li>
+</ul>
+<div class="example"><b>输入：</b>root = [3, 9, 20, null, null, 15, 7]
+<b>输出：</b>3
+<b>解释：</b>最长的路径是 3 → 20 → 15（或 3 → 20 → 7），有 3 个节点</div>
+<pre class="diagram">      3          第 1 层
+     / \
+    9   20       第 2 层
+       /  \
+      15   7     第 3 层</pre>
+<div class="example"><b>输入：</b>root = [1, null, 2]
+<b>输出：</b>2
+<b>解释：</b>1 只有右孩子 2，路径 1 → 2 有 2 个节点</div>
+<p>如果你对二叉树、<code>TreeNode</code>、<code>[3, 9, 20, null, null, 15, 7]</code> 这种数组写法还不熟，先看 <a href="16-inorder-traversal.html">第 16 题</a> 开头的「先认识二叉树」。</p>
+</section>
+
+<section>
+<h2 id="brute">先想最直观的办法</h2>
+<p>如果让你用眼睛数，你大概会这样做：<strong>把从根到每个叶子的路径都列出来，数一数每条有几个节点，取最大的</strong>。</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>从根到叶子的路径</th><th>节点数</th></tr></thead>
+  <tbody>
+    <tr><td style="white-space:nowrap">3 → 9</td><td style="white-space:nowrap">2</td></tr>
+    <tr class="hit"><td style="white-space:nowrap">3 → 20 → 15</td><td style="white-space:nowrap">3</td></tr>
+    <tr class="hit"><td style="white-space:nowrap">3 → 20 → 7</td><td style="white-space:nowrap">3</td></tr>
+  </tbody>
+</table>
+</div>
+<p>这个思路完全正确。真要写成代码，就是「从根出发往下走，手里拿着『我现在在第几层』，每到一个叶子就用当前层数去更新一个全局最大值」。能写，但要额外维护一个全局变量、再给函数多传一个层数参数，有点啰嗦。</p>
+<p>换个角度看这张表：<strong>所有路径都是从根出发的</strong>，去掉开头的根之后，剩下的部分要么完全在左子树里，要么完全在右子树里。所以：</p>
+<p style="text-align:center"><mark>最长路径 = 根 + （左子树里最长的路径 和 右子树里最长的路径，取更长的那条）</mark></p>
+<p>而「左子树里最长的路径」不就是<strong>左子树的最大深度</strong>吗？这和原问题一模一样，只是树变小了。一个问题能拆成「同样的、但更小的问题」，就该想到<strong>递归</strong>。</p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：递归三问</h2>
+<p>很多人怕递归，是因为一写递归就想在脑子里把每一层调用都展开，几层下来就晕了。其实写递归<strong>不需要展开</strong>，只需要认真回答下面三个问题。（递归的基础知识见 <a href="basics.html#recursion">语法速查：递归</a>。）</p>
+
+<h3>第一问：这个函数的含义是什么？</h3>
+<p>用一句话、精确地说出函数<strong>接收什么、返回什么</strong>：</p>
+<p style="text-align:center"><mark><code>maxDepth(node)</code>：返回「以 <code>node</code> 为根的这棵树」的最大深度。</mark></p>
+<p>这句话对<strong>任何</strong>节点都成立——对根、对中间的节点、对叶子，甚至对空节点（空树的深度）都成立。后面两问都要靠这个定义。</p>
+
+<h3>第二问：最小的情况是什么？（结束条件）</h3>
+<p>找一个<strong>不需要再拆、可以直接说出答案</strong>的情况：<strong>空树</strong>。空树一个节点都没有，深度是 0。</p>
+<p>所以函数第一句写：<code>if root is None: return 0</code>。</p>
+<div class="callout tip">
+  <div class="callout-title">为什么用「空树」而不是「叶子」当最小情况？</div>
+  <p>你也许会想：叶子的深度是 1，用它当结束条件不行吗？问题是，有的节点只有一个孩子（比如例 2 里的 1 只有右孩子），对它的左边递归时传进来的就是空节点；题目本身也可能直接给你一棵空树。以空树为最小情况，所有情况都被统一处理了，代码最简单也最不容易漏。</p>
+</div>
+
+<h3>第三问：怎么用子问题的答案拼出当前的答案？</h3>
+<p>这一步的关键是<strong>相信递归函数</strong>：按第一问的定义，<code>maxDepth(root.left)</code> <strong>就是</strong>左子树的最大深度，<code>maxDepth(root.right)</code> <strong>就是</strong>右子树的最大深度。不用去想它里面怎么算的，<strong>直接当成已经算好了</strong>来用。</p>
+<p>那么当前这棵树的深度就是：两边更深的那个，再加上根自己这 1 层：</p>
+<p style="text-align:center"><code>return max(maxDepth(root.left), maxDepth(root.right)) + 1</code></p>
+
+<div class="callout analogy">
+  <div class="callout-title">打个比方：问公司有几级</div>
+  <p>董事长想知道公司从他往下最多有几级。他不自己数，而是问手下的两位副总：「你们那一支（包括你自己）最多有几级？」副总们也不自己数，再去问各自的直属下属……一直问到底层员工：他们没有下属，就回答「我手下没人，从我算起就 1 级」。</p>
+  <p>答案一层层报上来，每个人都做同一件事：<strong>两个下属报上来的数取大的，再加上自己这 1 级</strong>。董事长最后拿到的就是答案。每个人都只管自己这一步，<strong>相信</strong>下属报上来的数是对的。</p>
+</div>
+
+<div class="callout tip">
+  <div class="callout-title">为什么「相信」是对的？</div>
+  <p>这和数学归纳法是一回事：① 最小的情况（空树）答案是对的；② 只要左右子树的答案是对的，按第三问的公式拼出来的答案就一定是对的。树每往下一层都会变小，最终一定落到空树，所以整个递归的结果是对的。</p>
+</div>
+
+<p>三问答完，代码也就写完了：</p>
+<pre class="diagram">def maxDepth(root):
+    if root is None:                          # 第二问：最小情况
+        return 0
+    left_depth = maxDepth(root.left)          # 第三问：相信递归，
+    right_depth = maxDepth(root.right)        #        拿到子问题的答案
+    return max(left_depth, right_depth) + 1   # 拼出当前答案</pre>
+<p>这套「三问」对几乎所有二叉树递归题都适用。比如「数一棵树有几个节点」：含义是「返回以 node 为根的树的节点数」；空树返回 0；当前答案 = 左边节点数 + 右边节点数 + 1。是不是几乎一样？</p>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>虽然写代码时不用展开递归，但手动展开一次，能帮你看清「答案是怎么一层层算上来的」。用例 1 的树：</p>
+<pre class="diagram">      3
+     / \
+    9   20
+       /  \
+      15   7</pre>
+<p>下面是完整的调用过程。往右缩进一层表示「被上一层调用」；<code>→</code> 后面是这次调用的返回值：</p>
+<pre class="diagram">maxDepth(3)
+├── maxDepth(9)
+│   ├── maxDepth(None) → 0
+│   ├── maxDepth(None) → 0
+│   └── 返回 max(0, 0) + 1 = 1
+├── maxDepth(20)
+│   ├── maxDepth(15)
+│   │   ├── maxDepth(None) → 0
+│   │   ├── maxDepth(None) → 0
+│   │   └── 返回 max(0, 0) + 1 = 1
+│   ├── maxDepth(7)
+│   │   ├── maxDepth(None) → 0
+│   │   ├── maxDepth(None) → 0
+│   │   └── 返回 max(0, 0) + 1 = 1
+│   └── 返回 max(1, 1) + 1 = 2
+└── 返回 max(1, 2) + 1 = 3</pre>
+<p>把每个节点的返回值标回树上（括号里是 <code>maxDepth</code> 对这个节点返回的值），可以看到答案是<strong>从下往上</strong>算出来的：</p>
+<pre class="diagram">           3 (=3)
+          /      \
+      9 (=1)    20 (=2)
+                /     \
+            15 (=1)  7 (=1)</pre>
+<p>按「算完」的先后顺序列成表：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>完成顺序</th><th>调用</th><th>左子树返回</th><th>右子树返回</th><th>本次返回 = max(左, 右) + 1</th></tr></thead>
+  <tbody>
+    <tr><td style="white-space:nowrap">1</td><td style="white-space:nowrap">maxDepth(9)</td><td style="white-space:nowrap">0（空）</td><td style="white-space:nowrap">0（空）</td><td style="white-space:nowrap">1</td></tr>
+    <tr><td style="white-space:nowrap">2</td><td style="white-space:nowrap">maxDepth(15)</td><td style="white-space:nowrap">0（空）</td><td style="white-space:nowrap">0（空）</td><td style="white-space:nowrap">1</td></tr>
+    <tr><td style="white-space:nowrap">3</td><td style="white-space:nowrap">maxDepth(7)</td><td style="white-space:nowrap">0（空）</td><td style="white-space:nowrap">0（空）</td><td style="white-space:nowrap">1</td></tr>
+    <tr><td style="white-space:nowrap">4</td><td style="white-space:nowrap">maxDepth(20)</td><td style="white-space:nowrap">1</td><td style="white-space:nowrap">1</td><td style="white-space:nowrap">2</td></tr>
+    <tr class="hit"><td style="white-space:nowrap">5</td><td style="white-space:nowrap">maxDepth(3)</td><td style="white-space:nowrap">1</td><td style="white-space:nowrap">2</td><td style="white-space:nowrap">3</td></tr>
+  </tbody>
+</table>
+</div>
+<p>注意完成顺序是 9 → 15 → 7 → 20 → 3：<strong>孩子总比父亲先算完</strong>，因为父亲要等两个孩子的结果。这正是 <a href="16-inorder-traversal.html">第 16 题</a> 里讲的<strong>后序</strong>（左 → 右 → 根）。</p>
+<div class="callout tip">
+  <div class="callout-title">「暂停」的调用存在哪？</div>
+  <p>当程序正在算 <code>maxDepth(15)</code> 时，<code>maxDepth(3)</code> 和 <code>maxDepth(20)</code> 并没有结束，它们停在「等孩子返回」那一行。这些暂停中的调用都保存在<strong>调用栈</strong>里，等孩子返回后再接着往下执行。调用栈最多同时存「从根到当前节点」这一条路径上的调用，所以递归的空间和<strong>树的高度</strong>有关。</p>
+</div>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>递归写法，就是上面三问的直接翻译。面试写这个。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">递归写法（推荐）</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from collections import deque  # 只有下面测试用的 build 函数用到
+from typing import Optional
+
+
+# 二叉树节点：LeetCode 已经帮你定义好，面试时可能要自己写
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val      # 节点里存的数
+        self.left = left    # 左孩子（没有就是 None）
+        self.right = right  # 右孩子（没有就是 None）
+
+
+class Solution:
+    # 函数的含义：返回「以 root 为根的这棵树」的最大深度
+    def maxDepth(self, root: Optional[TreeNode]) -&gt; int:
+        # 最小的情况：空树一个节点都没有，深度是 0
+        if root is None:
+            return 0
+        # 相信递归：直接拿到左、右子树各自的最大深度
+        left_depth = self.maxDepth(root.left)
+        right_depth = self.maxDepth(root.right)
+        # 拼出答案：取更深的那一边，再加上根节点自己这 1 层
+        return max(left_depth, right_depth) + 1
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# 只是为了测试，面试不用写：按 LeetCode 的层序数组规则建树，None 表示空
+def build(vals):
+    if not vals or vals[0] is None:
+        return None
+    root = TreeNode(vals[0])
+    queue = deque([root])  # 排队等着「领孩子」的节点
+    i = 1                  # vals 里下一个要用的位置
+    while i &lt; len(vals):
+        node = queue.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i])
+            queue.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i])
+            queue.append(node.right)
+        i += 1
+    return root
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    print(s.maxDepth(build([3, 9, 20, None, None, 15, 7])))  # 输出: 3
+    print(s.maxDepth(build([1, None, 2])))                   # 输出: 2
+    print(s.maxDepth(build([])))                             # 输出: 0
+    print(s.maxDepth(build([1])))                            # 输出: 1</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 二叉树节点：LeetCode 已经帮你定义好，面试时可能要自己写
+class TreeNode {
+    int val;         // 节点里存的数
+    TreeNode left;   // 左孩子（没有就是 null）
+    TreeNode right;  // 右孩子（没有就是 null）
+
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    // 函数的含义：返回「以 root 为根的这棵树」的最大深度
+    public int maxDepth(TreeNode root) {
+        // 最小的情况：空树一个节点都没有，深度是 0
+        if (root == null) {
+            return 0;
+        }
+        // 相信递归：直接拿到左、右子树各自的最大深度
+        int leftDepth = maxDepth(root.left);
+        int rightDepth = maxDepth(root.right);
+        // 拼出答案：取更深的那一边，再加上根节点自己这 1 层
+        return Math.max(leftDepth, rightDepth) + 1;
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // 只是为了测试，面试不用写：按 LeetCode 的层序数组规则建树，null 表示空
+    static TreeNode build(Integer... vals) {
+        if (vals.length == 0 || vals[0] == null) {
+            return null;
+        }
+        TreeNode root = new TreeNode(vals[0]);
+        Queue&lt;TreeNode&gt; queue = new ArrayDeque&lt;&gt;();  // 排队等着「领孩子」的节点
+        queue.offer(root);
+        int i = 1;  // vals 里下一个要用的位置
+        while (i &lt; vals.length) {
+            TreeNode node = queue.poll();
+            if (vals[i] != null) {
+                node.left = new TreeNode(vals[i]);
+                queue.offer(node.left);
+            }
+            i++;
+            if (i &lt; vals.length &amp;&amp; vals[i] != null) {
+                node.right = new TreeNode(vals[i]);
+                queue.offer(node.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        TreeNode root1 = build(3, 9, 20, null, null, 15, 7);
+        System.out.println(s.maxDepth(root1));  // 输出: 3
+        TreeNode root2 = build(1, null, 2);
+        System.out.println(s.maxDepth(root2));  // 输出: 2
+        TreeNode root3 = build();  // 空树
+        System.out.println(s.maxDepth(root3));  // 输出: 0
+        TreeNode root4 = build(1);
+        System.out.println(s.maxDepth(root4));  // 输出: 1
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+
+<h3>另一种写法：BFS 一层一层数</h3>
+<p>换个角度：最大深度不就是<strong>「树一共有几层」</strong>吗？那就一层一层地走，每走完一层计数加 1。这种按层走的方法叫<strong>广度优先搜索</strong>（BFS，Breadth-First Search），需要用到<strong>队列</strong>：</p>
+<ul>
+  <li><strong>队列</strong>是「<strong>先进先出</strong>」的容器，像排队买票：从队尾进，从队头出。</li>
+  <li>Python 用 <code>collections.deque</code>：<code>append</code> 放到队尾，<code>popleft</code> 从队头取出，都是 O(1)。</li>
+  <li>Java 用 <code>Queue&lt;TreeNode&gt; queue = new ArrayDeque&lt;&gt;()</code>：<code>offer</code> 放到队尾，<code>poll</code> 从队头取出。<code>ArrayDeque</code> 不能放 <code>null</code>，所以只把<strong>非空</strong>的孩子入队。</li>
+</ul>
+<p>做法：队列里一开始只有根。每一轮，先记下队列里现在有几个节点 <code>size</code>（这正好是一整层），把这 <code>size</code> 个节点依次取出、把它们的孩子放到队尾（孩子属于下一层），然后层数加 1。队列空了，层数就是答案。</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>第几轮</th><th>这一轮开始时队列（队头 → 队尾）</th><th>size</th><th>取出并放入孩子后</th><th>depth</th></tr></thead>
+  <tbody>
+    <tr><td style="white-space:nowrap">1</td><td style="white-space:nowrap">[3]</td><td style="white-space:nowrap">1</td><td style="white-space:nowrap">[9, 20]</td><td style="white-space:nowrap">1</td></tr>
+    <tr><td style="white-space:nowrap">2</td><td style="white-space:nowrap">[9, 20]</td><td style="white-space:nowrap">2</td><td style="white-space:nowrap">[15, 7]</td><td style="white-space:nowrap">2</td></tr>
+    <tr><td style="white-space:nowrap">3</td><td style="white-space:nowrap">[15, 7]</td><td style="white-space:nowrap">2</td><td style="white-space:nowrap">[]</td><td style="white-space:nowrap">3</td></tr>
+    <tr class="hit"><td style="white-space:nowrap">—</td><td class="note">队列空了，结束</td><td style="white-space:nowrap">—</td><td style="white-space:nowrap">—</td><td style="white-space:nowrap">3</td></tr>
+  </tbody>
+</table>
+</div>
+<p>队列为什么能保证「一层一层」、为什么要先记下 <code>size</code>、<code>deque</code> 和 <code>ArrayDeque</code> 的细节，在 <a href="18-level-order.html">第 18 题 二叉树的层序遍历</a> 里有完整讲解，这里的代码就是那道题的简化版（只数层数，不记录每层的值）。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">BFS 写法：按层计数</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from collections import deque  # 双端队列：两头进出都是 O(1)
+from typing import Optional
+
+
+# 二叉树节点：LeetCode 已经帮你定义好，面试时可能要自己写
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val      # 节点里存的数
+        self.left = left    # 左孩子（没有就是 None）
+        self.right = right  # 右孩子（没有就是 None）
+
+
+class Solution:
+    def maxDepth(self, root: Optional[TreeNode]) -&gt; int:
+        if root is None:
+            return 0
+        queue = deque([root])  # 队列：先进先出，一开始只有根（第 1 层）
+        depth = 0
+        while queue:
+            # 进入循环时，队列里恰好是「一整层」的节点
+            depth += 1         # 每处理完一层，层数 +1
+            size = len(queue)  # 这一层有几个节点，先记下来
+            for _ in range(size):
+                node = queue.popleft()  # 从队头取出一个
+                # 把它的孩子排到队尾（它们属于下一层）
+                if node.left:
+                    queue.append(node.left)
+                if node.right:
+                    queue.append(node.right)
+        return depth
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# 只是为了测试，面试不用写：按 LeetCode 的层序数组规则建树，None 表示空
+def build(vals):
+    if not vals or vals[0] is None:
+        return None
+    root = TreeNode(vals[0])
+    queue = deque([root])  # 排队等着「领孩子」的节点
+    i = 1                  # vals 里下一个要用的位置
+    while i &lt; len(vals):
+        node = queue.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i])
+            queue.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i])
+            queue.append(node.right)
+        i += 1
+    return root
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    print(s.maxDepth(build([3, 9, 20, None, None, 15, 7])))  # 输出: 3
+    print(s.maxDepth(build([1, None, 2])))                   # 输出: 2
+    print(s.maxDepth(build([])))                             # 输出: 0
+    print(s.maxDepth(build([1])))                            # 输出: 1</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 二叉树节点：LeetCode 已经帮你定义好，面试时可能要自己写
+class TreeNode {
+    int val;         // 节点里存的数
+    TreeNode left;   // 左孩子（没有就是 null）
+    TreeNode right;  // 右孩子（没有就是 null）
+
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+        // 队列：先进先出；offer 放到队尾，poll 从队头取出
+        Queue&lt;TreeNode&gt; queue = new ArrayDeque&lt;&gt;();
+        queue.offer(root);  // 一开始只有根（第 1 层）
+        int depth = 0;
+        while (!queue.isEmpty()) {
+            // 进入循环时，队列里恰好是「一整层」的节点
+            depth++;                  // 每处理完一层，层数 +1
+            int size = queue.size();  // 这一层有几个节点，先记下来
+            for (int k = 0; k &lt; size; k++) {
+                TreeNode node = queue.poll();  // 从队头取出一个
+                // 把它的孩子排到队尾（ArrayDeque 不能放 null，先判断）
+                if (node.left != null) {
+                    queue.offer(node.left);
+                }
+                if (node.right != null) {
+                    queue.offer(node.right);
+                }
+            }
+        }
+        return depth;
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // 只是为了测试，面试不用写：按 LeetCode 的层序数组规则建树，null 表示空
+    static TreeNode build(Integer... vals) {
+        if (vals.length == 0 || vals[0] == null) {
+            return null;
+        }
+        TreeNode root = new TreeNode(vals[0]);
+        Queue&lt;TreeNode&gt; queue = new ArrayDeque&lt;&gt;();  // 排队等着「领孩子」的节点
+        queue.offer(root);
+        int i = 1;  // vals 里下一个要用的位置
+        while (i &lt; vals.length) {
+            TreeNode node = queue.poll();
+            if (vals[i] != null) {
+                node.left = new TreeNode(vals[i]);
+                queue.offer(node.left);
+            }
+            i++;
+            if (i &lt; vals.length &amp;&amp; vals[i] != null) {
+                node.right = new TreeNode(vals[i]);
+                queue.offer(node.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        TreeNode root1 = build(3, 9, 20, null, null, 15, 7);
+        System.out.println(s.maxDepth(root1));  // 输出: 3
+        TreeNode root2 = build(1, null, 2);
+        System.out.println(s.maxDepth(root2));  // 输出: 2
+        TreeNode root3 = build();  // 空树
+        System.out.println(s.maxDepth(root3));  // 输出: 0
+        TreeNode root4 = build(1);
+        System.out.println(s.maxDepth(root4));  // 输出: 1
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p><strong>面试写哪个？</strong>首选递归，三五行，最能体现你对递归的理解。如果面试官问「不用递归怎么做」或者「树特别深会不会栈溢出」，再给出 BFS 写法。</p>
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>if root is None: return 0</code>：判断空节点推荐用 <code>is None</code>（「是不是 None 这个对象」），也可以写 <code>if not root:</code>，效果一样。</li>
+  <li><code>left_depth = self.maxDepth(root.left)</code>：在类里递归调用自己，要写 <code>self.maxDepth</code>，漏了 <code>self.</code> 会报 <code>NameError</code>。先把结果存进变量，后面直接用，避免重复计算（见易错点）。</li>
+  <li><code>max(left_depth, right_depth) + 1</code>：<code>max</code> 是 Python 内置函数，返回参数里最大的那个。</li>
+  <li>也有人写成一行：<code>return 0 if root is None else max(self.maxDepth(root.left), self.maxDepth(root.right)) + 1</code>。能用，但面试时分开写更清楚，也方便边写边讲。</li>
+  <li>BFS 版：<code>deque([root])</code> 创建一个里面只有 <code>root</code> 的队列；<code>while queue:</code> 队列非空就继续；<code>for _ in range(size):</code> 里的 <code>_</code> 是个普通变量名，约定表示「这个循环变量用不到」；<code>if node.left:</code> 就是「左孩子不为空」。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>if (root == null) return 0;</code>：Java 里判断空用 <code>== null</code>。</li>
+  <li><code>int leftDepth = maxDepth(root.left);</code>：同一个类里调用自己的方法，直接写方法名即可（不需要 <code>this.</code>）。</li>
+  <li><code>Math.max(a, b)</code>：返回两个数里较大的那个，Java 的 <code>max</code> 在 <code>Math</code> 类里，一次只能比两个数。</li>
+  <li>BFS 版：<code>Queue&lt;TreeNode&gt; queue = new ArrayDeque&lt;&gt;();</code> 左边写接口类型 <code>Queue</code>，右边写具体实现 <code>ArrayDeque</code>，这样只能使用队列的操作，不容易误用。<code>queue.size()</code> 是当前元素个数，<code>queue.isEmpty()</code> 判断是否为空。</li>
+  <li>BFS 版里 <code>int size = queue.size();</code> 必须<strong>先存进变量</strong>再写 <code>for (int k = 0; k &lt; size; k++)</code>。如果直接写 <code>k &lt; queue.size()</code>，循环中不断有孩子入队，<code>queue.size()</code> 会变，就分不清层了。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(n)</div><p>每个节点都恰好被调用（访问）一次，每次只做常数次操作。BFS 写法也是每个节点进出队列各一次。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(h)</div><p>递归调用栈最多同时保存一条从根到叶子的路径，h 是树高。平衡的树 h ≈ log n；退化成一条链时 h = n。</p></div>
+</div>
+<p>BFS 写法的空间取决于<strong>最宽的那一层</strong>有多少个节点（队列里最多同时放一层多一点）。对于很「胖」的树（比如满二叉树，最底层有大约 n/2 个节点），BFS 的空间是 <code>O(n)</code>；对于很「瘦」的链状树，BFS 只要 <code>O(1)</code>，而递归要 <code>O(n)</code>。两者各有优劣。</p>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>空树返回 1</strong>：写成 <code>if root is None: return 1</code>，每一层都多算 1，结果偏大。空树一个节点都没有，深度是 0。</li>
+  <li><strong>忘了 <code>+ 1</code></strong>：<code>return max(left_depth, right_depth)</code>，从空树一路返回上来全是 0。<code>+ 1</code> 就是「根自己这一层」。</li>
+  <li><strong>只拿叶子当结束条件</strong>：写成「左右孩子都为空就返回 1」，却没有处理空节点。遇到只有一个孩子的节点，会对空的那一边递归，然后访问 <code>None.left</code>，Python 报 <code>AttributeError</code>，Java 报 <code>NullPointerException</code>；输入是空树时也直接崩。</li>
+  <li><strong>重复递归</strong>：写成 <code>if self.maxDepth(root.left) &gt; self.maxDepth(root.right): return self.maxDepth(root.left) + 1 …</code>，同一个子树被算了两遍，而每个子树内部又会重复算……对一条 n 个节点的链，调用次数会变成 <code>2ⁿ</code> 级别，直接超时。先把结果<strong>存进变量</strong>，只算一次。</li>
+  <li><strong>按边数算</strong>：单个节点按边数是 0，但 LeetCode 要的是 1。看清题目「深度」的定义。</li>
+  <li><strong>BFS 每取出一个节点就 <code>depth += 1</code></strong>：那数出来的是节点个数而不是层数。<code>depth</code> 要在「处理一整层」的外层循环里加。</li>
+  <li><strong>Java BFS 把空孩子入队</strong>：<code>ArrayDeque</code> 不能放 <code>null</code>，<code>offer(null)</code> 会抛 <code>NullPointerException</code>。先判断 <code>!= null</code> 再入队。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>我用递归来做。maxDepth 的含义是「以当前节点为根的树的最大深度」；空树返回 0；否则分别递归求左右子树的最大深度，取较大的再加 1，这个 1 是根自己这一层。</p>
+  <p>每个节点只访问一次，时间 O(n)；空间是递归栈的深度，也就是树高 O(h)，最坏退化成链表时是 O(n)。</p>
+  <p>也可以用 BFS 层序遍历：用队列一层一层处理，每处理完一层计数加一，最后的计数就是最大深度，空间取决于最宽的那一层。</p>
+  <p>写递归时我会先把左右子树的结果存到变量里再比较，避免同一棵子树被重复递归。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>二叉树的最小深度</strong>（LeetCode 111）：<strong>不能</strong>简单把 <code>max</code> 换成 <code>min</code>！如果某个节点只有右孩子，左边返回 0，<code>min(0, 右) + 1 = 1</code>，但这个节点不是叶子，路径没走到头。要单独处理「只有一个孩子」的情况。</li>
+  <li><strong>平衡二叉树</strong>（LeetCode 110）：每个节点左右子树深度差不超过 1。在本题的递归里顺便比较左右深度即可。</li>
+  <li><strong>二叉树的直径</strong>（LeetCode 543）：经过某个节点的最长路径 = 左子树深度 + 右子树深度，对每个节点算一遍取最大。</li>
+  <li><strong>翻转二叉树</strong>（LeetCode 226）、<strong>相同的树</strong>（LeetCode 100）、<strong>对称二叉树</strong>（LeetCode 101）：都是「递归三问」的直接应用。</li>
+  <li><a href="18-level-order.html">第 18 题 二叉树的层序遍历</a>：本题 BFS 写法的完整版，把每一层的值都记录下来。</li>
+  <li><strong>看到什么想到这个套路</strong>：二叉树上求「高度、节点数、总和、是否平衡、是否对称」这类「整棵树的某个性质」→ 先问三问：函数含义是什么？空树返回什么？左右子树的结果怎么合成当前结果？</li>
+</ul>
+</section>
+
+<footer class="p-foot">
+  <button type="button" class="master-btn" data-id="17">标记为「已掌握」</button>
+  <div class="prev-next"><a class="pn prev" href="16-inorder-traversal.html"><small>上一题</small>16 二叉树的中序遍历</a><a class="pn next" href="18-level-order.html"><small>下一题</small>18 二叉树的层序遍历</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js?v=5a7f765e"></script>
+</body>
+</html>

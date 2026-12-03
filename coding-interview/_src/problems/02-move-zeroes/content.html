@@ -1,0 +1,230 @@
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p><strong>快慢双指针</strong>：<code>fast</code> 往前扫，<code>slow</code> 记着「下一个非零数该放的位置」；<code>fast</code> 每遇到一个非零数，就和 <code>slow</code> 位置交换，然后 <code>slow</code> 前进一格。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>给你一个整数数组 <code>nums</code>，请把里面所有的 <code>0</code> 都挪到数组<strong>末尾</strong>，同时<strong>非零的数要保持原来的先后顺序</strong>。</p>
+<p>有两个硬性要求：</p>
+<ul>
+  <li><strong>原地修改</strong>：直接在 <code>nums</code> 这个数组上改，不能另外复制一个数组来完成（下面会详细解释「原地」是什么意思）；</li>
+  <li>函数<strong>没有返回值</strong>（Python 是 <code>-&gt; None</code>，Java 是 <code>void</code>），LeetCode 会在函数结束后直接去看 <code>nums</code> 变成了什么样。</li>
+</ul>
+<div class="example"><b>输入：</b>nums = [0, 1, 0, 3, 12]
+<b>输出：</b>[1, 3, 12, 0, 0]
+<b>解释：</b>两个 0 被挪到末尾；1、3、12 还是原来的先后顺序（1 在 3 前面，3 在 12 前面）</div>
+<div class="example"><b>输入：</b>nums = [0]
+<b>输出：</b>[0]
+<b>解释：</b>只有一个 0，本来就在末尾，什么都不用动</div>
+<div class="callout tip">
+  <div class="callout-title">什么叫「原地」（in-place）？</div>
+  <p>「原地」指的是：<strong>只在原数组上修修改改，额外用的内存是常数个变量</strong>（几个下标、一个临时变量），不随数组长度变大。用复杂度的话说，就是<strong>额外空间 O(1)</strong>。</p>
+  <p>反过来，如果你新建了一个和 <code>nums</code> 一样长的数组，数组越长、新数组越长，额外空间就是 O(n)，不算原地。</p>
+</div>
+</section>
+
+<section>
+<h2 id="brute">先想最笨的办法</h2>
+<p>如果不管「原地」的要求，最自然的想法是：<strong>拿一个新的空数组</strong>，</p>
+<ol>
+  <li>从头到尾扫一遍 <code>nums</code>，遇到非零数就按顺序放进新数组；</li>
+  <li>非零数放完了，新数组后面<strong>补上 0</strong>，补到和原数组一样长；</li>
+  <li>最后把新数组的内容<strong>一个个抄回</strong> <code>nums</code>。</li>
+</ol>
+<!--CODE:brute|直觉做法：新建数组，先放非零再补零（不满足原地要求）-->
+<p>这个办法其实不慢：只扫了几遍数组，时间是 O(n)。它的问题在于<strong>多开了一个和原数组一样长的 <code>result</code></strong>，额外空间是 O(n)，违反了题目「不能复制数组」的要求。面试官看到这个写法会说：「思路对，但请不要用额外的数组。」</p>
+<div class="callout warn">
+  <div class="callout-title">为什么最后要「一个个抄回去」，不能直接写 <code>nums = result</code>？</div>
+  <p>这是新手非常容易踩的坑。函数参数 <code>nums</code> 只是一个<strong>名字</strong>（Java 里叫「引用」），它指向调用者传进来的那个数组。写 <code>nums = result</code> 的意思是「让 <code>nums</code> 这个名字改为指向新数组」，<strong>原来那个数组一个字都没变</strong>。函数一结束，<code>nums</code> 这个名字就没了，调用者手里的还是旧数组。</p>
+  <p>要真正改到原数组，必须<strong>往它的格子里写</strong>：<code>nums[i] = ...</code>。Python 还有一个简写 <code>nums[:] = result</code>（意思是「把 nums 的所有格子替换成 result 的内容」），效果和逐个抄回一样。</p>
+</div>
+<p>两种语言的写法有一个小区别：Java 里 <code>new int[n]</code> 新建的数组<strong>默认每个格子都是 0</strong>，所以 Java 版只需要把非零数填到前面，后面自然是 0；Python 的列表没有这个特性，要自己补 0。</p>
+<p>那怎样才能<strong>不开新数组</strong>，就在 <code>nums</code> 里面把数挪好呢？</p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：快慢双指针</h2>
+<p>回头看上面的笨办法，它的关键动作其实就一句话：<mark>「把非零数按顺序一个个放到前面去」</mark>。新数组里有一个 <code>pos</code> 记录「下一个非零数放哪」。</p>
+<p>关键观察：<strong>这个「放到前面」的动作，完全可以直接在 <code>nums</code> 自己身上做</strong>。我们用两个下标（习惯上叫「指针」，其实就是两个整数变量）：</p>
+<ul>
+  <li><code>fast</code>（快指针）：负责<strong>往前扫</strong>，一格一格看每个数，每轮都前进；</li>
+  <li><code>slow</code>（慢指针）：负责<strong>记位置</strong>，指向「下一个非零数应该放到哪」，只有放好一个非零数时才前进。</li>
+</ul>
+<p><code>fast</code> 每遇到一个非零数，就把它和 <code>slow</code> 位置上的数<strong>交换</strong>，然后 <code>slow</code> 往后挪一格。遇到 0 就跳过，什么都不做。</p>
+
+<div class="callout analogy">
+  <div class="callout-title">打个比方</div>
+  <p>想象一排书架格子，有的格子放着书（非零数），有的是空格子（0）。你想把书全部<strong>往左靠拢</strong>，并且书的先后顺序不变。</p>
+  <p>你的左手（<code>slow</code>）指着「下一本书该放的格子」，右手（<code>fast</code>）从左往右一格格检查。右手每摸到一本书，就把它和左手指着的格子对调，然后左手往右挪一格。右手走到头，书都靠到了左边，空格子自然全留在右边。</p>
+</div>
+
+<h3>为什么这样做是对的？看三个区域</h3>
+<p>在扫描过程中，任何时刻数组都被 <code>slow</code> 和 <code>fast</code> 分成三段：</p>
+<pre class="diagram">下标:   0 ... slow-1  |  slow ... fast-1  |  fast ... n-1
+       [ 非零区       |  全是 0           |  还没看过的   ]
+         顺序和原来一样    （可能为空）         等 fast 来扫</pre>
+<ul>
+  <li><strong>非零区</strong> <code>[0, slow)</code>：已经放好的非零数，先后顺序和原来一样；</li>
+  <li><strong>零区</strong> <code>[slow, fast)</code>：<code>fast</code> 看过、但被留下的全是 0；</li>
+  <li><strong>未知区</strong> <code>[fast, n)</code>：还没扫到。</li>
+</ul>
+<p>当 <code>fast</code> 看到一个非零数时，<code>slow</code> 位置上要么是零区的第一个 0（交换后 0 去了后面，非零数来到非零区末尾），要么 <code>slow == fast</code>（零区是空的，自己和自己交换，等于没动）。两种情况都让三段的规律继续成立。扫完时未知区为空，数组就成了「非零区 + 零区」，正是答案。</p>
+<p>因为非零数是<strong>按 <code>fast</code> 遇到的先后</strong>依次放进非零区的，所以它们的相对顺序不会乱——这就满足了「保持原顺序」的要求。</p>
+
+<h3>具体步骤</h3>
+<ol class="steps">
+  <li><code>slow = 0</code>：一开始非零区是空的，第一个非零数应该放到下标 0。</li>
+  <li><code>fast</code> 从 0 走到 <code>n - 1</code>，看 <code>nums[fast]</code>。</li>
+  <li>如果 <code>nums[fast] != 0</code>：交换 <code>nums[slow]</code> 和 <code>nums[fast]</code>，然后 <code>slow += 1</code>。</li>
+  <li>如果 <code>nums[fast] == 0</code>：什么都不做，<code>fast</code> 继续往后走。</li>
+  <li><code>fast</code> 走完，结束。不需要返回任何东西。</li>
+</ol>
+
+<div class="callout warn">
+  <div class="callout-title">为什么是「交换」，不是直接覆盖？</div>
+  <p>直接写 <code>nums[slow] = nums[fast]</code> 的话，<code>nums[fast]</code> 位置上的原数还留着，最后数组后面会残留非零数，需要<strong>再扫一遍把后面补成 0</strong>（这也是一种正确写法，代码区里会给出）。</p>
+  <p>交换的好处是：把非零数换到前面的<strong>同时</strong>，就把 <code>slow</code> 位置上的 0 换到了后面，<strong>一趟就做完</strong>，不用补零。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>用 <code>nums = [0, 1, 0, 3, 12]</code> 走一遍。下面图里，<span style="color:var(--ok)">绿色</span>格子是已经放好的非零区，橙色小字标出指针位置。</p>
+<div class="viz">
+  <div class="viz-cap">开始：slow = 0，fast = 0</div>
+  <div class="arr">
+    <div class="cell hl"><span class="v">0</span><span class="i">0</span><span class="p">slow/fast</span></div>
+    <div class="cell"><span class="v">1</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell"><span class="v">0</span><span class="i">2</span><span class="p"></span></div>
+    <div class="cell"><span class="v">3</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell"><span class="v">12</span><span class="i">4</span><span class="p"></span></div>
+  </div>
+</div>
+<div class="viz">
+  <div class="viz-cap">fast = 1 时遇到 1，和 slow = 0 上的 0 交换，slow 变成 1；接下来 fast = 2</div>
+  <div class="arr">
+    <div class="cell ok"><span class="v">1</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell hl"><span class="v">0</span><span class="i">1</span><span class="p">slow</span></div>
+    <div class="cell"><span class="v">0</span><span class="i">2</span><span class="p">fast</span></div>
+    <div class="cell"><span class="v">3</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell"><span class="v">12</span><span class="i">4</span><span class="p"></span></div>
+  </div>
+</div>
+<div class="viz">
+  <div class="viz-cap">fast = 2 是 0，跳过；fast = 3 遇到 3，和 slow = 1 上的 0 交换，slow 变成 2；接下来 fast = 4</div>
+  <div class="arr">
+    <div class="cell ok"><span class="v">1</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell ok"><span class="v">3</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell hl"><span class="v">0</span><span class="i">2</span><span class="p">slow</span></div>
+    <div class="cell"><span class="v">0</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell"><span class="v">12</span><span class="i">4</span><span class="p">fast</span></div>
+  </div>
+</div>
+<div class="viz">
+  <div class="viz-cap">fast = 4 遇到 12，和 slow = 2 上的 0 交换，slow 变成 3。fast 走完，结束</div>
+  <div class="arr">
+    <div class="cell ok"><span class="v">1</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell ok"><span class="v">3</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell ok"><span class="v">12</span><span class="i">2</span><span class="p"></span></div>
+    <div class="cell"><span class="v">0</span><span class="i">3</span><span class="p">slow</span></div>
+    <div class="cell"><span class="v">0</span><span class="i">4</span><span class="p"></span></div>
+  </div>
+</div>
+<p>完整过程用表格列出来（「slow」一列是这一步<strong>做完之后</strong>的值）：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>fast</th><th>nums[fast]</th><th>是 0 吗？</th><th>做什么</th><th>slow</th><th>做完后的 nums</th></tr></thead>
+  <tbody>
+    <tr><td>—</td><td>—</td><td class="note">—</td><td class="note">初始化</td><td>0</td><td>[0, 1, 0, 3, 12]</td></tr>
+    <tr><td>0</td><td>0</td><td class="note">是</td><td class="note">跳过</td><td>0</td><td>[0, 1, 0, 3, 12]</td></tr>
+    <tr><td>1</td><td>1</td><td class="note">不是</td><td class="note">交换 nums[0] 和 nums[1]</td><td class="hl">1</td><td>[1, 0, 0, 3, 12]</td></tr>
+    <tr><td>2</td><td>0</td><td class="note">是</td><td class="note">跳过</td><td>1</td><td>[1, 0, 0, 3, 12]</td></tr>
+    <tr><td>3</td><td>3</td><td class="note">不是</td><td class="note">交换 nums[1] 和 nums[3]</td><td class="hl">2</td><td>[1, 3, 0, 0, 12]</td></tr>
+    <tr class="hit"><td>4</td><td>12</td><td class="note">不是</td><td class="note">交换 nums[2] 和 nums[4]</td><td class="hl">3</td><td>[1, 3, 12, 0, 0]</td></tr>
+  </tbody>
+</table>
+</div>
+<p>可以对照前面的「三个区域」检查：比如 <code>fast = 3</code> 刚做完时，<code>slow = 2</code>，<code>[0, 2)</code> 是 <code>1, 3</code>（非零区），<code>[2, 4)</code> 是 <code>0, 0</code>（零区），<code>[4, 5)</code> 是还没看的 <code>12</code>。</p>
+<p>再想一个<strong>没有 0</strong> 的例子 <code>[1, 2, 3]</code>：每一步 <code>slow</code> 都等于 <code>fast</code>，每次都是「自己和自己交换」，数组不变，结果正确。</p>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>下面是推荐的写法：一趟扫描，遇到非零数就交换。上半部分 <code>Solution</code> 是面试时要写的；下半部分是在自己电脑上跑起来看结果用的。</p>
+<!--CODE:solution|快慢双指针 + 交换（推荐）-->
+<p>另一种同样正确、也很常见的写法是<strong>「先覆盖、再补零」</strong>：第一趟只把非零数往前覆盖（不交换），第一趟结束后 <code>slow</code> 及后面的位置里是些「残留的旧数」，第二趟把它们全改成 0。</p>
+<!--CODE:overwrite|另一种写法：先覆盖、再补零（两趟）-->
+<p>覆盖为什么不会把还没看的数弄丢？因为始终有 <code>slow &lt;= fast</code>：被覆盖的 <code>nums[slow]</code> 要么是一个 0，要么是一个<strong>已经被复制到更前面</strong>的非零数，丢了也无所谓。</p>
+<p>两种写法时间、空间复杂度一样。面试时<strong>写交换版</strong>更好：只扫一趟，代码也更短；如果你一下子想不清交换的道理，覆盖版更好理解，写出来也完全没问题。</p>
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>def moveZeroes(self, nums: List[int]) -&gt; None:</code>：<code>-&gt; None</code> 是类型注解，表示这个函数<strong>不返回任何东西</strong>。结果体现在 <code>nums</code> 被改了。</li>
+  <li><code>for fast in range(len(nums)):</code>：<code>range(n)</code> 依次产生 <code>0, 1, ..., n-1</code>，所以 <code>fast</code> 会走遍每个下标。这里要用下标，不能用 <code>for x in nums</code>，因为交换时需要知道「位置」。</li>
+  <li><code>if nums[fast] != 0:</code>：<code>!=</code> 是「不等于」。</li>
+  <li><code>nums[slow], nums[fast] = nums[fast], nums[slow]</code>：Python 特有的<strong>同时赋值</strong>，右边先算出 <code>(nums[fast], nums[slow])</code> 这一对值，再分别放进左边两个位置，一行就完成了交换，不需要临时变量。</li>
+  <li><code>slow += 1</code>：等价于 <code>slow = slow + 1</code>。Python <strong>没有</strong> <code>slow++</code> 这种写法。注意它在 <code>if</code> 里面——只有放好一个非零数，<code>slow</code> 才前进。</li>
+  <li>函数里没有 <code>return</code>：Python 函数走到结尾会自动返回 <code>None</code>，正符合要求。</li>
+  <li>测试代码里先 <code>s.moveZeroes(nums)</code>，再 <code>print(nums)</code>：因为函数没有返回值，要打印的是<strong>被改过的 <code>nums</code></strong>。如果写成 <code>print(s.moveZeroes(nums))</code>，只会打印出 <code>None</code>。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>public void moveZeroes(int[] nums)</code>：<code>void</code> 表示没有返回值。<code>int[]</code> 是整数数组。</li>
+  <li><code>for (int fast = 0; fast &lt; nums.length; fast++)</code>：Java 的经典 for 循环，三部分分别是「初始化; 继续的条件; 每轮结束做什么」。<code>nums.length</code> 是数组长度（注意数组用 <code>.length</code>，<strong>没有括号</strong>；字符串才是 <code>.length()</code>）。</li>
+  <li>交换三行：
+    <code>int temp = nums[slow];</code> 先把 <code>nums[slow]</code> 存起来，
+    <code>nums[slow] = nums[fast];</code> 再覆盖它，
+    <code>nums[fast] = temp;</code> 最后把存起来的旧值放到 <code>fast</code> 位置。
+    Java 没有 Python 那种同时赋值，<strong>必须借一个临时变量</strong>，否则第二步就把旧值覆盖掉了。</li>
+  <li><code>slow++;</code>：让 <code>slow</code> 加 1，等价于 <code>slow = slow + 1</code>。</li>
+  <li>为什么改 <code>nums</code> 的格子，调用者能看到？Java 的数组是「引用类型」，传进函数的是<strong>同一个数组</strong>的引用，函数里 <code>nums[i] = ...</code> 改的就是调用者手里那个数组。</li>
+  <li><code>Arrays.toString(nums)</code>：把数组转成 <code>[1, 3, 12, 0, 0]</code> 这样的文字再打印。直接 <code>println(nums)</code> 只会打出类似 <code>[I@1b6d3586</code> 的地址。</li>
+  <li>暴力版里的 <code>for (int x : nums)</code>：这是 Java 的<strong>增强 for 循环</strong>（for-each），依次取出每个元素，相当于 Python 的 <code>for x in nums</code>；不需要下标时用它更简洁。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(n)</div><p><code>fast</code> 从头到尾只走一遍，每一步最多做一次交换（交换是常数时间）。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(1)</div><p>只用了 <code>slow</code>、<code>fast</code>（Java 还有一个 <code>temp</code>）几个变量，不管数组多长都一样多——这就是「原地」。</p></div>
+</div>
+<p>对比：笨办法时间也是 O(n)，但空间是 O(n)（多了一个 <code>result</code> 数组）。双指针在不变慢的前提下，把额外空间省掉了。复杂度的基本概念可以看 <a href="basics.html#complexity">语法速查 · 复杂度</a>。</p>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>写 <code>nums = result</code> 或者 <code>return result</code></strong>：只是改了局部变量的指向 / 返回了新数组，原数组没变，LeetCode 判错。要改原数组就得写它的格子：<code>nums[i] = ...</code>（Python 也可以 <code>nums[:] = result</code>，但这仍然用了 O(n) 额外空间）。</li>
+  <li><strong><code>slow += 1</code> 写到了 <code>if</code> 外面</strong>：那 <code>slow</code> 就和 <code>fast</code> 一起走，永远相等，每次都是自己和自己交换，数组完全没变。记住：<strong>只有放好一个非零数，<code>slow</code> 才前进</strong>。</li>
+  <li><strong>条件写反成 <code>if nums[fast] == 0</code> 时交换</strong>：会把 0 往前搬，结果正好相反。我们要「搬到前面」的是非零数。</li>
+  <li><strong>Java 交换不借临时变量</strong>：写成 <code>nums[slow] = nums[fast]; nums[fast] = nums[slow];</code>，第一句执行完旧值就没了，两个位置会变成同一个数。</li>
+  <li><strong>Python 里「边遍历边删 0、再在末尾补 0」</strong>：比如按下标遍历，遇到 0 就 <code>nums.pop(i)</code> 再 <code>nums.append(0)</code>。删掉一个元素后，后面的元素都往前挪一格，刚挪到位置 <code>i</code> 的那个数就被<strong>跳过</strong>了：<code>[0, 0, 1]</code> 会得到错误的 <code>[0, 1, 0]</code>。而且 <code>pop(i)</code>、<code>remove</code> 每次都要挪动后面所有元素，是 O(n)，整体变成 O(n²)。一般原则：<strong>遍历一个列表时不要增删它的元素</strong>。</li>
+  <li><strong>担心「自己和自己交换」</strong>：<code>slow == fast</code> 时交换一下不会出错，只是白做一次。可以加 <code>if slow != fast</code> 省掉，但不加也完全正确，面试时不加更简洁。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>最直接的做法是开一个新数组，先按顺序放非零数，再补 0，最后抄回原数组。时间 O(n)，但额外空间 O(n)，不满足原地的要求。</p>
+  <p>可以用快慢双指针在原数组上做：<code>slow</code> 指向下一个非零数该放的位置，<code>fast</code> 往前扫描，遇到非零数就和 <code>slow</code> 位置交换，然后 <code>slow</code> 加一。</p>
+  <p>过程中 <code>[0, slow)</code> 一直是保持原顺序的非零数，<code>[slow, fast)</code> 全是 0，所以扫完就得到答案，而且非零数的相对顺序不变。</p>
+  <p>时间 O(n)，只扫一遍；空间 O(1)。用交换而不是覆盖，可以省掉最后补零的那一趟。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>「原地把满足某个条件的元素挪到前面，并保持顺序」→ 快慢指针（也叫读写指针）。</strong><code>fast</code> 负责读，<code>slow</code> 负责写。</li>
+  <li>LeetCode 27 移除元素：把等于 <code>val</code> 的数删掉，返回剩下的长度——几乎就是本题的「覆盖版」，最后返回 <code>slow</code>。</li>
+  <li>LeetCode 26 删除有序数组中的重复项：<code>fast</code> 遇到「和前一个写下的数不同」的数，才写到 <code>slow</code>。</li>
+  <li>LeetCode 905 按奇偶排序数组：把偶数换到前面，套路和本题的交换版一样（这题不要求保持顺序）。</li>
+  <li>同样是「两个指针在一个数组上配合」，但方向不同的还有：<a href="03-merge-sorted-array.html">第 3 题 合并两个有序数组</a>（从后往前）、<a href="06-valid-palindrome.html">第 6 题 验证回文串</a>（从两头往中间）。</li>
+</ul>
+</section>

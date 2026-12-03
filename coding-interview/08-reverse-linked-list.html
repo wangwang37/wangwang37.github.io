@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08. 反转链表 · 面试手撕代码 20 题</title>
+<meta name="description" content="反转链表（LeetCode 206）：三个指针 prev / cur / next，一个一个把箭头掉头">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=5a7f765e">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">面试手撕代码 20 题</span><span class="short">手撕 20 题</span></a>
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="代码语言">
+      <button type="button" data-lang="python">Python</button><button type="button" data-lang="java">Java</button>
+    </div>
+    <label class="practice-toggle" title="打开后代码会被遮住，先自己写，写完再点开对答案"><input type="checkbox" id="practice"> 练习模式</label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="题目目录">
+<div class="nav-top">
+<a href="index.html">首页 · 学习路线</a>
+<a href="basics.html">语法速查 · 先热身</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">数组与哈希表</div>
+<a href="01-two-sum.html" class="" data-id="1"><span class="num">01</span><span class="t">两数之和</span><span class="d easy">简</span></a>
+<a href="02-move-zeroes.html" class="" data-id="2"><span class="num">02</span><span class="t">移动零</span><span class="d easy">简</span></a>
+<a href="03-merge-sorted-array.html" class="" data-id="3"><span class="num">03</span><span class="t">合并两个有序数组</span><span class="d easy">简</span></a>
+<a href="04-best-time-stock.html" class="" data-id="4"><span class="num">04</span><span class="t">买卖股票的最佳时机</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">字符串与栈</div>
+<a href="05-valid-parentheses.html" class="" data-id="5"><span class="num">05</span><span class="t">有效的括号</span><span class="d easy">简</span></a>
+<a href="06-valid-palindrome.html" class="" data-id="6"><span class="num">06</span><span class="t">验证回文串</span><span class="d easy">简</span></a>
+<a href="07-longest-substring.html" class="" data-id="7"><span class="num">07</span><span class="t">无重复字符的最长子串</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">链表</div>
+<a href="08-reverse-linked-list.html" class="active" data-id="8"><span class="num">08</span><span class="t">反转链表</span><span class="d easy">简</span></a>
+<a href="09-merge-two-lists.html" class="" data-id="9"><span class="num">09</span><span class="t">合并两个有序链表</span><span class="d easy">简</span></a>
+<a href="10-linked-list-cycle.html" class="" data-id="10"><span class="num">10</span><span class="t">环形链表</span><span class="d easy">简</span></a>
+<a href="11-remove-nth-from-end.html" class="" data-id="11"><span class="num">11</span><span class="t">删除链表的倒数第 N 个结点</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">栈与队列</div>
+<a href="12-queue-using-stacks.html" class="" data-id="12"><span class="num">12</span><span class="t">用栈实现队列</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">查找与排序</div>
+<a href="13-binary-search.html" class="" data-id="13"><span class="num">13</span><span class="t">二分查找</span><span class="d easy">简</span></a>
+<a href="14-quick-sort.html" class="" data-id="14"><span class="num">14</span><span class="t">快速排序</span><span class="d medium">中</span></a>
+<a href="15-merge-sort.html" class="" data-id="15"><span class="num">15</span><span class="t">归并排序</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">二叉树</div>
+<a href="16-inorder-traversal.html" class="" data-id="16"><span class="num">16</span><span class="t">二叉树的中序遍历</span><span class="d easy">简</span></a>
+<a href="17-max-depth.html" class="" data-id="17"><span class="num">17</span><span class="t">二叉树的最大深度</span><span class="d easy">简</span></a>
+<a href="18-level-order.html" class="" data-id="18"><span class="num">18</span><span class="t">二叉树的层序遍历</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">动态规划</div>
+<a href="19-climbing-stairs.html" class="" data-id="19"><span class="num">19</span><span class="t">爬楼梯</span><span class="d easy">简</span></a>
+<a href="20-maximum-subarray.html" class="" data-id="20"><span class="num">20</span><span class="t">最大子数组和</span><span class="d medium">中</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="problem">
+<header class="p-head">
+  <div class="p-kicker">第 8 题 · 链表</div>
+  <h1>反转链表</h1>
+  <div class="p-meta">
+    <span class="badge easy">简单</span><span class="tag">链表</span><span class="tag">递归</span>
+    <a class="lc-link" href="https://leetcode.cn/problems/reverse-linked-list/" target="_blank" rel="noopener">LeetCode 206 去做题 ↗</a>
+  </div>
+  <nav class="p-toc" aria-label="本页小节"><a href="#problem">题目在说什么</a><a href="#linked-list">先认识链表（从零讲起）</a><a href="#brute">先想最笨的办法</a><a href="#idea">核心思路：一个一个把箭头掉头</a><a href="#walk">手动走一遍</a><a href="#code">代码</a><a href="#explain">代码逐行讲解</a><a href="#complexity">复杂度分析</a><a href="#pitfalls">易错点</a><a href="#interview">面试时可以这样说</a><a href="#more">举一反三</a></nav>
+</header>
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p>用 <code>prev</code>、<code>cur</code>、<code>nxt</code> 三个指针从头走到尾，把每个节点的 <code>next</code> 箭头「掉个头」，改成指向前一个节点。<strong>掉头之前，一定先用 <code>nxt</code> 记住后面的路。</strong></p>
+</div>
+<div class="callout tip">
+  <div class="callout-title">这一页比较长</div>
+  <p>因为它是第一道链表题，里面有一节「<a href="#linked-list">先认识链表</a>」从零讲起。如果你已经熟悉链表节点和 <code>next</code> 指针，可以直接跳到「<a href="#idea">核心思路</a>」。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>给你一条<strong>单链表</strong>的头节点 <code>head</code>，请把整条链表<strong>倒过来</strong>，返回倒过来之后的新头节点。</p>
+<p>比如原来是 1 → 2 → 3 → 4 → 5，反转之后要变成 5 → 4 → 3 → 2 → 1。要点：</p>
+<ul>
+  <li>链表可能是<strong>空的</strong>：<code>head</code> 本身就是空（Python 里是 <code>None</code>，Java 里是 <code>null</code>），这时直接返回空；</li>
+  <li>节点个数在 0 到 5000 之间；</li>
+  <li>要返回的是<strong>反转后的头节点</strong>，也就是原来的最后一个节点。</li>
+</ul>
+<div class="example"><b>输入：</b>head = [1, 2, 3, 4, 5]
+<b>输出：</b>[5, 4, 3, 2, 1]
+<b>解释：</b>[1, 2, 3, 4, 5] 只是为了书写方便，表示链表 1 → 2 → 3 → 4 → 5；
+      实际传给函数的是头节点（值为 1 的那个节点）</div>
+<div class="example"><b>输入：</b>head = [1, 2]
+<b>输出：</b>[2, 1]</div>
+<div class="example"><b>输入：</b>head = []
+<b>输出：</b>[]
+<b>解释：</b>空链表反转后还是空链表</div>
+<p>这是本站第一道链表题。如果你对链表已经很生疏了，别急，下一节从零讲起；后面第 9～11 题都会用到这一节的内容。</p>
+</section>
+
+<section>
+<h2 id="linked-list">先认识链表（从零讲起）</h2>
+
+<h3>链表长什么样</h3>
+<p><strong>数组</strong>是一排<strong>紧挨着</strong>的格子，每个格子有编号（下标），想看第几个直接写 <code>nums[i]</code>。</p>
+<p><strong>链表</strong>不一样：它由一个个<strong>节点</strong>（node）串起来。节点在内存里东一个、西一个，并不挨着，靠「箭头」把它们连成一串。每个节点里放两样东西：</p>
+<ul>
+  <li><code>val</code>：这个节点存的<strong>值</strong>，比如 1；</li>
+  <li><code>next</code>：指向<strong>下一个节点</strong>的箭头（也叫「指针」或「引用」）。</li>
+</ul>
+<p>最后一个节点后面没有节点了，它的 <code>next</code> 是「空」：Python 里写 <code>None</code>，Java 里写 <code>null</code>。走到空，就说明链表到头了。</p>
+<div class="viz">
+  <div class="ll"><span class="lbl">head</span><span class="node">1</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="null">null</span></div>
+  <div class="viz-cap">每个圆圈是一个节点，圆圈里的数字是 <code>val</code>，箭头就是 <code>next</code>。橙色小字 <code>head</code> 是一个变量，它指向第一个节点（本站的图里，变量名都标在它所指节点的<strong>左边</strong>）。图里统一写 <code>null</code>，在 Python 里就是 <code>None</code>。</div>
+</div>
+<p>题目给你的只有 <code>head</code>——第一个节点。整条链表的其他节点，都要顺着箭头一个个找过去。</p>
+
+<div class="callout analogy">
+  <div class="callout-title">打个比方：寻宝游戏</div>
+  <p>每张纸条上写着两样东西：一个数字（<code>val</code>），以及「下一张纸条藏在哪」（<code>next</code>）。你手里只有第一张纸条（<code>head</code>）。想看第 3 张，只能先看第 1 张找到第 2 张，再从第 2 张找到第 3 张。最后一张纸条上写着「没有下一张了」（<code>null</code>）。</p>
+</div>
+
+<h3>为什么不能像数组那样用下标</h3>
+<ul>
+  <li>数组的格子在内存里是<strong>连续</strong>的，知道开头在哪，第 <code>i</code> 个格子在哪一算就知道，所以 <code>nums[i]</code> 一步就能拿到，是 O(1)。</li>
+  <li>链表的节点是<strong>散开</strong>的，第 3 个节点在哪，只有第 2 个节点的 <code>next</code> 知道。所以链表<strong>没有</strong> <code>head[2]</code> 这种写法，想拿第 3 个节点只能 <code>head.next.next</code>，从头一步步走过去。拿第 <code>i</code> 个节点要 O(i)。</li>
+  <li>链表的好处在另一边：在中间插入或删除一个节点，只要改一两个箭头，不用像数组那样把后面的元素全部挪一格。</li>
+  <li>还有一点特别重要：单链表的箭头<strong>只朝一个方向</strong>。每个节点只知道「下一个」是谁，<mark>不知道「上一个」是谁，只能往后走，不能回头</mark>。这正是反转链表的难点。</li>
+</ul>
+
+<h3>ListNode 类怎么定义</h3>
+<p>在 LeetCode 上，节点类已经帮你写好了（题目代码框上方的注释里能看到）；但有些面试官会让你在白板或记事本上<strong>自己写</strong>，所以要会。下面是两种语言的写法，和本页代码里的一模一样：</p>
+<pre class="diagram"># Python
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val    # 节点存的值
+        self.next = next  # 下一个节点，没有就是 None</pre>
+<pre class="diagram">// Java
+class ListNode {
+    int val;          // 节点存的值
+    ListNode next;    // 下一个节点，没有就是 null
+
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}</pre>
+<ul>
+  <li><strong>Python</strong>：<code>__init__</code> 是「构造函数」，写 <code>ListNode(1)</code> 时会自动调用它。<code>val=0, next=None</code> 是<strong>默认值</strong>，不传就用默认值，所以 <code>ListNode(1)</code> 得到「值为 1、后面没有节点」的节点；<code>ListNode(1, b)</code> 得到「值为 1、后面接着 <code>b</code>」的节点。<code>self.val = val</code> 是把值存进这个对象里。</li>
+  <li><strong>Java</strong>：类里有两个字段，<code>int val</code> 和 <code>ListNode next</code>。注意 <code>next</code> 的类型就是 <code>ListNode</code> 自己——「节点里装着下一个节点的引用」，链表就是这么串起来的。下面三行是三个<strong>构造方法</strong>（名字和类名相同、参数不同），<code>new ListNode(1)</code> 调用中间那个。Java 里对象类型的字段不赋值时默认就是 <code>null</code>，所以只传 <code>val</code> 时 <code>next</code> 自动是 <code>null</code>。</li>
+</ul>
+
+<h3>手动串一条链表，再从头走到尾</h3>
+<pre class="diagram"># Python
+a = ListNode(1)
+b = ListNode(2)
+c = ListNode(3)
+a.next = b       # 1 → 2
+b.next = c       # 2 → 3（c.next 默认是 None，链表到此结束）
+head = a
+
+cur = head
+while cur is not None:   # 还没走到头
+    print(cur.val)       # 依次打印 1、2、3
+    cur = cur.next       # 往后走一格</pre>
+<pre class="diagram">// Java：也可以一行串起来，从里往外读：先建 3，再建 2 指向 3，再建 1 指向 2
+ListNode head = new ListNode(1, new ListNode(2, new ListNode(3)));
+
+ListNode cur = head;
+while (cur != null) {
+    System.out.println(cur.val);
+    cur = cur.next;
+}</pre>
+<p>「<code>cur</code> 从 <code>head</code> 出发；只要 <code>cur</code> 不为空：处理 <code>cur</code>，然后 <code>cur = cur.next</code>」——这就是<strong>遍历链表的标准模板</strong>，后面每道链表题都会用到。Python 里 <code>while cur is not None:</code> 常常简写成 <code>while cur:</code>，意思一样。</p>
+
+<h3>变量只是「贴在节点上的标签」</h3>
+<p>这一点是链表题最容易糊涂的地方，务必弄清楚：<code>cur = head</code> <strong>不会</strong>复制出一条新链表，它只是让 <code>cur</code> 这个变量也指向 <code>head</code> 指着的那个节点。你可以把变量想象成<strong>贴在节点上的便利贴</strong>，节点本身只有一份。</p>
+<div class="callout warn">
+  <div class="callout-title"><code>cur = cur.next</code> 和 <code>cur.next = prev</code> 完全是两回事</div>
+  <p><code>cur = cur.next</code>：等号左边是<strong>一个变量</strong>。意思是「把 <code>cur</code> 这张便利贴撕下来，贴到下一个节点上」。<strong>链表本身一点都没变</strong>。</p>
+  <p><code>cur.next = prev</code>：等号左边是<strong>某个节点的 <code>next</code></strong>。意思是「把 <code>cur</code> 贴着的那个节点的箭头，改成指向 <code>prev</code> 贴着的节点」。<strong>链表的结构真的变了</strong>。</p>
+  <p>判断口诀：<mark>左边是变量 → 挪便利贴；左边带 <code>.next</code> → 改箭头。</mark></p>
+</div>
+
+<h3>「改指针」和「改值」的区别</h3>
+<p>想让链表「看起来」反转，其实有两种做法：</p>
+<ul>
+  <li><strong>改值</strong>：节点和箭头都不动，只把节点里的 <code>val</code> 换掉。比如把三个节点的值从 1、2、3 改成 3、2、1。</li>
+  <li><strong>改指针</strong>：节点里的值不动，改的是 <code>next</code> 箭头，让<strong>节点本身</strong>换了先后顺序。</li>
+</ul>
+<div class="callout analogy">
+  <div class="callout-title">打个比方：排队</div>
+  <p>一排人排队，每人胸前挂一个号码牌。<strong>改值</strong>＝人站着不动，大家互换胸前的号码牌；<strong>改指针</strong>＝号码牌跟着人走，人重新排队。</p>
+</div>
+<p>面试考的是<strong>改指针</strong>。真实项目里，节点里可能存着一大堆数据（不止一个数字），程序的其他地方也可能正拿着某个节点在用，偷偷换掉节点里的内容是很危险的。有些题目还会明确写「不能只修改节点内部的值」（比如 LeetCode 24 两两交换链表中的节点）。所以本题以及后面的链表题，我们都只改 <code>next</code>。</p>
+<p>更多节点相关的语法对照可以看 <a href="basics.html#nodes">语法速查：链表和树节点</a>。</p>
+</section>
+
+<section>
+<h2 id="brute">先想最笨的办法</h2>
+<p>链表不能倒着走，那就先把它变成我们熟悉的<strong>数组</strong>：</p>
+<ol class="steps">
+  <li>从头到尾遍历一遍链表，把每个节点的值依次存进数组，得到 <code>[1, 2, 3, 4, 5]</code>。</li>
+  <li><strong>倒着</strong>读这个数组，每读一个值就新建一个节点，一个个接到新链表的尾巴上，得到 5 → 4 → 3 → 2 → 1。</li>
+</ol>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">暴力解法：存进数组，倒着建一条新链表</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import Optional
+
+
+# 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+class Solution:
+    def reverseList(self, head: Optional[ListNode]) -&gt; Optional[ListNode]:
+        # 第一步：从头走到尾，把每个节点的值按顺序存进数组
+        values = []
+        cur = head
+        while cur:
+            values.append(cur.val)
+            cur = cur.next
+        # 第二步：倒着读数组，新建节点，一个一个接到新链表的尾巴上
+        new_head = None  # 新链表的头
+        tail = None      # 新链表的最后一个节点，新节点要接在它后面
+        for v in reversed(values):
+            node = ListNode(v)
+            if new_head is None:  # 第一个节点没有前一个可接，它就是头
+                new_head = node
+            else:
+                tail.next = node  # 接到尾巴后面
+            tail = node           # 新节点成为新的尾巴
+        return new_head
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# build 和 to_list 只是为了测试（列表 &lt;-&gt; 链表互相转换），面试不用写
+def build(values):
+    head = None
+    for v in reversed(values):  # 倒着来，每次把新节点插到最前面
+        head = ListNode(v, head)
+    return head
+
+
+def to_list(head):
+    values = []
+    while head:
+        values.append(head.val)
+        head = head.next
+    return values
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    head = s.reverseList(build([1, 2, 3, 4, 5]))
+    print(to_list(head))  # 输出: [5, 4, 3, 2, 1]
+    head = s.reverseList(build([]))
+    print(to_list(head))  # 输出: []</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        // 第一步：从头走到尾，把每个节点的值按顺序存进 ArrayList
+        List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+        for (ListNode cur = head; cur != null; cur = cur.next) {
+            values.add(cur.val);
+        }
+        // 第二步：倒着读，新建节点，一个一个接到新链表的尾巴上
+        ListNode newHead = null;  // 新链表的头
+        ListNode tail = null;     // 新链表的最后一个节点
+        for (int i = values.size() - 1; i &gt;= 0; i--) {
+            ListNode node = new ListNode(values.get(i));
+            if (newHead == null) {  // 第一个节点没有前一个可接，它就是头
+                newHead = node;
+            } else {
+                tail.next = node;   // 接到尾巴后面
+            }
+            tail = node;            // 新节点成为新的尾巴
+        }
+        return newHead;
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // build 和 toList 只是为了测试（数组 &lt;-&gt; 链表互相转换），面试不用写
+    static ListNode build(int... values) {
+        ListNode head = null;
+        for (int i = values.length - 1; i &gt;= 0; i--) {
+            head = new ListNode(values[i], head);  // 插到最前面
+        }
+        return head;
+    }
+
+    static List&lt;Integer&gt; toList(ListNode head) {
+        List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+        for (ListNode p = head; p != null; p = p.next) {
+            values.add(p.val);
+        }
+        return values;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        ListNode head = s.reverseList(build(1, 2, 3, 4, 5));
+        System.out.println(toList(head));  // 输出: [5, 4, 3, 2, 1]
+        head = s.reverseList(build());
+        System.out.println(toList(head));  // 输出: []
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p>注意建新链表时那个 <code>if</code>：<strong>第一个节点要单独处理</strong>，因为它前面没有节点可以接，它自己就是新的头；从第二个节点开始才是「接到尾巴后面」。这种「头节点要特殊照顾」的麻烦在链表题里很常见，<a href="09-merge-two-lists.html">第 9 题 合并两个有序链表</a>会教一个叫「哑节点」的小技巧来省掉它。</p>
+<p>这个方法结果是对的，时间也是 O(n)，但有两个问题：</p>
+<ul>
+  <li><strong>额外用了 O(n) 的空间</strong>：一个装下所有值的数组，再加上一整条新链表。</li>
+  <li><strong>没有考到点子上</strong>：面试官出这道题，想看的是你会不会<strong>改指针</strong>。他通常会追问：「能不能<strong>原地</strong>反转？」</li>
+</ul>
+<div class="callout tip">
+  <div class="callout-title">什么叫「原地」（in-place）？</div>
+  <p>原地＝不新建节点、不开数组，<strong>只修改原来那些节点的 <code>next</code></strong>，额外只用几个变量。这样额外空间是 <strong>O(1)</strong>：不管链表有多长，多用的内存都是固定那么几个变量。</p>
+  <p>顺便说一句：「存进数组 → 再倒着把值写回原来的节点」也是一种做法，但那是<strong>改值</strong>，同样要 O(n) 的数组，也不是面试官想看的。</p>
+</div>
+</section>
+
+<section>
+<h2 id="idea">核心思路：一个一个把箭头掉头</h2>
+<p>先观察反转前后有什么区别：</p>
+<div class="viz">
+  <div class="viz-cap">反转前：</div>
+  <div class="ll"><span class="lbl">head</span><span class="node">1</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="node">4</span><span class="arrow">→</span><span class="node">5</span><span class="arrow">→</span><span class="null">null</span></div>
+</div>
+<div class="viz">
+  <div class="viz-cap">反转后（节点位置不动，只是<strong>每个箭头都反了方向</strong>）：</div>
+  <div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="node">1</span><span class="arrow">←</span><span class="node">2</span><span class="arrow">←</span><span class="node">3</span><span class="arrow">←</span><span class="node">4</span><span class="arrow">←</span><span class="node ok">5</span></div>
+</div>
+<div class="viz">
+  <div class="viz-cap">换个方向画，就是题目要的 5 → 4 → 3 → 2 → 1：</div>
+  <div class="ll"><span class="lbl">新的head</span><span class="node ok">5</span><span class="arrow">→</span><span class="node">4</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node">1</span><span class="arrow">→</span><span class="null">null</span></div>
+</div>
+<p><mark>节点一个都不用动，只要把每个节点的 <code>next</code> 从「指向后一个」改成「指向前一个」。</mark>原来的第一个节点 1 变成尾巴，它的 <code>next</code> 改成 <code>null</code>；原来的最后一个节点 5 变成新的头。</p>
+<p>那就从头走到尾，走到每个节点时把它的箭头掉头。想做到这一点，会遇到两个问题：</p>
+<ul>
+  <li><strong>问题 1：「前一个节点」是谁？</strong>单链表不能回头，节点不知道自己前面是谁。→ 办法：用一个变量 <code>prev</code>（previous，前一个）一路<strong>跟在后面</strong>记着。</li>
+  <li><strong>问题 2：掉头之后，后面的节点去哪找？</strong>执行 <code>cur.next = prev</code> 的一瞬间，<code>cur</code> 原来指向后面的那根箭头就没了，后面整段链表再也找不到。→ 办法：掉头<strong>之前</strong>，先用变量 <code>nxt</code>（next 的缩写）把 <code>cur.next</code> 存起来。</li>
+</ul>
+
+<div class="callout analogy">
+  <div class="callout-title">打个比方：手拉手的队伍转身</div>
+  <p>一队人每人都用右手指着自己后面那个人。现在要让大家改成指着前面那个人。你从队头开始一个个处理：要让某个人（<code>cur</code>）转身去指前面的人（<code>prev</code>），可他一转身，就不知道原来自己指的是谁了——所以转身前，先派一个助手（<code>nxt</code>）站到他后面那个人身边。这个人转好身后，<code>prev</code> 和 <code>cur</code> 各往后挪一个人，继续处理下一个。</p>
+</div>
+
+<h3>具体步骤</h3>
+<ol class="steps">
+  <li>准备两个变量：<code>prev = None</code>（已经反转好的那一段的头，一开始一个都没反转，所以是空），<code>cur = head</code>（当前要掉头的节点）。</li>
+  <li>只要 <code>cur</code> 不为空，就重复下面四小步：
+    <ul>
+      <li>① <code>nxt = cur.next</code>：先把后面的路记下来。</li>
+      <li>② <code>cur.next = prev</code>：掉头，让当前节点指向前一个节点。</li>
+      <li>③ <code>prev = cur</code>：<code>prev</code> 往前挪一格（当前节点已经反转好了，它成了「已反转那段」的新头）。</li>
+      <li>④ <code>cur = nxt</code>：<code>cur</code> 沿着刚才记下的路，挪到下一个要处理的节点。</li>
+    </ul>
+  </li>
+  <li>循环结束时 <code>cur</code> 是空，<code>prev</code> 正好停在原来的最后一个节点上，它就是新的头，<strong>返回 <code>prev</code></strong>。</li>
+</ol>
+
+<div class="callout warn">
+  <div class="callout-title">为什么一定要先保存 next？看看忘了会怎样</div>
+  <p>假设直接写 <code>cur.next = prev</code>，没有先存 <code>nxt</code>。第一轮开始时：</p>
+  <div class="viz">
+    <div class="ll"><span class="lbl">prev</span><span class="null">null</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">cur</span><span class="node hl">1</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="null">null</span></div>
+  </div>
+  <p>执行 <code>cur.next = prev</code> 之后：</p>
+  <div class="viz">
+    <div class="ll"><span class="lbl">prev</span><span class="null">null</span><span class="arrow">←</span><span class="lbl">cur</span><span class="node hl">1</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="node bad">2</span><span class="arrow">→</span><span class="node bad">3</span><span class="arrow">→</span><span class="null">null</span></div>
+  </div>
+  <p>节点 1 原来唯一一根指向 2 的箭头被改掉了，而<strong>没有任何变量贴在 2 上</strong>，节点 2、3 就「丢了」，再也找不回来。接下来想 <code>cur = cur.next</code> 往后走，走到的却是 <code>null</code>，循环直接结束，最后只返回了一个 <code>[1]</code>。</p>
+  <p>所以四步里<strong>第一步永远是 <code>nxt = cur.next</code></strong>：动箭头之前，先给后面的节点贴一张便利贴。</p>
+</div>
+
+<div class="callout tip">
+  <div class="callout-title">四行代码的顺序怎么记？</div>
+  <p>把四行竖着写，会发现<strong>每一行等号左边的东西，就是上一行等号右边的东西</strong>，像一条斜线一路接下去：</p>
+<pre class="diagram">nxt      = cur.next
+cur.next = prev
+prev     = cur
+cur      = nxt</pre>
+  <p>第 1 行右边是 <code>cur.next</code> → 第 2 行左边改 <code>cur.next</code>；第 2 行右边是 <code>prev</code> → 第 3 行左边改 <code>prev</code>；第 3 行右边是 <code>cur</code> → 第 4 行左边改 <code>cur</code>；第 4 行右边的 <code>nxt</code> 又是第 1 行左边存的。意思是：<strong>一个东西被用完（被读过）之后，才轮到它被改</strong>，所以不会丢信息。</p>
+  <p>③ 和 ④ 也不能交换：如果先 <code>cur = nxt</code>，再 <code>prev = cur</code>，<code>prev</code> 就跟着跳到了 <code>nxt</code> 上，而不是刚反转好的那个节点。</p>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">三个容易想错的细节</div>
+  <p><strong>为什么 <code>prev</code> 一开始是 <code>None</code> / <code>null</code>？</strong>因为原来的头节点反转后会变成<strong>尾巴</strong>，尾巴的 <code>next</code> 必须是空。第一轮执行 <code>cur.next = prev</code> 时，正好把节点 1 的 <code>next</code> 设成了空。</p>
+  <p><strong>为什么循环条件是 <code>cur</code> 不为空，而不是 <code>cur.next</code> 不为空？</strong>因为最后一个节点也要掉头。如果写成 <code>while cur.next</code>，走到最后一个节点时就停了，它的箭头没改；而且空链表时 <code>cur</code> 是 <code>None</code>，访问 <code>cur.next</code> 会直接报错。</p>
+  <p><strong>为什么返回 <code>prev</code>，不是 <code>cur</code> 也不是 <code>head</code>？</strong>循环结束时 <code>cur</code> 已经是空了；<code>head</code> 还指着原来的节点 1，它现在是尾巴。只有 <code>prev</code> 停在原来的最后一个节点上，也就是新的头。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>用 1 → 2 → 3 走一遍，把<strong>每一小步</strong>之后指针和箭头的样子都画出来。图例：<span class="ll"><span class="node ok">绿</span></span> 已经反转好的节点，<span class="ll"><span class="node hl">橙</span></span> <code>cur</code> 正在处理的节点；橙色小字是变量名，标在它所指节点的左边，<code>prev/cur</code> 表示两个变量指着同一个节点；两个节点之间的空隙表示它们之间<strong>没有箭头</strong>了。</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>执行的代码</th><th>执行完之后的样子</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>prev&nbsp;=&nbsp;None<br>cur&nbsp;=&nbsp;head</td><td><div class="ll"><span class="lbl">prev</span><span class="null">null</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">cur</span><span class="node hl">1</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="null">null</span></div></td><td class="note">还一个节点都没反转</td></tr>
+    <tr><td colspan="3" class="note"><strong>第 1 轮</strong>：<code>cur</code> 是节点 1，不为空，进入循环</td></tr>
+    <tr><td>①&nbsp;nxt&nbsp;=&nbsp;cur.next</td><td><div class="ll"><span class="lbl">prev</span><span class="null">null</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">cur</span><span class="node hl">1</span><span class="arrow">→</span><span class="lbl">nxt</span><span class="node">2</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="null">null</span></div></td><td class="note">先给节点 2 贴上 <code>nxt</code></td></tr>
+    <tr><td>②&nbsp;cur.next&nbsp;=&nbsp;prev</td><td><div class="ll"><span class="lbl">prev</span><span class="null">null</span><span class="arrow">←</span><span class="lbl">cur</span><span class="node hl">1</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">nxt</span><span class="node">2</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="null">null</span></div></td><td class="note">1 的箭头掉头指向空；1 和 2 断开了，但 2 有 <code>nxt</code> 贴着，没丢</td></tr>
+    <tr><td>③&nbsp;prev&nbsp;=&nbsp;cur</td><td><div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="lbl">prev/cur</span><span class="node ok">1</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">nxt</span><span class="node">2</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="null">null</span></div></td><td class="note">节点 1 反转好了，<code>prev</code> 挪到 1</td></tr>
+    <tr><td>④&nbsp;cur&nbsp;=&nbsp;nxt</td><td><div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="lbl">prev</span><span class="node ok">1</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">cur/nxt</span><span class="node hl">2</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="null">null</span></div></td><td class="note"><code>cur</code> 沿着 <code>nxt</code> 挪到 2</td></tr>
+    <tr><td colspan="3" class="note"><strong>第 2 轮</strong>：<code>cur</code> 是节点 2，不为空，继续</td></tr>
+    <tr><td>①&nbsp;nxt&nbsp;=&nbsp;cur.next</td><td><div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="lbl">prev</span><span class="node ok">1</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">cur</span><span class="node hl">2</span><span class="arrow">→</span><span class="lbl">nxt</span><span class="node">3</span><span class="arrow">→</span><span class="null">null</span></div></td><td class="note">给节点 3 贴上 <code>nxt</code></td></tr>
+    <tr><td>②&nbsp;cur.next&nbsp;=&nbsp;prev</td><td><div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="lbl">prev</span><span class="node ok">1</span><span class="arrow">←</span><span class="lbl">cur</span><span class="node hl">2</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">nxt</span><span class="node">3</span><span class="arrow">→</span><span class="null">null</span></div></td><td class="note">2 掉头指向 1</td></tr>
+    <tr><td>③&nbsp;prev&nbsp;=&nbsp;cur</td><td><div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="node ok">1</span><span class="arrow">←</span><span class="lbl">prev/cur</span><span class="node ok">2</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">nxt</span><span class="node">3</span><span class="arrow">→</span><span class="null">null</span></div></td><td class="note">已反转的部分变成 2 → 1 → null</td></tr>
+    <tr><td>④&nbsp;cur&nbsp;=&nbsp;nxt</td><td><div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="node ok">1</span><span class="arrow">←</span><span class="lbl">prev</span><span class="node ok">2</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">cur/nxt</span><span class="node hl">3</span><span class="arrow">→</span><span class="null">null</span></div></td><td class="note"><code>cur</code> 挪到 3</td></tr>
+    <tr><td colspan="3" class="note"><strong>第 3 轮</strong>：<code>cur</code> 是节点 3，不为空，继续</td></tr>
+    <tr><td>①&nbsp;nxt&nbsp;=&nbsp;cur.next</td><td><div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="node ok">1</span><span class="arrow">←</span><span class="lbl">prev</span><span class="node ok">2</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">cur</span><span class="node hl">3</span><span class="arrow">→</span><span class="lbl">nxt</span><span class="null">null</span></div></td><td class="note">3 后面是空，<code>nxt</code> 记下的就是空</td></tr>
+    <tr><td>②&nbsp;cur.next&nbsp;=&nbsp;prev</td><td><div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="node ok">1</span><span class="arrow">←</span><span class="lbl">prev</span><span class="node ok">2</span><span class="arrow">←</span><span class="lbl">cur</span><span class="node hl">3</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">nxt</span><span class="null">null</span></div></td><td class="note">3 掉头指向 2</td></tr>
+    <tr><td>③&nbsp;prev&nbsp;=&nbsp;cur</td><td><div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="node ok">1</span><span class="arrow">←</span><span class="node ok">2</span><span class="arrow">←</span><span class="lbl">prev/cur</span><span class="node ok">3</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">nxt</span><span class="null">null</span></div></td><td class="note">三个节点全部反转好了</td></tr>
+    <tr><td>④&nbsp;cur&nbsp;=&nbsp;nxt</td><td><div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="node ok">1</span><span class="arrow">←</span><span class="node ok">2</span><span class="arrow">←</span><span class="lbl">prev</span><span class="node ok">3</span><span class="arrow">&nbsp;&nbsp;&nbsp;</span><span class="lbl">cur/nxt</span><span class="null">null</span></div></td><td class="note"><code>cur</code> 变成空</td></tr>
+    <tr class="hit"><td>return&nbsp;prev</td><td><div class="ll"><span class="lbl">prev</span><span class="node ok">3</span><span class="arrow">→</span><span class="node ok">2</span><span class="arrow">→</span><span class="node ok">1</span><span class="arrow">→</span><span class="null">null</span></div></td><td class="note"><code>cur</code> 为空，循环结束。从 <code>prev</code> 往后读：3 → 2 → 1 → null</td></tr>
+  </tbody>
+</table>
+</div>
+<p>可以看到一个规律：每一轮结束时，<code>prev</code> 左边（含 <code>prev</code>）是<strong>已经反转好的一段</strong>，<code>cur</code> 右边（含 <code>cur</code>）是<strong>还没动过的一段</strong>，两段之间是断开的。每一轮就是从右边那段的开头摘下一个节点，掉头接到左边那段的开头。</p>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>下面是完整代码。上半部分 <code>ListNode</code> 和 <code>Solution</code> 是面试时要写的（<code>ListNode</code> 在 LeetCode 上已经给好了）；分隔线下面的 <code>build</code>（把列表变成链表）和 <code>to_list</code> / <code>toList</code>（把链表变回列表，方便打印）只是为了在自己电脑上跑起来看结果，面试不用写。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">迭代写法：prev / cur / nxt 三指针（推荐）</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import Optional
+
+
+# 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val    # 这个节点存的值
+        self.next = next  # 指向下一个节点；最后一个节点的 next 是 None
+
+
+class Solution:
+    def reverseList(self, head: Optional[ListNode]) -&gt; Optional[ListNode]:
+        prev = None  # 已经反转好的那一段的头；一开始还没反转任何节点
+        cur = head   # 当前要「掉头」的节点
+        while cur:   # cur 不是 None，说明还有节点没处理
+            nxt = cur.next   # ① 先记住后面的路，不然掉头后就找不到了
+            cur.next = prev  # ② 掉头：让当前节点指向前一个节点
+            prev = cur       # ③ prev 往前挪一格
+            cur = nxt        # ④ cur 往前挪一格（走刚才记住的路）
+        # 循环结束时 cur 是 None，prev 停在原来的最后一个节点，它就是新的头
+        return prev
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# build 和 to_list 只是为了测试（列表 &lt;-&gt; 链表互相转换），面试不用写
+def build(values):
+    head = None
+    for v in reversed(values):  # 倒着来，每次把新节点插到最前面
+        head = ListNode(v, head)
+    return head
+
+
+def to_list(head):
+    values = []
+    while head:
+        values.append(head.val)
+        head = head.next
+    return values
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    head = s.reverseList(build([1, 2, 3, 4, 5]))
+    print(to_list(head))  # 输出: [5, 4, 3, 2, 1]
+    head = s.reverseList(build([1, 2]))
+    print(to_list(head))  # 输出: [2, 1]
+    head = s.reverseList(build([]))  # 空链表
+    print(to_list(head))  # 输出: []</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode {
+    int val;        // 这个节点存的值
+    ListNode next;  // 指向下一个节点；最后一个节点的 next 是 null
+
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        ListNode prev = null;  // 已经反转好的那一段的头，一开始是 null
+        ListNode cur = head;   // 当前要「掉头」的节点
+        while (cur != null) {
+            ListNode nxt = cur.next;  // ① 先记住后面的路
+            cur.next = prev;          // ② 掉头：指向前一个节点
+            prev = cur;               // ③ prev 往前挪一格
+            cur = nxt;                // ④ cur 往前挪一格
+        }
+        return prev;  // cur 变成 null 时，prev 就是新的头
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // build 和 toList 只是为了测试（数组 &lt;-&gt; 链表互相转换），面试不用写
+    // int... values 表示可以传任意多个 int，在方法里当数组用
+    static ListNode build(int... values) {
+        ListNode head = null;
+        for (int i = values.length - 1; i &gt;= 0; i--) {
+            head = new ListNode(values[i], head);  // 插到最前面
+        }
+        return head;
+    }
+
+    static List&lt;Integer&gt; toList(ListNode head) {
+        List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+        for (ListNode p = head; p != null; p = p.next) {
+            values.add(p.val);
+        }
+        return values;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        ListNode head = s.reverseList(build(1, 2, 3, 4, 5));
+        System.out.println(toList(head));  // 输出: [5, 4, 3, 2, 1]
+        head = s.reverseList(build(1, 2));
+        System.out.println(toList(head));  // 输出: [2, 1]
+        head = s.reverseList(build());  // 空链表
+        System.out.println(toList(head));  // 输出: []
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+
+<h3>另一种写法：递归</h3>
+<p>反转链表还有一种很经典的递归写法，面试官有时会追问「能不能用递归写」。如果你对递归也生疏了，可以先看 <a href="basics.html#recursion">语法速查：递归</a>。</p>
+<p>递归的想法是：<strong>先把「<code>head</code> 后面的那一段」交给递归去反转，相信它能做好，拿到反转后那一段的新头；然后只需要把 <code>head</code> 自己接到那一段的末尾。</strong></p>
+<p>以 1 → 2 → 3 为例，<code>head</code> 是 1：递归调用把 2 → 3 反转成 3 → 2 → null，返回新头 3。这时有一个关键事实——<mark>节点 1 的 <code>next</code> 没有人动过，它还指着节点 2，而节点 2 现在恰好是反转好那一段的尾巴</mark>。所以只需要两步：</p>
+<div class="viz">
+  <div class="viz-cap">递归调用刚返回时（2.next 已经是 null，图里没画）：</div>
+  <div class="ll"><span class="lbl">head</span><span class="node hl">1</span><span class="arrow">→</span><span class="node ok">2</span><span class="arrow">←</span><span class="lbl">new_head</span><span class="node ok">3</span></div>
+</div>
+<div class="viz">
+  <div class="viz-cap">执行 <code>head.next.next = head</code>（<code>head.next</code> 是节点 2，所以这句就是 <code>2.next = 1</code>）。注意此时 1 和 2 互相指着对方，形成了一个<strong>环</strong>：</div>
+  <div class="ll"><span class="lbl">head</span><span class="node hl">1</span><span class="arrow">⇄</span><span class="node ok">2</span><span class="arrow">←</span><span class="lbl">new_head</span><span class="node ok">3</span></div>
+</div>
+<div class="viz">
+  <div class="viz-cap">执行 <code>head.next = None</code>，把 1 → 2 这根箭头剪断，1 成为新的尾巴。从 <code>new_head</code> 读：3 → 2 → 1 → null：</div>
+  <div class="ll"><span class="null">null</span><span class="arrow">←</span><span class="lbl">head</span><span class="node ok">1</span><span class="arrow">←</span><span class="node ok">2</span><span class="arrow">←</span><span class="lbl">new_head</span><span class="node ok">3</span></div>
+</div>
+<p><strong>递归出口</strong>：如果链表是空的，或者只有一个节点（<code>head.next</code> 为空），反转后还是它自己，直接返回 <code>head</code>。</p>
+<p>把整个递归过程展开，是这样一层层进去、再一层层出来的（缩进表示递归的深度）：</p>
+<pre class="diagram">调用 reverseList(1)                  链表：1 → 2 → 3 → null
+  1 后面还有节点，先去反转「2 开头的那段」
+  调用 reverseList(2)
+    2 后面还有节点，先去反转「3 开头的那段」
+    调用 reverseList(3)
+      3.next 是空 → 递归出口，原样返回 3
+    回到 head = 2，拿到 new_head = 3
+      head.next.next = head    也就是 3.next = 2
+      head.next = None         也就是 2.next = None
+      现在：3 → 2 → null（1 还指着 2）
+      返回 3
+  回到 head = 1，拿到 new_head = 3
+    head.next.next = head      也就是 2.next = 1
+    head.next = None           也就是 1.next = None
+    现在：3 → 2 → 1 → null
+    返回 3                     ← 最终答案：新头是 3</pre>
+<p>注意 <code>new_head</code>（节点 3）是在最深的一层产生的，之后每一层都<strong>原样往上传</strong>，谁也不改它。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">递归写法</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import Optional
+
+
+# 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+class Solution:
+    def reverseList(self, head: Optional[ListNode]) -&gt; Optional[ListNode]:
+        # 递归出口：空链表或只剩一个节点，反转后还是它自己
+        if head is None or head.next is None:
+            return head
+        # 相信递归：把 head 后面的那一段整个反转，拿到那一段的新头
+        new_head = self.reverseList(head.next)
+        # head.next 还指着原来的第二个节点，它现在是反转后那一段的尾巴
+        head.next.next = head  # 让那个尾巴掉头指回 head
+        head.next = None       # head 成为新的尾巴；不断开会和下一个互相指
+        return new_head        # 新头一路原样往上返回
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# build 和 to_list 只是为了测试（列表 &lt;-&gt; 链表互相转换），面试不用写
+def build(values):
+    head = None
+    for v in reversed(values):  # 倒着来，每次把新节点插到最前面
+        head = ListNode(v, head)
+    return head
+
+
+def to_list(head):
+    values = []
+    while head:
+        values.append(head.val)
+        head = head.next
+    return values
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    head = s.reverseList(build([1, 2, 3, 4, 5]))
+    print(to_list(head))  # 输出: [5, 4, 3, 2, 1]
+    head = s.reverseList(build([1, 2]))
+    print(to_list(head))  # 输出: [2, 1]
+    head = s.reverseList(build([]))
+    print(to_list(head))  # 输出: []</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        // 递归出口：空链表或只剩一个节点，反转后还是它自己
+        if (head == null || head.next == null) {
+            return head;
+        }
+        // 相信递归：把 head 后面的那一段整个反转，拿到那一段的新头
+        ListNode newHead = reverseList(head.next);
+        // head.next 还指着原来的第二个节点，它现在是反转后那一段的尾巴
+        head.next.next = head;  // 让那个尾巴掉头指回 head
+        head.next = null;       // head 成为新的尾巴；不断开会和下一个互相指
+        return newHead;         // 新头一路原样往上返回
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // build 和 toList 只是为了测试（数组 &lt;-&gt; 链表互相转换），面试不用写
+    static ListNode build(int... values) {
+        ListNode head = null;
+        for (int i = values.length - 1; i &gt;= 0; i--) {
+            head = new ListNode(values[i], head);  // 插到最前面
+        }
+        return head;
+    }
+
+    static List&lt;Integer&gt; toList(ListNode head) {
+        List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+        for (ListNode p = head; p != null; p = p.next) {
+            values.add(p.val);
+        }
+        return values;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        ListNode head = s.reverseList(build(1, 2, 3, 4, 5));
+        System.out.println(toList(head));  // 输出: [5, 4, 3, 2, 1]
+        head = s.reverseList(build(1, 2));
+        System.out.println(toList(head));  // 输出: [2, 1]
+        head = s.reverseList(build());
+        System.out.println(toList(head));  // 输出: []
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<div class="callout warn">
+  <div class="callout-title">面试先写迭代版</div>
+  <p>递归版代码更短，但不好讲清楚，也更容易写错（比如忘了 <code>head.next = None</code>）。而且它要占用 O(n) 的递归调用栈：链表有 5000 个节点就要递归 5000 层。Python 默认的递归深度上限大约是 1000 层，层数太多会报 <code>RecursionError</code>。</p>
+  <p>建议：<strong>面试时先写迭代版</strong>，讲清楚三个指针；面试官追问「递归怎么写」时，再写递归版并说明它的空间是 O(n)。</p>
+</div>
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>from typing import Optional</code> 和 <code>head: Optional[ListNode]</code>：类型注解，表示「<code>head</code> 要么是一个 <code>ListNode</code>，要么是 <code>None</code>」。只是给人看的，<strong>不影响运行</strong>，面试手写时可以省略。</li>
+  <li><code>class ListNode</code>：节点类，在「先认识链表」一节讲过。写在 <code>Solution</code> 前面：<code>Solution</code> 里要用到它，先定义、后使用最稳妥。</li>
+  <li><code>prev = None</code>：<code>None</code> 是 Python 里的「空」，相当于 Java 的 <code>null</code>。</li>
+  <li><code>while cur:</code>：等价于 <code>while cur is not None:</code>。Python 里 <code>None</code> 当条件用时算「假」，一个节点对象算「真」。</li>
+  <li><code>nxt = cur.next</code>：变量故意叫 <code>nxt</code> 而不叫 <code>next</code>，因为 <code>next</code> 是 Python 的一个内置函数名，拿它当变量名会把内置函数「盖住」。虽然这道题里不会出错，但养成习惯更好。</li>
+  <li><code>cur.next = prev</code>：<strong>改箭头</strong>的那一行，整道题真正「干活」的只有它；另外三行都只是在挪便利贴。</li>
+  <li>递归版的 <code>head.next.next = head</code>：从左往右读，<code>head.next</code> 是节点 2，<code>head.next.next</code> 就是「节点 2 的 next」，把它改成 <code>head</code>（节点 1）。</li>
+  <li>递归版的 <code>self.reverseList(head.next)</code>：在类的方法里调用自己，Python 要写 <code>self.</code>。</li>
+  <li>测试代码里的 <code>build</code>：<code>reversed(values)</code> 倒着取值，<code>ListNode(v, head)</code> 新建一个节点并让它指向当前的 <code>head</code>，也就是<strong>插到最前面</strong>。倒着插，最后得到的顺序正好是正的。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>class ListNode { int val; ListNode next; ... }</code>：节点类，不加 <code>public</code>，因为一个 <code>.java</code> 文件里只能有一个 <code>public</code> 类（这里是 <code>Main</code>）。</li>
+  <li><code>ListNode prev = null;</code>：Java 声明变量要写类型。<code>null</code> 表示「不指向任何对象」。</li>
+  <li><code>while (cur != null)</code>：Java 的条件必须是真正的布尔值，不能像 Python 那样写 <code>while (cur)</code>，必须写 <code>cur != null</code>。</li>
+  <li><code>ListNode nxt = cur.next;</code>：在循环里面声明，每一轮都是一个新的 <code>nxt</code>。Java 里叫 <code>next</code> 其实也不冲突，这里为了和 Python 版统一叫 <code>nxt</code>。</li>
+  <li>递归版 <code>reverseList(head.next)</code>：Java 在类里调用自己的方法，直接写方法名就行（不需要 <code>this.</code>）。</li>
+  <li><code>head == null || head.next == null</code>：<code>||</code> 是「或」，并且是<strong>短路</strong>的——左边为真就不再看右边。所以 <code>head</code> 为空时不会去执行 <code>head.next</code>，不会报空指针异常（<code>NullPointerException</code>）。</li>
+  <li>测试代码里的 <code>build(int... values)</code>：<code>int...</code> 叫可变参数，调用时可以写 <code>build(1, 2, 3)</code>，也可以一个都不传 <code>build()</code>，方法里把 <code>values</code> 当普通数组用。</li>
+  <li><code>toList</code> 返回 <code>List&lt;Integer&gt;</code>：直接 <code>println</code> 一个 <code>ListNode</code> 只会打印出 <code>ListNode@1b6d3586</code> 这样的地址；转成 <code>List</code> 后打印出来就是 <code>[5, 4, 3, 2, 1]</code>，和 Python 一样。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(n)</div><p>每个节点只被 <code>cur</code> 经过一次，每次只做四个赋值。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(1)</div><p>不管链表多长，额外只用了 <code>prev</code>、<code>cur</code>、<code>nxt</code> 三个变量，节点都是原来的。</p></div>
+</div>
+<p>对比另外两种写法：</p>
+<ul>
+  <li><strong>暴力解法</strong>：时间 O(n)，空间 O(n)（数组 + 一整条新链表）。</li>
+  <li><strong>递归写法</strong>：时间 O(n)，空间 <strong>O(n)</strong>。虽然没有开数组，但递归有 n 层，每一层调用都要在「调用栈」上占一块地方，直到最深一层返回才释放。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>忘了先保存 <code>cur.next</code></strong>：直接 <code>cur.next = prev</code> → 后面的节点全部丢失，结果只剩一个节点 → 第一步永远先写 <code>nxt = cur.next</code>。</li>
+  <li><strong>四行顺序写乱</strong>：比如先 <code>cur = nxt</code> 再 <code>prev = cur</code> → <code>prev</code> 跳到了错误的节点 → 记住「每行左边 = 上一行右边」的斜线规律。</li>
+  <li><strong>返回了 <code>head</code> 或 <code>cur</code></strong>：<code>head</code> 指着的节点 1 已经变成尾巴，返回它只能得到 <code>[1]</code>；<code>cur</code> 在循环结束时是空 → 正确的是返回 <code>prev</code>。</li>
+  <li><strong><code>prev</code> 初始化成 <code>head</code></strong>（再让 <code>cur = head.next</code>）：节点 1 的 <code>next</code> 没被改成空，它和节点 2 会互相指着，形成环，打印时死循环 → <code>prev</code> 必须从 <code>None</code> / <code>null</code> 开始，<code>cur</code> 从 <code>head</code> 开始。</li>
+  <li><strong>循环条件写成 <code>cur.next</code> 不为空</strong>：最后一个节点没掉头；空链表时直接报错 → 条件是 <code>cur</code> 不为空。</li>
+  <li><strong>递归版忘了 <code>head.next = None</code></strong>：原来的头节点 1 和节点 2 互相指，形成环 → 每层都要把 <code>head.next</code> 剪断。</li>
+  <li><strong>Python 里用 <code>next</code> 当变量名</strong>：会盖住内置函数 <code>next()</code>，虽然本题不出错，但不是好习惯 → 用 <code>nxt</code>。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>最直接的做法是把链表的值存进数组，再倒着建一条新链表，时间 O(n)，但要 O(n) 的额外空间，也不是原地反转。</p>
+  <p>原地的做法是：遍历链表，把每个节点的 next 从指向后一个改成指向前一个。我用 prev 记录已经反转好的那段的头，cur 是当前节点。因为改了 cur.next 之后就找不到后面的节点了，所以每一步先用 nxt 保存 cur.next，再让 cur.next 指向 prev，然后 prev 和 cur 各往前挪一步。</p>
+  <p>prev 初始为空，这样原来的头节点反转后 next 正好是空；cur 走到空时循环结束，prev 就是新的头。</p>
+  <p>时间 O(n)，空间 O(1)。如果需要，我也可以写递归版本，不过递归要 O(n) 的栈空间。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>「要改变链表的方向或顺序」→ 想到 <code>prev</code> / <code>cur</code> / <code>nxt</code> 三指针。</strong>反转链表是很多链表题的基本零件，一定要能默写。</li>
+  <li><strong>反转链表 II</strong>（LeetCode 92）：只反转第 left 到第 right 个节点，核心还是这四行，外加处理好反转段两头的连接。</li>
+  <li><strong>K 个一组翻转链表</strong>（LeetCode 25）：每 k 个节点反转一次，是本题的困难升级版。</li>
+  <li><strong>回文链表</strong>（LeetCode 234）：用快慢指针找到中点，把后半段反转，再和前半段逐个比较。</li>
+  <li><strong>两两交换链表中的节点</strong>（LeetCode 24）：同样是改指针，明确要求不能只改值。</li>
+  <li>链表的另外几个基本套路：<a href="09-merge-two-lists.html">第 9 题 哑节点</a>、<a href="10-linked-list-cycle.html">第 10 题 快慢指针</a>、<a href="11-remove-nth-from-end.html">第 11 题 前后指针</a>。</li>
+</ul>
+</section>
+
+<footer class="p-foot">
+  <button type="button" class="master-btn" data-id="8">标记为「已掌握」</button>
+  <div class="prev-next"><a class="pn prev" href="07-longest-substring.html"><small>上一题</small>07 无重复字符的最长子串</a><a class="pn next" href="09-merge-two-lists.html"><small>下一题</small>09 合并两个有序链表</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js?v=5a7f765e"></script>
+</body>
+</html>

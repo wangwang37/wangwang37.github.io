@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. 用栈实现队列 · 面试手撕代码 20 题</title>
+<meta name="description" content="用栈实现队列（LeetCode 232）：一个栈负责进、一个栈负责出，出栈空了再倒过来">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=5a7f765e">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">面试手撕代码 20 题</span><span class="short">手撕 20 题</span></a>
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="代码语言">
+      <button type="button" data-lang="python">Python</button><button type="button" data-lang="java">Java</button>
+    </div>
+    <label class="practice-toggle" title="打开后代码会被遮住，先自己写，写完再点开对答案"><input type="checkbox" id="practice"> 练习模式</label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="题目目录">
+<div class="nav-top">
+<a href="index.html">首页 · 学习路线</a>
+<a href="basics.html">语法速查 · 先热身</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">数组与哈希表</div>
+<a href="01-two-sum.html" class="" data-id="1"><span class="num">01</span><span class="t">两数之和</span><span class="d easy">简</span></a>
+<a href="02-move-zeroes.html" class="" data-id="2"><span class="num">02</span><span class="t">移动零</span><span class="d easy">简</span></a>
+<a href="03-merge-sorted-array.html" class="" data-id="3"><span class="num">03</span><span class="t">合并两个有序数组</span><span class="d easy">简</span></a>
+<a href="04-best-time-stock.html" class="" data-id="4"><span class="num">04</span><span class="t">买卖股票的最佳时机</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">字符串与栈</div>
+<a href="05-valid-parentheses.html" class="" data-id="5"><span class="num">05</span><span class="t">有效的括号</span><span class="d easy">简</span></a>
+<a href="06-valid-palindrome.html" class="" data-id="6"><span class="num">06</span><span class="t">验证回文串</span><span class="d easy">简</span></a>
+<a href="07-longest-substring.html" class="" data-id="7"><span class="num">07</span><span class="t">无重复字符的最长子串</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">链表</div>
+<a href="08-reverse-linked-list.html" class="" data-id="8"><span class="num">08</span><span class="t">反转链表</span><span class="d easy">简</span></a>
+<a href="09-merge-two-lists.html" class="" data-id="9"><span class="num">09</span><span class="t">合并两个有序链表</span><span class="d easy">简</span></a>
+<a href="10-linked-list-cycle.html" class="" data-id="10"><span class="num">10</span><span class="t">环形链表</span><span class="d easy">简</span></a>
+<a href="11-remove-nth-from-end.html" class="" data-id="11"><span class="num">11</span><span class="t">删除链表的倒数第 N 个结点</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">栈与队列</div>
+<a href="12-queue-using-stacks.html" class="active" data-id="12"><span class="num">12</span><span class="t">用栈实现队列</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">查找与排序</div>
+<a href="13-binary-search.html" class="" data-id="13"><span class="num">13</span><span class="t">二分查找</span><span class="d easy">简</span></a>
+<a href="14-quick-sort.html" class="" data-id="14"><span class="num">14</span><span class="t">快速排序</span><span class="d medium">中</span></a>
+<a href="15-merge-sort.html" class="" data-id="15"><span class="num">15</span><span class="t">归并排序</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">二叉树</div>
+<a href="16-inorder-traversal.html" class="" data-id="16"><span class="num">16</span><span class="t">二叉树的中序遍历</span><span class="d easy">简</span></a>
+<a href="17-max-depth.html" class="" data-id="17"><span class="num">17</span><span class="t">二叉树的最大深度</span><span class="d easy">简</span></a>
+<a href="18-level-order.html" class="" data-id="18"><span class="num">18</span><span class="t">二叉树的层序遍历</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">动态规划</div>
+<a href="19-climbing-stairs.html" class="" data-id="19"><span class="num">19</span><span class="t">爬楼梯</span><span class="d easy">简</span></a>
+<a href="20-maximum-subarray.html" class="" data-id="20"><span class="num">20</span><span class="t">最大子数组和</span><span class="d medium">中</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="problem">
+<header class="p-head">
+  <div class="p-kicker">第 12 题 · 栈与队列</div>
+  <h1>用栈实现队列</h1>
+  <div class="p-meta">
+    <span class="badge easy">简单</span><span class="tag">栈</span><span class="tag">队列</span><span class="tag">设计</span>
+    <a class="lc-link" href="https://leetcode.cn/problems/implement-queue-using-stacks/" target="_blank" rel="noopener">LeetCode 232 去做题 ↗</a>
+  </div>
+  <nav class="p-toc" aria-label="本页小节"><a href="#problem">题目在说什么</a><a href="#brute">先弄清楚栈和队列</a><a href="#idea">核心思路：输入栈 + 输出栈，输出栈空了才倒</a><a href="#walk">手动走一遍</a><a href="#code">代码</a><a href="#explain">代码逐行讲解</a><a href="#complexity">复杂度分析</a><a href="#pitfalls">易错点</a><a href="#interview">面试时可以这样说</a><a href="#more">举一反三</a></nav>
+</header>
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p>两个栈分工：<strong>输入栈只管进，输出栈只管出</strong>。要出队时，如果输出栈是空的，就把输入栈<strong>整个倒过去</strong>（顺序正好反过来，最早进来的到了栈顶），再从输出栈顶取。每个元素一辈子只被倒一次，所以<strong>均摊 O(1)</strong>。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>请你只用<strong>栈</strong>，实现一个<strong>队列</strong>类 <code>MyQueue</code>，支持四个操作：</p>
+<ul>
+  <li><code>push(x)</code>：把 <code>x</code> 放到队列<strong>末尾</strong>；</li>
+  <li><code>pop()</code>：把队列<strong>开头</strong>的元素取走，并返回它；</li>
+  <li><code>peek()</code>：返回队列开头的元素，但<strong>不取走</strong>；</li>
+  <li><code>empty()</code>：队列是空的返回 <code>true</code>，否则返回 <code>false</code>。</li>
+</ul>
+<p>限制条件是：只能用栈的标准操作——<strong>压入栈顶、查看栈顶、弹出栈顶、看大小、判断是否为空</strong>。不能偷偷从栈底拿东西，也不能按下标随便访问。</p>
+<ul>
+  <li>Python 里用列表当栈，只允许 <code>append(x)</code>、<code>pop()</code>、<code>[-1]</code>、<code>len()</code> / 判空；<strong>不允许</strong> <code>pop(0)</code>、<code>[0]</code> 这种动开头的操作。</li>
+  <li>Java 里用 <code>ArrayDeque</code> 当栈，只允许 <code>push</code>、<code>pop</code>、<code>peek</code>、<code>isEmpty</code>、<code>size</code>。（<code>ArrayDeque</code> 本身两头都能操作，直接当队列用就行了，但那样就失去了这道题的意义。）</li>
+</ul>
+<p>题目保证调用 <code>pop</code> 和 <code>peek</code> 时队列不为空。</p>
+<div class="example"><b>调用顺序：</b>MyQueue()、push(1)、push(2)、peek()、pop()、empty()
+<b>返回结果：</b>—、—、—、1、1、false
+<b>解释：</b>依次放进 1、2，队头是 1；peek 看到 1；pop 取走 1；队列里还剩 2，不是空的</div>
+</section>
+
+<section>
+<h2 id="brute">先弄清楚栈和队列</h2>
+<h3>栈：后进先出</h3>
+<p><strong>栈（stack）</strong>只能在一头（栈顶）放和取，<strong>最后放进去的最先拿出来</strong>（LIFO，Last In First Out），就像一摞盘子。<a href="05-valid-parentheses.html">第 5 题 有效的括号</a>里有详细介绍。</p>
+<h3>队列：先进先出</h3>
+<p><strong>队列（queue）</strong>是从一头（<strong>队尾</strong>）进、从另一头（<strong>队头</strong>）出，<strong>最先进去的最先出来</strong>（FIFO，First In First Out），就像排队买奶茶：先来的先买，后来的排在后面。</p>
+<p>同样依次放进 1、2、3，再取一个出来：</p>
+<div class="table-wrap">
+<table class="cmp">
+  <thead><tr><th></th><th>放进 1、2、3 之后</th><th>从哪里进、从哪里出</th><th>取一个出来</th></tr></thead>
+  <tbody>
+    <tr><td>栈</td><td><code>底 [ 1  2  3 ] 顶</code></td><td>只能从「顶」这一头进出</td><td>拿到 <strong>3</strong>（最后进的）</td></tr>
+    <tr><td>队列</td><td><code>头 [ 1  2  3 ] 尾</code></td><td>从「尾」进，从「头」出</td><td>拿到 <strong>1</strong>（最先进的）</td></tr>
+  </tbody>
+</table>
+</div>
+<p>难点就在这里：队列要取的是<strong>最早进来的</strong>元素，可是在栈里，最早进来的元素被压在<strong>最底下</strong>，偏偏栈只能动最上面。</p>
+
+<h3>关键技巧：把一个栈倒进另一个栈，顺序就反过来了</h3>
+<p>把栈 A 的元素一个个弹出来，依次压进栈 B，会发生什么？</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>动作</th><th>栈 A（底 → 顶）</th><th>栈 B（底 → 顶）</th></tr></thead>
+  <tbody>
+    <tr><td class="note">开始</td><td>1 2 3</td><td>空</td></tr>
+    <tr><td class="note">A 弹出 3，压入 B</td><td>1 2</td><td>3</td></tr>
+    <tr><td class="note">A 弹出 2，压入 B</td><td>1</td><td>3 2</td></tr>
+    <tr class="hit"><td class="note">A 弹出 1，压入 B</td><td>空</td><td>3 2 <strong>1</strong> ← B 的栈顶是 1！</td></tr>
+  </tbody>
+</table>
+</div>
+<p>原来压在最底下的 1，现在到了 B 的<strong>栈顶</strong>。也就是说：<mark>倒一次，顺序反一次；最早进来的元素就到了最容易拿的地方</mark>。两个栈的解法全靠这一招。</p>
+
+<h3>一个笨办法：每次 push 都倒腾一遍</h3>
+<p>既然倒一次能让顺序反过来，那我们就<strong>一直保持</strong>主栈的栈顶是队头。每 <code>push</code> 一个新元素时，都要把它塞到主栈的<strong>最底下</strong>（队尾），做法是：</p>
+<ol class="steps">
+  <li>把主栈的元素全部倒进辅助栈；</li>
+  <li>把新元素放进（现在已经空了的）主栈；</li>
+  <li>再把辅助栈的元素全部倒回主栈，压在新元素上面。</li>
+</ol>
+<p>这样 <code>pop</code> 和 <code>peek</code> 就简单了：主栈的栈顶就是队头，直接取。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">笨办法：每次 push 都把元素倒腾一遍</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">class MyQueue:
+    def __init__(self):
+        self.stack = []   # 主栈：始终保持「栈顶就是队头」
+        self.helper = []  # 辅助栈：倒腾的时候临时放一下
+
+    def push(self, x: int) -&gt; None:
+        # 1. 把主栈的元素全部倒进辅助栈（顺序反过来）
+        while self.stack:
+            self.helper.append(self.stack.pop())
+        # 2. 新元素放进空的主栈，它就在最底下（队尾）
+        self.stack.append(x)
+        # 3. 再把辅助栈的元素全部倒回来，压在新元素上面
+        while self.helper:
+            self.stack.append(self.helper.pop())
+
+    def pop(self) -&gt; int:
+        return self.stack.pop()  # 栈顶就是队头，直接取
+
+    def peek(self) -&gt; int:
+        return self.stack[-1]
+
+    def empty(self) -&gt; bool:
+        return not self.stack
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 MyQueue =====
+if __name__ == &quot;__main__&quot;:
+    q = MyQueue()
+    q.push(1)
+    q.push(2)
+    print(q.peek())   # 输出: 1
+    print(q.pop())    # 输出: 1
+    print(q.empty())  # 输出: False</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+class MyQueue {
+    private Deque&lt;Integer&gt; stack;   // 主栈：始终保持「栈顶就是队头」
+    private Deque&lt;Integer&gt; helper;  // 辅助栈：倒腾的时候临时放一下
+
+    public MyQueue() {
+        stack = new ArrayDeque&lt;&gt;();
+        helper = new ArrayDeque&lt;&gt;();
+    }
+
+    public void push(int x) {
+        // 1. 把主栈的元素全部倒进辅助栈（顺序反过来）
+        while (!stack.isEmpty()) {
+            helper.push(stack.pop());
+        }
+        // 2. 新元素放进空的主栈，它就在最底下（队尾）
+        stack.push(x);
+        // 3. 再把辅助栈的元素全部倒回来，压在新元素上面
+        while (!helper.isEmpty()) {
+            stack.push(helper.pop());
+        }
+    }
+
+    public int pop() {
+        return stack.pop();  // 栈顶就是队头，直接取
+    }
+
+    public int peek() {
+        return stack.peek();
+    }
+
+    public boolean empty() {
+        return stack.isEmpty();
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    public static void main(String[] args) {
+        MyQueue q = new MyQueue();
+        q.push(1);
+        q.push(2);
+        System.out.println(q.peek());   // 输出: 1
+        System.out.println(q.pop());    // 输出: 1
+        System.out.println(q.empty());  // 输出: false
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p>这个办法是对的，但 <code>push</code> 太累了：队列里已经有 k 个元素时，<code>push</code> 一次要把 k 个元素倒出去、再倒回来，一共 2k 次栈操作，是 <strong>O(n)</strong>。连续 push n 个元素，总次数是 0 + 2 + 4 + … + 2(n−1)，大约 n²，也就是 <strong>O(n²)</strong>。</p>
+<p>问题出在哪？<strong>倒过去以后马上又倒回来</strong>，等于每次都把刚整理好的顺序打乱、再重新整理。能不能倒过去以后就<strong>不倒回来</strong>了？</p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：输入栈 + 输出栈，输出栈空了才倒</h2>
+<h3>关键观察：倒过去之后的顺序，可以一直用下去</h3>
+<p>假设输入栈里有 1、2、3（3 在栈顶），我们把它们全部倒进输出栈，输出栈从顶到底就是 1、2、3——<strong>正好是出队的顺序</strong>。接下来连续 pop 三次，直接从输出栈顶拿 1、2、3 就行了，<strong>完全不需要倒回去</strong>。</p>
+<p>那这期间新 push 进来的元素怎么办？比如又来了个 4。4 比输出栈里所有元素都<strong>晚</strong>来，按先进先出的规矩，它必须等输出栈里的 1、2、3 全部出完才能轮到。所以 4 先在<strong>输入栈</strong>里待着就好。等输出栈空了，再把输入栈整个倒过去，4 自然就排到了正确的位置。</p>
+<div class="callout analogy">
+  <div class="callout-title">打个比方</div>
+  <p>打印机打一份很多页的文件：第 1 页最先打出来，压在最下面；最后一页在最上面。出纸口那一摞就是<strong>输入栈</strong>。</p>
+  <p>你想按顺序从第 1 页开始读，就把这一摞纸<strong>整个翻过来</strong>拿在手里——第 1 页到了最上面。手里这一摞就是<strong>输出栈</strong>。</p>
+  <p>你一页页读的时候，打印机还在继续出新的页，它们堆在出纸口，你不用管。等手里这摞读完了，再去出纸口把新的一摞翻过来接着读。你<strong>绝不会</strong>在手里还有纸的时候，把出纸口的纸翻过来压在手里那摞上面——那样顺序就乱了。</p>
+</div>
+
+<h3>具体步骤</h3>
+<ol class="steps">
+  <li>准备两个栈：<code>in_stack</code>（输入栈）和 <code>out_stack</code>（输出栈）。</li>
+  <li><code>push(x)</code>：直接压进 <code>in_stack</code>。</li>
+  <li><code>pop()</code> / <code>peek()</code>：先检查 <code>out_stack</code>——如果它<strong>是空的</strong>，就把 <code>in_stack</code> 的元素<strong>全部</strong>弹出、依次压进 <code>out_stack</code>。然后 <code>out_stack</code> 的栈顶就是队头：<code>pop</code> 弹出它，<code>peek</code> 只看不弹。</li>
+  <li><code>empty()</code>：两个栈<strong>都</strong>空，队列才是空的。</li>
+</ol>
+<p>第 3 步的「倒」在 <code>pop</code> 和 <code>peek</code> 里都要用，所以代码里把它单独写成一个辅助函数 <code>_transfer()</code> / <code>transfer()</code>。</p>
+
+<div class="callout warn">
+  <div class="callout-title">为什么一定要等输出栈空了才能倒？</div>
+  <p>看这个操作序列：push(1)、push(2)、pop()、push(3)、pop()。正确答案是第二次 pop 返回 <strong>2</strong>。</p>
+  <div class="table-wrap">
+  <table class="trace">
+    <thead><tr><th>操作</th><th>输入栈（底 → 顶）</th><th>输出栈（底 → 顶）</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>push 1, push 2</td><td>1 2</td><td>空</td><td class="note">—</td></tr>
+      <tr><td>pop()</td><td>空</td><td>2</td><td class="note">输出栈空，倒过去变成 2 1，弹出 1</td></tr>
+      <tr><td>push 3</td><td>3</td><td>2</td><td class="note">—</td></tr>
+      <tr><td>✗ 下一次 pop 前也去倒</td><td>空</td><td class="hl">2 3</td><td class="note">栈顶是 3，pop 返回 3（错！）</td></tr>
+      <tr class="hit"><td>✓ 输出栈不空就不倒</td><td>3</td><td>2</td><td class="note">栈顶是 2，pop 返回 2（对）</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>输出栈里剩下的元素一定比输入栈里的<strong>都早</strong>。如果在输出栈不空时倒，晚来的 3 会压在早来的 2 上面，「插队」了。</p>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">为什么要「全部」倒过去，不能只倒一个？</div>
+  <p>队头（最早进来的元素）在输入栈的<strong>最底下</strong>。只有把它上面的元素全部挪走，它才会出现在输出栈的顶上。比如输入栈是 1 2 3，只倒一个的话输出栈是 3，pop 就返回了 3，错了。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>操作序列：push(1)、push(2)、push(3)、pop()、push(4)、pop()、pop()、pop()、empty()。栈都写成「<strong>底 → 顶</strong>」，最右边是栈顶。</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>操作</th><th>要不要倒？</th><th>输入栈（底 → 顶）</th><th>输出栈（底 → 顶）</th><th>返回</th></tr></thead>
+  <tbody>
+    <tr><td>push(1)</td><td class="note">push 不倒</td><td>1</td><td>空</td><td>—</td></tr>
+    <tr><td>push(2)</td><td class="note">push 不倒</td><td>1 2</td><td>空</td><td>—</td></tr>
+    <tr><td>push(3)</td><td class="note">push 不倒</td><td>1 2 3</td><td>空</td><td>—</td></tr>
+    <tr><td>pop()</td><td class="hl">输出栈空 → <strong>倒</strong>：依次弹出 3、2、1 压进输出栈</td><td>空</td><td>3 2 <strong>1</strong> → 弹出 1 后剩 3 2</td><td>1</td></tr>
+    <tr><td>push(4)</td><td class="note">push 不倒</td><td>4</td><td>3 2</td><td>—</td></tr>
+    <tr><td>pop()</td><td class="note">输出栈不空 → 不倒</td><td>4</td><td>3 <strong>2</strong> → 弹出 2 后剩 3</td><td>2</td></tr>
+    <tr><td>pop()</td><td class="note">输出栈不空 → 不倒</td><td>4</td><td><strong>3</strong> → 弹出 3 后为空</td><td>3</td></tr>
+    <tr><td>pop()</td><td class="hl">输出栈空 → <strong>倒</strong>：弹出 4 压进输出栈</td><td>空</td><td><strong>4</strong> → 弹出 4 后为空</td><td>4</td></tr>
+    <tr class="hit"><td>empty()</td><td class="note">—</td><td>空</td><td>空</td><td>true</td></tr>
+  </tbody>
+</table>
+</div>
+<p>出队顺序是 1、2、3、4，和进队顺序完全一样，先进先出 ✓。</p>
+<p>再数一数每个元素被「倒」了几次：1、2、3 在第 4 步被倒了一次，4 在倒数第 2 步被倒了一次。<strong>每个元素都只被倒了一次</strong>，倒完之后就一直待在输出栈里等着被取走。这就是它比笨办法快的原因。</p>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>演示部分按 LeetCode 示例的调用顺序执行，后面又多加了几步，验证中途 push 的元素也能按正确顺序出来。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">输入栈 + 输出栈（推荐）</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">class MyQueue:
+    def __init__(self):
+        # 两个栈（都用 list，只用 append / pop / [-1] 这几个栈操作）
+        self.in_stack = []   # 输入栈：新元素一律先放这里
+        self.out_stack = []  # 输出栈：取队头一律从这里取
+
+    def push(self, x: int) -&gt; None:
+        # 进队：直接压进输入栈，O(1)
+        self.in_stack.append(x)
+
+    def pop(self) -&gt; int:
+        self._transfer()  # 保证输出栈里有东西
+        # 输出栈的栈顶就是队头
+        return self.out_stack.pop()
+
+    def peek(self) -&gt; int:
+        self._transfer()
+        return self.out_stack[-1]  # 只看队头，不取走
+
+    def empty(self) -&gt; bool:
+        # 两个栈都空，队列才是空的
+        return not self.in_stack and not self.out_stack
+
+    def _transfer(self) -&gt; None:
+        # 只有输出栈空了，才把输入栈的元素「全部」倒过去
+        # 倒过去之后顺序反转：最早进来的元素到了输出栈的栈顶
+        if not self.out_stack:
+            while self.in_stack:
+                self.out_stack.append(self.in_stack.pop())
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 MyQueue =====
+if __name__ == &quot;__main__&quot;:
+    # 按 LeetCode 示例的调用顺序：
+    # push(1), push(2), peek(), pop(), empty()
+    q = MyQueue()
+    q.push(1)
+    q.push(2)
+    print(q.peek())   # 输出: 1
+    print(q.pop())    # 输出: 1
+    print(q.empty())  # 输出: False
+    # 再多试几步：先进先出的顺序不会乱
+    q.push(3)
+    print(q.pop())    # 输出: 2
+    print(q.peek())   # 输出: 3
+    print(q.pop())    # 输出: 3
+    print(q.empty())  # 输出: True</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+class MyQueue {
+    private Deque&lt;Integer&gt; inStack;   // 输入栈：新元素一律先放这里
+    private Deque&lt;Integer&gt; outStack;  // 输出栈：取队头一律从这里取
+
+    public MyQueue() {
+        // 用 ArrayDeque 当栈，只用 push / pop / peek / isEmpty
+        inStack = new ArrayDeque&lt;&gt;();
+        outStack = new ArrayDeque&lt;&gt;();
+    }
+
+    public void push(int x) {
+        inStack.push(x);  // 进队：直接压进输入栈，O(1)
+    }
+
+    public int pop() {
+        transfer();  // 保证输出栈里有东西
+        return outStack.pop();  // 输出栈的栈顶就是队头
+    }
+
+    public int peek() {
+        transfer();
+        return outStack.peek();  // 只看队头，不取走
+    }
+
+    public boolean empty() {
+        // 两个栈都空，队列才是空的
+        return inStack.isEmpty() &amp;&amp; outStack.isEmpty();
+    }
+
+    // 只有输出栈空了，才把输入栈的元素「全部」倒过去
+    // 倒过去之后顺序反转：最早进来的元素到了输出栈的栈顶
+    private void transfer() {
+        if (outStack.isEmpty()) {
+            while (!inStack.isEmpty()) {
+                outStack.push(inStack.pop());
+            }
+        }
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    public static void main(String[] args) {
+        // 按 LeetCode 示例的调用顺序：
+        // push(1), push(2), peek(), pop(), empty()
+        MyQueue q = new MyQueue();
+        q.push(1);
+        q.push(2);
+        System.out.println(q.peek());   // 输出: 1
+        System.out.println(q.pop());    // 输出: 1
+        System.out.println(q.empty());  // 输出: false
+        // 再多试几步：先进先出的顺序不会乱
+        q.push(3);
+        System.out.println(q.pop());    // 输出: 2
+        System.out.println(q.peek());   // 输出: 3
+        System.out.println(q.pop());    // 输出: 3
+        System.out.println(q.empty());  // 输出: true
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>class MyQueue:</code> 和 <code>def __init__(self):</code>：这道题要我们写一个<strong>类</strong>（自己设计的数据类型）。<code>__init__</code>（前后各两个下划线）是<strong>构造方法</strong>，<code>q = MyQueue()</code> 创建对象时会自动执行，一般在里面准备好要用的数据。</li>
+  <li><code>self.in_stack = []</code>：<code>self.xxx</code> 是「这个对象自己的变量」（叫<strong>属性</strong>），在同一个对象的其他方法里都能用 <code>self.in_stack</code> 访问到。如果只写 <code>in_stack = []</code>，它就只是 <code>__init__</code> 里的临时变量，方法结束就没了。</li>
+  <li><code>def _transfer(self):</code>：名字前面加一个下划线，是 Python 的习惯写法，表示「这是类内部用的辅助方法，外面不要调用」。只是约定，不是强制。</li>
+  <li><code>self._transfer()</code>：在类的方法里调用自己的另一个方法，要通过 <code>self.</code> 调用。</li>
+  <li><code>if not self.out_stack:</code> 加 <code>while self.in_stack:</code>：输出栈空的时候，只要输入栈还有东西，就 <code>self.out_stack.append(self.in_stack.pop())</code>——从输入栈顶弹出一个，压进输出栈。</li>
+  <li><code>return self.out_stack.pop()</code> / <code>return self.out_stack[-1]</code>：取走栈顶 / 只看栈顶。</li>
+  <li><code>return not self.in_stack and not self.out_stack</code>：两个列表都为空才返回 <code>True</code>。</li>
+  <li>类型注解 <code>x: int</code>、<code>-&gt; None</code>、<code>-&gt; bool</code>：只是说明参数和返回值的类型，不影响运行，LeetCode 模板里自带。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>private Deque&lt;Integer&gt; inStack;</code>：类的<strong>成员变量</strong>（字段），相当于 Python 的 <code>self.in_stack</code>。<code>private</code> 表示只有这个类自己能访问。</li>
+  <li><code>public MyQueue() { ... }</code>：<strong>构造方法</strong>，名字和类名一样、没有返回类型。<code>new MyQueue()</code> 时执行，在这里把两个栈创建出来。</li>
+  <li><code>inStack.push(x)</code>：<code>x</code> 是 <code>int</code>，会自动装箱成 <code>Integer</code> 放进去。</li>
+  <li><code>return outStack.pop();</code> / <code>return outStack.peek();</code>：取出的是 <code>Integer</code>，方法返回类型是 <code>int</code>，Java 会自动拆箱。（如果栈是空的，<code>peek()</code> 返回 <code>null</code>，拆箱时会抛异常；但我们先调用了 <code>transfer()</code>，加上题目保证队列不空，所以不会发生。）</li>
+  <li><code>private void transfer()</code>：内部辅助方法，<code>private</code> 表示外部不能调用。</li>
+  <li><code>outStack.push(inStack.pop())</code>：从输入栈弹出一个，直接压进输出栈，一行完成「倒一个」。</li>
+  <li><code>inStack.isEmpty() &amp;&amp; outStack.isEmpty()</code>：两个都空才算空。</li>
+</ul>
+<div class="callout tip">
+  <div class="callout-title">Java 的 <code>ArrayDeque</code>：<code>push</code> 和 <code>add</code> 不是一头！</div>
+  <p><code>ArrayDeque</code> 两头都能进出。<code>push</code> / <code>pop</code> / <code>peek</code> 都操作<strong>开头</strong>，配合起来是栈；而 <code>add</code> / <code>offer</code> 是往<strong>末尾</strong>加。如果你写了 <code>add</code> 再写 <code>pop</code>，就变成从尾进、从头出——这是队列，不是栈了。用它当栈时，只用 <code>push</code> / <code>pop</code> / <code>peek</code> 这一组，不要混用。</p>
+</div>
+<div class="callout tip">
+  <div class="callout-title">平时真要用队列，怎么写？</div>
+  <p>这道题是在<strong>考你</strong>用栈拼出队列。实际写代码需要队列时（比如 <a href="18-level-order.html">第 18 题 二叉树的层序遍历</a>），直接用现成的：Python 用 <code>collections.deque</code>（<code>append</code> 进队尾、<code>popleft()</code> 出队头，都是 O(1)）；Java 用 <code>ArrayDeque</code>（<code>offer</code> 进队尾、<code>poll</code> 出队头、<code>peek</code> 看队头）。不要用 Python 列表的 <code>pop(0)</code> 当队列，它是 O(n) 的。详见 <a href="basics.html#stack-queue">语法速查 · 栈和队列</a>。</p>
+</div>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">均摊 O(1)</div><p><code>push</code>、<code>empty</code> 每次都是 O(1)。<code>pop</code>、<code>peek</code> 偶尔需要倒一次（那一次是 O(n)），但每个元素一辈子只被倒一次，平均下来每次操作是 O(1)。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(n)</div><p>n 个元素分布在两个栈里，每个元素只存一份。</p></div>
+</div>
+<h3>「均摊 O(1)」到底是什么意思？</h3>
+<p>先承认一件事：<strong>某一次</strong> <code>pop</code> 可能很慢。比如先 push 了 1000 个元素，第一次 pop 时要把 1000 个元素全部倒过去，这一次就做了 1000 多次栈操作。</p>
+<p>但是换个角度，<strong>算总账</strong>：跟踪任意一个元素，从它进队到出队，它一共只经历 4 次栈操作——</p>
+<ol class="steps">
+  <li>push 时压进输入栈（1 次）；</li>
+  <li>倒的时候从输入栈弹出（1 次）；</li>
+  <li>倒的时候压进输出栈（1 次）；</li>
+  <li>pop 时从输出栈弹出（1 次）。</li>
+</ol>
+<p>它<strong>不会被倒第二次</strong>：进了输出栈以后，它只会从输出栈离开，不会回到输入栈。所以不管操作顺序怎么安排，做了 n 次操作，栈操作的总次数最多是 4n 左右。<strong>总共 4n，平摊到 n 次操作上，每次就是常数 4，也就是 O(1)</strong>。</p>
+<div class="callout analogy">
+  <div class="callout-title">打个比方</div>
+  <p>就像每周去超市大采购一次：采购那天很累（一次 O(n)），但这一趟买回来的东西够吃一整周，平摊到每一天，花在买菜上的时间就很少（均摊 O(1)）。关键在于<strong>买回来的东西不会被反复买</strong>——就像每个元素只会被倒一次。</p>
+</div>
+<p>对比笨办法：它是<strong>每一次</strong> push 都要把所有元素倒出去再倒回来，同一个元素会被倒很多很多次，所以是真正的 O(n)，算总账也是 O(n²)。</p>
+<p>你其实天天在用均摊 O(1) 的东西：Python 列表的 <code>append</code>、Java <code>ArrayList</code> 的 <code>add</code>，偶尔空间不够要整体搬到更大的数组里（很慢），但平均下来每次都是 O(1)。更多复杂度入门见 <a href="basics.html#complexity">语法速查 · 复杂度</a>。</p>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>输出栈不空的时候也去倒</strong>：晚来的元素会压在早来的元素上面「插队」，顺序就乱了（见上面 push 1、2，pop，push 3，pop 的例子）。正确做法：<code>if not out_stack</code> 才倒。</li>
+  <li><strong>只倒一个，或者倒一部分</strong>：队头在输入栈最底下，不全部倒过去它出不来。正确做法：<code>while in_stack</code>，倒空为止。</li>
+  <li><strong><code>peek</code> 里忘了先倒</strong>：只在 <code>pop</code> 里调用了 <code>transfer</code>，结果 push(1) 之后直接 peek()，输出栈是空的，Python 报 <code>IndexError</code>，Java 拿到 <code>null</code> 再拆箱抛 <code>NullPointerException</code>。正确做法：<code>pop</code> 和 <code>peek</code> 都先调用 <code>transfer</code>。</li>
+  <li><strong><code>empty</code> 只检查了一个栈</strong>：元素可能在输入栈，也可能在输出栈。只检查输出栈的话，push(1) 后 empty() 会错误地返回 true。正确做法：两个栈都空才是空。</li>
+  <li><strong>用了不属于栈的操作</strong>：Python 的 <code>pop(0)</code>、<code>in_stack[0]</code>，Java 的 <code>pollLast()</code>、<code>peekLast()</code>、<code>add()</code>。LeetCode 检查不出来，但面试官一眼就能看出来——这等于没用栈，题目白做了。</li>
+  <li><strong>Java 里 <code>add</code> 和 <code>pop</code> 混用</strong>：<code>add</code> 加在末尾，<code>pop</code> 从开头取，混用后行为是队列而不是栈。当栈用时统一用 <code>push</code> / <code>pop</code> / <code>peek</code>。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>栈是后进先出，队列是先进先出。把一个栈的元素全部倒进另一个栈，顺序就反过来了，最早进来的会到栈顶，这是这道题的关键。</p>
+  <p>最直接的做法是每次 push 都把元素倒出去、放入新元素、再倒回来，保证栈顶永远是队头，但 push 是 O(n)。</p>
+  <p>优化做法是用两个栈：输入栈只负责 push，输出栈只负责 pop 和 peek。只有输出栈为空时，才把输入栈全部倒进输出栈。输出栈不空时不能倒，否则新元素会插到老元素前面。</p>
+  <p>每个元素最多进出每个栈各一次，所以 push 是 O(1)，pop 和 peek 是均摊 O(1)，空间 O(n)。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>「用 A 模拟 B」类的设计题 → 先想清楚两者的进出顺序有什么不同，再想怎么用多一个容器把顺序倒过来。</strong></li>
+  <li>反过来的题：LeetCode 225 用队列实现栈（一个队列就够：push 新元素后，把它前面的元素依次出队再入队，新元素就到了队头）。</li>
+  <li>同样是「多维护一个栈」的设计题：LeetCode 155 最小栈（再用一个栈同步记录「到目前为止的最小值」）。</li>
+  <li><strong>均摊分析</strong>的其他例子：动态数组的扩容（Python <code>list.append</code>、Java <code>ArrayList.add</code>）、<a href="07-longest-substring.html">第 7 题 无重复字符的最长子串</a>里 for 套 while 的滑动窗口。</li>
+  <li>本站相关：<a href="05-valid-parentheses.html">第 5 题 有效的括号</a>（栈的基本用法）、<a href="18-level-order.html">第 18 题 二叉树的层序遍历</a>（队列的典型用法）。</li>
+</ul>
+</section>
+
+<footer class="p-foot">
+  <button type="button" class="master-btn" data-id="12">标记为「已掌握」</button>
+  <div class="prev-next"><a class="pn prev" href="11-remove-nth-from-end.html"><small>上一题</small>11 删除链表的倒数第 N 个结点</a><a class="pn next" href="13-binary-search.html"><small>下一题</small>13 二分查找</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js?v=5a7f765e"></script>
+</body>
+</html>

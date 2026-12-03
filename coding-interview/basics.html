@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>语法速查 · 面试手撕代码 20 题</title>
+<meta name="description" content="Python 和 Java 刷题常用语法对照、复杂度入门、怎么运行代码。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=5a7f765e">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">面试手撕代码 20 题</span><span class="short">手撕 20 题</span></a>
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="代码语言">
+      <button type="button" data-lang="python">Python</button><button type="button" data-lang="java">Java</button>
+    </div>
+    <label class="practice-toggle" title="打开后代码会被遮住，先自己写，写完再点开对答案"><input type="checkbox" id="practice"> 练习模式</label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="题目目录">
+<div class="nav-top">
+<a href="index.html">首页 · 学习路线</a>
+<a href="basics.html" class="active">语法速查 · 先热身</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">数组与哈希表</div>
+<a href="01-two-sum.html" class="" data-id="1"><span class="num">01</span><span class="t">两数之和</span><span class="d easy">简</span></a>
+<a href="02-move-zeroes.html" class="" data-id="2"><span class="num">02</span><span class="t">移动零</span><span class="d easy">简</span></a>
+<a href="03-merge-sorted-array.html" class="" data-id="3"><span class="num">03</span><span class="t">合并两个有序数组</span><span class="d easy">简</span></a>
+<a href="04-best-time-stock.html" class="" data-id="4"><span class="num">04</span><span class="t">买卖股票的最佳时机</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">字符串与栈</div>
+<a href="05-valid-parentheses.html" class="" data-id="5"><span class="num">05</span><span class="t">有效的括号</span><span class="d easy">简</span></a>
+<a href="06-valid-palindrome.html" class="" data-id="6"><span class="num">06</span><span class="t">验证回文串</span><span class="d easy">简</span></a>
+<a href="07-longest-substring.html" class="" data-id="7"><span class="num">07</span><span class="t">无重复字符的最长子串</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">链表</div>
+<a href="08-reverse-linked-list.html" class="" data-id="8"><span class="num">08</span><span class="t">反转链表</span><span class="d easy">简</span></a>
+<a href="09-merge-two-lists.html" class="" data-id="9"><span class="num">09</span><span class="t">合并两个有序链表</span><span class="d easy">简</span></a>
+<a href="10-linked-list-cycle.html" class="" data-id="10"><span class="num">10</span><span class="t">环形链表</span><span class="d easy">简</span></a>
+<a href="11-remove-nth-from-end.html" class="" data-id="11"><span class="num">11</span><span class="t">删除链表的倒数第 N 个结点</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">栈与队列</div>
+<a href="12-queue-using-stacks.html" class="" data-id="12"><span class="num">12</span><span class="t">用栈实现队列</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">查找与排序</div>
+<a href="13-binary-search.html" class="" data-id="13"><span class="num">13</span><span class="t">二分查找</span><span class="d easy">简</span></a>
+<a href="14-quick-sort.html" class="" data-id="14"><span class="num">14</span><span class="t">快速排序</span><span class="d medium">中</span></a>
+<a href="15-merge-sort.html" class="" data-id="15"><span class="num">15</span><span class="t">归并排序</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">二叉树</div>
+<a href="16-inorder-traversal.html" class="" data-id="16"><span class="num">16</span><span class="t">二叉树的中序遍历</span><span class="d easy">简</span></a>
+<a href="17-max-depth.html" class="" data-id="17"><span class="num">17</span><span class="t">二叉树的最大深度</span><span class="d easy">简</span></a>
+<a href="18-level-order.html" class="" data-id="18"><span class="num">18</span><span class="t">二叉树的层序遍历</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">动态规划</div>
+<a href="19-climbing-stairs.html" class="" data-id="19"><span class="num">19</span><span class="t">爬楼梯</span><span class="d easy">简</span></a>
+<a href="20-maximum-subarray.html" class="" data-id="20"><span class="num">20</span><span class="t">最大子数组和</span><span class="d medium">中</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="problem">
+<header class="p-head">
+  <div class="p-kicker">开始刷题之前</div>
+  <h1>语法速查：一年没写代码，先把手感找回来</h1>
+  <p class="muted">这一页把 20 道题里会用到的 Python / Java 语法、数据结构和几个基本概念集中过一遍。不用背，先扫一遍有个印象，做题时忘了再回来查。页面里的每段代码都可以直接复制运行。</p>
+  <nav class="p-toc" aria-label="本页小节">
+    <a href="#run">怎么运行代码</a><a href="#leetcode">LeetCode 代码格式</a><a href="#acm">ACM 模式</a><a href="#complexity">复杂度</a><a href="#syntax">语法对照表</a><a href="#lists">数组和列表</a><a href="#maps">哈希表和集合</a><a href="#strings">字符串</a><a href="#stack-queue">栈和队列</a><a href="#nodes">链表和树节点</a><a href="#recursion">递归</a>
+  </nav>
+</header>
+
+<section>
+<h2 id="run">怎么运行代码</h2>
+<p>每道题的代码块都是<strong>完整的程序</strong>：上半部分是解法，下半部分是测试代码。复制下来就能跑，跑出来的结果和代码里 <code># 输出: …</code>、<code>// 输出: …</code> 注释写的一模一样（网站构建时自动核对过）。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">第一个程序</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python"># 一个最小的 Python 程序
+# 保存为 hello.py，在终端运行：python3 hello.py
+def add(a, b):
+    return a + b
+
+
+print(&quot;你好，面试！&quot;)  # 输出: 你好，面试！
+print(add(2, 3))       # 输出: 5</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">// 一个最小的 Java 程序
+// 保存为 Main.java（文件名必须和 public class 的名字一样）
+// 编译：javac Main.java    运行：java Main
+public class Main {
+    static int add(int a, int b) {
+        return a + b;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;你好，面试！&quot;);  // 输出: 你好，面试！
+        System.out.println(add(2, 3));       // 输出: 5
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<h3>Python</h3>
+<ol class="steps">
+  <li>把代码保存成一个文件，比如 <code>hello.py</code>。</li>
+  <li>打开终端，进入文件所在的文件夹，运行 <kbd>python3 hello.py</kbd>（Windows 上可能是 <kbd>python hello.py</kbd>）。</li>
+</ol>
+<h3>Java</h3>
+<ol class="steps">
+  <li>把代码保存成 <code>Main.java</code>。<strong>文件名必须和 <code>public class</code> 后面的名字一样</strong>，我们所有代码里都叫 <code>Main</code>。</li>
+  <li>先编译：<kbd>javac Main.java</kbd>（生成 <code>.class</code> 文件），再运行：<kbd>java Main</kbd>。</li>
+</ol>
+<div class="callout tip">
+  <div class="callout-title">不想装环境？</div>
+  <p>每道题标题下面都有「LeetCode 去做题」的链接。在 LeetCode 网站上只需要粘贴 <code>class Solution</code> 那部分（不用粘贴测试代码），点「运行」或「提交」就行。Java 8 以上、Python 3 都可以。</p>
+</div>
+</section>
+
+<section>
+<h2 id="leetcode">LeetCode 的代码格式：为什么都写在 class Solution 里</h2>
+<p>LeetCode 用的是「<strong>核心代码模式</strong>」：它已经帮你写好了读输入、打印输出的部分，你只需要实现一个函数，并且这个函数要写在一个叫 <code>Solution</code> 的类里面。例如：</p>
+<div class="table-wrap"><table class="cmp">
+<thead><tr><th></th><th>Python</th><th>Java</th></tr></thead>
+<tbody>
+<tr><td>LeetCode 给你的样子</td><td><code>class Solution:</code><br><code>&nbsp;&nbsp;def twoSum(self, nums, target):</code></td><td><code>class Solution {</code><br><code>&nbsp;&nbsp;public int[] twoSum(int[] nums, int target) {</code></td></tr>
+<tr><td>自己测试时怎么调用</td><td><code>Solution().twoSum([2, 7], 9)</code></td><td><code>new Solution().twoSum(new int[]{2, 7}, 9)</code></td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Python 的 <code>self</code></strong>：类里的方法第一个参数必须是 <code>self</code>（代表「这个对象自己」），调用时不用传，Python 自动帮你传。</li>
+  <li><strong>Python 的类型注解</strong>：<code>nums: List[int]</code>、<code>-&gt; bool</code> 只是「说明书」，告诉读者参数和返回值的类型，不影响运行，手写时可以省略。<code>Optional[ListNode]</code> 的意思是「可能是一个 <code>ListNode</code>，也可能是 <code>None</code>」。</li>
+  <li><strong>Java 的 <code>public</code></strong>：方法前面的 <code>public</code> 表示外部可以调用。一个 <code>.java</code> 文件里只能有一个 <code>public class</code>，所以我们的 <code>Solution</code> 前面不写 <code>public</code>，把 <code>public</code> 留给有 <code>main</code> 方法的 <code>Main</code>。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="acm">笔试常见的「ACM 模式」：自己读输入</h2>
+<p>很多公司的在线笔试（牛客、赛码等）用 <strong>ACM 模式</strong>：没有现成的函数框架，你要自己从「标准输入」读数据、自己打印答案。下面的例子：第一行是 <code>n</code>，第二行是 <code>n</code> 个整数，输出它们的和。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">ACM 模式读输入</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">import sys
+
+
+def main():
+    # 一次性读入全部输入，按空白（空格、换行）切开
+    data = sys.stdin.read().split()
+    n = int(data[0])                       # 第一个数是 n
+    nums = list(map(int, data[1:1 + n]))   # 接下来 n 个整数
+    print(sum(nums))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();            // 第一个数是 n
+        int[] nums = new int[n];
+        for (int i = 0; i &lt; n; i++) {
+            nums[i] = sc.nextInt();      // 接下来 n 个整数
+        }
+        long sum = 0;                    // 和可能很大，用 long
+        for (int x : nums) {
+            sum += x;
+        }
+        System.out.println(sum);
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p>运行时在终端输入 <kbd>3</kbd> 回车、<kbd>1 2 3</kbd> 回车，再按 <kbd>Ctrl</kbd>+<kbd>D</kbd>（Windows 是 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 回车）结束输入，会打印 <code>6</code>。</p>
+<div class="callout tip">
+  <div class="callout-title">面试「手撕」一般是哪种？</div>
+  <p>视频面试里的手撕通常是核心代码模式（和 LeetCode 一样，只写函数），也有面试官要求你自己写 <code>main</code> 和测试用例。所以本站的代码都附带了测试部分，顺便练一下。</p>
+</div>
+</section>
+
+<section>
+<h2 id="complexity">时间复杂度：用大白话理解</h2>
+<p>时间复杂度回答的问题是：<strong>输入变大时，程序要做的事情多了多少？</strong>我们不关心具体几秒，只关心「增长的趋势」，用大 O 表示。<code>n</code> 一般指输入的规模（数组长度、链表长度、节点个数）。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>写法</th><th>名字</th><th>大白话</th><th>典型代码</th><th>n = 10 万时大约要做</th></tr></thead>
+<tbody>
+<tr><td><code>O(1)</code></td><td>常数</td><td>不管 n 多大，几步就完</td><td>数组按下标取值、哈希表查找</td><td>1 次</td></tr>
+<tr><td><code>O(log n)</code></td><td>对数</td><td>每次砍掉一半</td><td>二分查找</td><td>17 次</td></tr>
+<tr><td><code>O(n)</code></td><td>线性</td><td>每个元素看一遍</td><td>一层 for 循环</td><td>10 万次</td></tr>
+<tr><td><code>O(n log n)</code></td><td>线性对数</td><td>好的排序算法</td><td>快速排序、归并排序</td><td>约 170 万次</td></tr>
+<tr><td><code>O(n²)</code></td><td>平方</td><td>每一对都看一遍</td><td>两层嵌套 for 循环</td><td>100 亿次（太慢）</td></tr>
+<tr><td><code>O(2ⁿ)</code></td><td>指数</td><td>每多一个元素，工作量翻倍</td><td>不加记忆的暴力递归</td><td>天文数字</td></tr>
+</tbody></table></div>
+<div class="callout tip">
+  <div class="callout-title">一个实用的估算</div>
+  <p>普通电脑 1 秒大约能做 <strong>1000 万 ~ 1 亿</strong>次简单运算。所以 n 是 10 万时，O(n²) 的 100 亿次肯定超时，O(n log n) 就很轻松。这就是面试官总问「能不能更快」的原因。</p>
+</div>
+<p><strong>空间复杂度</strong>同理，回答「除了输入本身，还额外用了多少内存」。新建一个和输入一样长的数组或哈希表是 O(n)；只用几个变量是 O(1)。<strong>递归也要算空间</strong>：函数每调用一层，系统都要在「调用栈」上记一笔，递归 n 层就是 O(n) 的空间。</p>
+<p>估算规则：<strong>只看最大的那一项，忽略常数</strong>。比如先排序 O(n log n) 再遍历一遍 O(n)，总共是 O(n log n)；循环跑了 <code>2n</code> 次，也写 O(n)。</p>
+</section>
+
+<section>
+<h2 id="syntax">Python / Java 语法对照表</h2>
+<div class="table-wrap"><table class="cmp">
+<thead><tr><th>想做的事</th><th>Python</th><th>Java</th></tr></thead>
+<tbody>
+<tr><td>注释</td><td><code># 注释</code></td><td><code>// 注释</code></td></tr>
+<tr><td>定义变量</td><td><code>x = 1</code>（不用写类型）</td><td><code>int x = 1;</code>（要写类型，语句以 <code>;</code> 结尾）</td></tr>
+<tr><td>空值</td><td><code>None</code></td><td><code>null</code></td></tr>
+<tr><td>真 / 假</td><td><code>True</code> / <code>False</code></td><td><code>true</code> / <code>false</code></td></tr>
+<tr><td>且 / 或 / 非</td><td><code>and</code> / <code>or</code> / <code>not</code></td><td><code>&amp;&amp;</code> / <code>||</code> / <code>!</code></td></tr>
+<tr><td>整除</td><td><code>7 // 2</code> → 3</td><td><code>7 / 2</code> → 3（两个都是 int 时）</td></tr>
+<tr><td>取余</td><td><code>7 % 2</code> → 1</td><td><code>7 % 2</code> → 1</td></tr>
+<tr><td>最大 / 最小</td><td><code>max(a, b)</code> / <code>min(a, b)</code></td><td><code>Math.max(a, b)</code> / <code>Math.min(a, b)</code></td></tr>
+<tr><td>无穷大</td><td><code>float('inf')</code></td><td><code>Integer.MAX_VALUE</code></td></tr>
+<tr><td>if 判断</td><td><code>if a &gt; b:</code> … <code>elif</code> … <code>else:</code></td><td><code>if (a &gt; b) { } else if () { } else { }</code></td></tr>
+<tr><td>三元表达式</td><td><code>x if cond else y</code></td><td><code>cond ? x : y</code></td></tr>
+<tr><td>计数循环</td><td><code>for i in range(n):</code></td><td><code>for (int i = 0; i &lt; n; i++) { }</code></td></tr>
+<tr><td>倒着循环</td><td><code>for i in range(n - 1, -1, -1):</code></td><td><code>for (int i = n - 1; i &gt;= 0; i--) { }</code></td></tr>
+<tr><td>遍历元素</td><td><code>for x in nums:</code></td><td><code>for (int x : nums) { }</code></td></tr>
+<tr><td>while 循环</td><td><code>while left &lt; right:</code></td><td><code>while (left &lt; right) { }</code></td></tr>
+<tr><td>定义函数</td><td><code>def f(x):</code></td><td><code>int f(int x) { }</code>（要写返回类型）</td></tr>
+<tr><td>打印</td><td><code>print(x)</code></td><td><code>System.out.println(x);</code></td></tr>
+<tr><td>代码块</td><td>靠<strong>缩进</strong>（4 个空格）</td><td>靠<strong>大括号</strong> <code>{ }</code></td></tr>
+</tbody></table></div>
+<p class="small muted">Java 里 <code>int</code> 最大约 21 亿（2³¹ − 1），超过会「溢出」变成负数，需要更大的数用 <code>long</code>。Python 的整数没有上限，不用担心。</p>
+</section>
+
+<section>
+<h2 id="lists">数组和列表</h2>
+<p>Python 只有<strong>列表</strong> <code>list</code>，长度可以随便变。Java 有两种：<strong>数组</strong> <code>int[]</code>（长度创建后就固定）和 <strong><code>ArrayList</code></strong>（长度可变，用法更像 Python 的列表）。LeetCode 的 Java 题目参数大多是数组。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">数组和列表的常用操作</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">nums = [5, 2, 8]           # 创建列表
+print(len(nums))           # 输出: 3
+print(nums[0], nums[-1])   # -1 表示最后一个
+# 输出: 5 8
+nums.append(1)             # 末尾追加
+print(nums)                # 输出: [5, 2, 8, 1]
+nums[1] = 7                # 按下标修改
+print(nums[1:3])           # 切片：下标 1 到 2，不含 3
+# 输出: [7, 8]
+print([0] * 4)             # 4 个 0
+# 输出: [0, 0, 0, 0]
+nums.sort()                # 原地排序
+print(nums)                # 输出: [1, 5, 7, 8]
+
+# 三种遍历方式
+for x in nums:                 # 只要值
+    pass
+for i in range(len(nums)):     # 只要下标：i = 0, 1, 2, 3
+    pass
+for i, x in enumerate(nums):   # 下标和值都要
+    pass
+
+a, b = 1, 2
+a, b = b, a                # 交换两个变量
+print(a, b)                # 输出: 2 1
+
+print(7 // 2, 7 % 2, 7 / 2)  # 整除、取余、普通除法
+# 输出: 3 1 3.5
+print(-7 // 2)             # 注意：// 是向下取整
+# 输出: -4
+
+# 二维列表：n 行 m 列，必须这样写
+grid = [[0] * 3 for _ in range(2)]
+grid[0][0] = 9
+print(grid)                # 输出: [[9, 0, 0], [0, 0, 0]]</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        // 数组：创建后长度固定
+        int[] nums = {5, 2, 8};
+        System.out.println(nums.length);  // 输出: 3
+        System.out.println(nums[0] + &quot; &quot; + nums[nums.length - 1]);
+        // 输出: 5 8
+        int[] zeros = new int[4];  // 默认全是 0
+        // 输出: [0, 0, 0, 0]
+        System.out.println(Arrays.toString(zeros));
+        Arrays.sort(nums);  // 原地排序
+        System.out.println(Arrays.toString(nums));  // 输出: [2, 5, 8]
+
+        // ArrayList：长度可变，相当于 Python 的 list
+        List&lt;Integer&gt; list = new ArrayList&lt;&gt;();
+        list.add(5);
+        list.add(2);
+        list.set(1, 7);  // 把下标 1 改成 7
+        System.out.println(list.get(1) + &quot; &quot; + list.size());
+        // 输出: 7 2
+        System.out.println(list);  // 输出: [5, 7]
+
+        // 遍历数组的两种方式
+        for (int i = 0; i &lt; nums.length; i++) { /* 用 nums[i] */ }
+        for (int x : nums) { /* 直接用 x */ }
+
+        // Java 没有 a, b = b, a，交换要借助临时变量
+        int a = 1, b = 2;
+        int tmp = a;
+        a = b;
+        b = tmp;
+        System.out.println(a + &quot; &quot; + b);  // 输出: 2 1
+
+        // 两个 int 相除，结果还是 int（小数部分直接丢掉）
+        System.out.println(7 / 2 + &quot; &quot; + 7 % 2 + &quot; &quot; + 7 / 2.0);
+        // 输出: 3 1 3.5
+        System.out.println(-7 / 2);  // 注意：Java 是向 0 取整
+        // 输出: -3
+
+        // 二维数组：2 行 3 列
+        int[][] grid = new int[2][3];
+        grid[0][0] = 9;
+        // 输出: [[9, 0, 0], [0, 0, 0]]
+        System.out.println(Arrays.deepToString(grid));
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<div class="callout warn">
+  <div class="callout-title">两个常见坑</div>
+  <ul>
+    <li><strong>Python 二维列表</strong>不能写成 <code>[[0] * 3] * 2</code>，那样两行其实是<strong>同一个列表</strong>，改一行另一行也跟着变。要用 <code>[[0] * 3 for _ in range(2)]</code>。</li>
+    <li><strong>Java 打印数组</strong>直接 <code>println(nums)</code> 只会得到一串类似 <code>[I@1b6d3586</code> 的地址，要用 <code>Arrays.toString(nums)</code>；<code>ArrayList</code> 可以直接打印。</li>
+  </ul>
+</div>
+</section>
+
+<section>
+<h2 id="maps">哈希表和集合</h2>
+<p><strong>哈希表</strong>存的是「键 → 值」的配对，最大的本事是<strong>按键查找平均只要 O(1)</strong>，不管里面存了多少东西。它就像一本带索引的通讯录：报名字，立刻翻到电话号码，不用从第一页翻起。</p>
+<p><strong>集合</strong>可以理解成「只有键、没有值」的哈希表，只用来回答「某个东西在不在」，并且自动去重。</p>
+<div class="table-wrap"><table class="cmp">
+<thead><tr><th></th><th>Python</th><th>Java</th></tr></thead>
+<tbody>
+<tr><td>哈希表</td><td><code>d = {}</code></td><td><code>Map&lt;K, V&gt; d = new HashMap&lt;&gt;();</code></td></tr>
+<tr><td>存</td><td><code>d[k] = v</code></td><td><code>d.put(k, v)</code></td></tr>
+<tr><td>取</td><td><code>d[k]</code> / <code>d.get(k, 默认值)</code></td><td><code>d.get(k)</code> / <code>d.getOrDefault(k, 默认值)</code></td></tr>
+<tr><td>在不在</td><td><code>k in d</code></td><td><code>d.containsKey(k)</code></td></tr>
+<tr><td>集合</td><td><code>s = set()</code>；<code>s.add(x)</code>；<code>x in s</code>；<code>s.remove(x)</code></td><td><code>Set&lt;T&gt; s = new HashSet&lt;&gt;();</code>；<code>add</code>；<code>contains</code>；<code>remove</code></td></tr>
+</tbody></table></div>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">哈希表和集合的常用操作</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python"># 字典 dict：键 -&gt; 值，就是哈希表
+ages = {&quot;tom&quot;: 18}
+ages[&quot;amy&quot;] = 20            # 新增或修改都这样写
+print(ages[&quot;tom&quot;])          # 输出: 18
+print(&quot;amy&quot; in ages)        # 判断键在不在，平均 O(1)
+# 输出: True
+print(ages.get(&quot;bob&quot;, 0))   # 键不存在时返回默认值 0
+# 输出: 0
+for k, v in ages.items():   # 遍历所有键值对
+    print(k, v)
+# 输出: tom 18
+# 输出: amy 20
+
+# 计数的常见写法
+count = {}
+for ch in &quot;abca&quot;:
+    count[ch] = count.get(ch, 0) + 1
+print(count)                # 输出: {&#x27;a&#x27;: 2, &#x27;b&#x27;: 1, &#x27;c&#x27;: 1}
+
+# 集合 set：只关心「有没有」，自动去重
+seen = set()
+seen.add(3)
+seen.add(3)                 # 重复添加没有效果
+print(len(seen), 3 in seen) # 输出: 1 True
+seen.remove(3)
+print(len(seen) == 0)       # 输出: True</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        // HashMap：键 -&gt; 值。尖括号里写 Integer，不能写 int
+        Map&lt;String, Integer&gt; ages = new HashMap&lt;&gt;();
+        ages.put(&quot;tom&quot;, 18);
+        ages.put(&quot;amy&quot;, 20);  // 新增或修改都用 put
+        System.out.println(ages.get(&quot;tom&quot;));  // 输出: 18
+        System.out.println(ages.containsKey(&quot;amy&quot;));  // 输出: true
+        // 键不存在时返回默认值 0
+        System.out.println(ages.getOrDefault(&quot;bob&quot;, 0));  // 输出: 0
+        // 遍历所有键值对（HashMap 不保证顺序）
+        for (Map.Entry&lt;String, Integer&gt; e : ages.entrySet()) {
+            String k = e.getKey();
+            int v = e.getValue();
+        }
+
+        // 计数的常见写法
+        Map&lt;Character, Integer&gt; count = new HashMap&lt;&gt;();
+        for (char ch : &quot;abca&quot;.toCharArray()) {
+            count.put(ch, count.getOrDefault(ch, 0) + 1);
+        }
+        System.out.println(count.get(&#x27;a&#x27;));  // 输出: 2
+
+        // HashSet：只关心「有没有」，自动去重
+        Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
+        seen.add(3);
+        seen.add(3);  // 重复添加没有效果
+        System.out.println(seen.size() + &quot; &quot; + seen.contains(3));
+        // 输出: 1 true
+        seen.remove(3);
+        System.out.println(seen.isEmpty());  // 输出: true
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<div class="callout tip">
+  <div class="callout-title">Java 的尖括号里为什么写 Integer 不写 int？</div>
+  <p>Java 的集合类（<code>HashMap</code>、<code>ArrayList</code>、<code>HashSet</code> 等）只能装「对象」，不能装 <code>int</code>、<code>char</code> 这种基本类型，所以要写它们的「包装类」：<code>int → Integer</code>、<code>char → Character</code>、<code>long → Long</code>、<code>boolean → Boolean</code>。存取时 Java 会自动转换，平时感觉不到区别。</p>
+</div>
+</section>
+
+<section>
+<h2 id="strings">字符串</h2>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">字符串的常用操作</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">s = &quot;Hello, World&quot;
+print(len(s), s[0], s[-1])   # 输出: 12 H d
+print(s.lower())             # 输出: hello, world
+print(s[0:5])                # 切片取子串
+# 输出: Hello
+print(&quot;a&quot;.isalnum(), &quot;,&quot;.isalnum())  # 是不是字母或数字
+# 输出: True False
+
+for ch in &quot;abc&quot;:             # 逐个字符遍历
+    print(ch, end=&quot; &quot;)       # end=&quot; &quot; 表示不换行
+print()                      # 输出: a b c
+
+# 字符串不能原地修改；要拼接很多次时，先放进列表再 join
+parts = [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]
+print(&quot;-&quot;.join(parts))       # 输出: a-b-c
+print(&quot;abc&quot;[::-1])           # 反转字符串
+# 输出: cba
+print(ord(&quot;b&quot;) - ord(&quot;a&quot;))   # 字符转编号，常用来算字母序号
+# 输出: 1
+print(&quot;hi&quot; == &quot;h&quot; + &quot;i&quot;)     # 比较内容直接用 ==
+# 输出: True</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">public class Main {
+    public static void main(String[] args) {
+        String s = &quot;Hello, World&quot;;
+        // 字符串长度是 length()，数组长度是 length（没有括号）
+        System.out.println(s.length() + &quot; &quot; + s.charAt(0));
+        // 输出: 12 H
+        System.out.println(s.toLowerCase());  // 输出: hello, world
+        // 取下标 [0, 5) 的子串
+        System.out.println(s.substring(0, 5));  // 输出: Hello
+        boolean a = Character.isLetterOrDigit(&#x27;a&#x27;);
+        boolean b = Character.isLetterOrDigit(&#x27;,&#x27;);
+        System.out.println(a + &quot; &quot; + b);  // 输出: true false
+
+        for (char ch : &quot;abc&quot;.toCharArray()) {  // 逐个字符遍历
+            System.out.print(ch + &quot; &quot;);        // print 不换行
+        }
+        System.out.println();  // 输出: a b c
+
+        // 字符串不能修改；要拼接很多次时用 StringBuilder
+        StringBuilder sb = new StringBuilder();
+        sb.append(&quot;a&quot;).append(&quot;b&quot;).append(&quot;c&quot;);
+        System.out.println(sb.reverse().toString());  // 输出: cba
+        System.out.println(&#x27;b&#x27; - &#x27;a&#x27;);  // char 可以直接做减法
+        // 输出: 1
+
+        // 比较字符串内容必须用 equals，== 比较的是「是不是同一个对象」
+        String x = new String(&quot;hi&quot;);
+        System.out.println(x.equals(&quot;hi&quot;) + &quot; &quot; + (x == &quot;hi&quot;));
+        // 输出: true false
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<ul>
+  <li><strong>字符串都不能原地修改</strong>（Python 和 Java 都是）。要「改」字符串，其实是生成一个新的。</li>
+  <li>Java 的单个字符是 <code>char</code>，用<strong>单引号</strong> <code>'a'</code>；字符串 <code>String</code> 用<strong>双引号</strong> <code>"a"</code>。Python 单双引号没区别。</li>
+  <li>Java 比较字符串内容一定用 <code>a.equals(b)</code>，不要用 <code>==</code>。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="stack-queue">栈和队列</h2>
+<div class="cards">
+  <div class="card"><h4>栈（Stack）：后进先出</h4><p>像一摞盘子：新盘子放在最上面，拿也只能从最上面拿。最后放进去的，最先被拿出来。</p></div>
+  <div class="card"><h4>队列（Queue）：先进先出</h4><p>像食堂排队：新来的站到队尾，打饭从队头走。先来的先走。</p></div>
+</div>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">栈和队列的常用操作</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from collections import deque
+
+# 栈：后进先出。Python 直接用列表当栈
+stack = []
+stack.append(1)         # 压栈（放到最上面）
+stack.append(2)
+print(stack[-1])        # 看一眼栈顶，不拿走
+# 输出: 2
+print(stack.pop())      # 弹出栈顶
+# 输出: 2
+print(len(stack) == 0)  # 判空，也常写成 not stack
+# 输出: False
+
+# 队列：先进先出。用 deque（双端队列），两头进出都是 O(1)
+queue = deque()
+queue.append(1)         # 从队尾进
+queue.append(2)
+print(queue.popleft())  # 从队头出
+# 输出: 1
+print(queue[0])         # 看一眼队头，不拿走
+# 输出: 2
+print(len(queue))       # 输出: 1</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        // 栈：推荐用 ArrayDeque，当栈用时只用 push / pop / peek
+        Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+        stack.push(1);  // 压栈
+        stack.push(2);
+        System.out.println(stack.peek());     // 输出: 2
+        System.out.println(stack.pop());      // 输出: 2
+        System.out.println(stack.isEmpty());  // 输出: false
+
+        // 队列：也用 ArrayDeque，当队列用时只用 offer / poll / peek
+        Queue&lt;Integer&gt; queue = new ArrayDeque&lt;&gt;();
+        queue.offer(1);  // 从队尾进
+        queue.offer(2);
+        System.out.println(queue.poll());  // 从队头出
+        // 输出: 1
+        System.out.println(queue.peek());  // 看一眼队头
+        // 输出: 2
+        System.out.println(queue.size());  // 输出: 1
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<div class="callout warn">
+  <div class="callout-title">两个注意</div>
+  <ul>
+    <li>Python 的队列不要用 <code>list.pop(0)</code>：从列表开头删元素，后面所有元素都要往前挪一格，是 O(n)。用 <code>collections.deque</code> 的 <code>popleft()</code> 是 O(1)。</li>
+    <li>Java 老的 <code>Stack</code> 类不推荐用（设计较老、自带同步开销），用 <code>ArrayDeque</code> 当栈和队列都可以。注意 <code>ArrayDeque</code> <strong>不能放 <code>null</code></strong>。</li>
+  </ul>
+</div>
+</section>
+
+<section>
+<h2 id="nodes">链表节点和二叉树节点</h2>
+<p>链表和二叉树都是由一个个「节点」用「指针」（引用）连起来的。LeetCode 会提前给出节点类的定义，但面试时有时需要你自己写，下面这段要会默写。</p>
+<div class="viz"><div class="ll"><span class="lbl">head</span><span class="node">1</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node">3</span><span class="arrow">→</span><span class="null">None / null</span></div><div class="viz-cap">链表：每个节点记着自己的值 val，以及下一个节点是谁 next。最后一个节点的 next 是空。</div></div>
+<pre class="diagram">        1          ← 根节点 root
+       / \
+      2   3        ← 1 的左孩子是 2，右孩子是 3
+     / \
+  None  None       ← 2 没有孩子，它是「叶子节点」</pre>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">节点的定义和遍历</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python"># 链表节点：一个值 + 一个指向下一个节点的「箭头」
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+# 二叉树节点：一个值 + 左孩子 + 右孩子
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+# 手动搭一个链表 1 -&gt; 2 -&gt; 3
+head = ListNode(1, ListNode(2, ListNode(3)))
+cur = head
+while cur:                  # cur 不是 None 就继续
+    print(cur.val, end=&quot; &quot;)
+    cur = cur.next          # 顺着箭头走到下一个节点
+print()                     # 输出: 1 2 3
+
+# 手动搭一棵树：根是 1，左孩子 2，右孩子 3
+root = TreeNode(1, TreeNode(2), TreeNode(3))
+print(root.left.val, root.right.val)  # 输出: 2 3
+print(root.left.left is None)         # 输出: True</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">// 链表节点：一个值 + 一个指向下一个节点的「箭头」
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+// 二叉树节点：一个值 + 左孩子 + 右孩子
+class TreeNode {
+    int val;
+    TreeNode left, right;
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        // 手动搭一个链表 1 -&gt; 2 -&gt; 3
+        ListNode head = new ListNode(1, new ListNode(2, new ListNode(3)));
+        ListNode cur = head;
+        while (cur != null) {
+            System.out.print(cur.val + &quot; &quot;);
+            cur = cur.next;  // 顺着箭头走到下一个节点
+        }
+        System.out.println();  // 输出: 1 2 3
+
+        // 手动搭一棵树：根是 1，左孩子 2，右孩子 3
+        TreeNode root = new TreeNode(1, new TreeNode(2), new TreeNode(3));
+        System.out.println(root.left.val + &quot; &quot; + root.right.val);
+        // 输出: 2 3
+        System.out.println(root.left.left == null);  // 输出: true
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<ul>
+  <li><strong>Python 的 <code>__init__</code></strong> 是构造函数，新建对象时自动调用；<code>val=0, next=None</code> 是默认参数，不传就用默认值。</li>
+  <li><strong>Java 的构造函数</strong>名字和类名一样、没有返回类型；<code>this.val = val</code> 的意思是「把参数 val 存到这个对象自己的 val 字段里」。</li>
+  <li>链表<strong>不能按下标访问</strong>，想找第 3 个节点只能从 <code>head</code> 开始一个个往后走。这正是很多链表题的难点。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="recursion">递归：30 秒入门</h2>
+<p><strong>递归就是函数自己调用自己</strong>，用来解决「大问题可以拆成同样结构的小问题」的情况。写递归只需要想清楚三件事：</p>
+<ol class="steps">
+  <li><strong>这个函数是干什么的？</strong>用一句话说清楚它的输入和输出。比如 <code>factorial(n)</code> 返回 n 的阶乘。</li>
+  <li><strong>最小的情况是什么？</strong>（递归出口）比如 <code>n &lt;= 1</code> 时直接返回 1。没有出口，函数会无限调用自己，直到「栈溢出」报错。</li>
+  <li><strong>怎么用小问题的答案拼出大问题的答案？</strong>比如 <code>n! = n × (n−1)!</code>。这里要「<strong>相信</strong>」<code>factorial(n - 1)</code> 能返回正确答案，不要试图在脑子里一层层展开。</li>
+</ol>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">递归求阶乘</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">def factorial(n):
+    # ① 递归出口：最小的情况直接给答案，不再往下调用
+    if n &lt;= 1:
+        return 1
+    # ② 把问题缩小一点，并「相信」factorial(n - 1) 能算对
+    # ③ 用小问题的答案拼出大问题的答案
+    return n * factorial(n - 1)
+
+
+print(factorial(5))  # 输出: 120
+print(factorial(1))  # 输出: 1</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">public class Main {
+    static int factorial(int n) {
+        // ① 递归出口：最小的情况直接给答案，不再往下调用
+        if (n &lt;= 1) {
+            return 1;
+        }
+        // ② 把问题缩小一点，并「相信」factorial(n - 1) 能算对
+        // ③ 用小问题的答案拼出大问题的答案
+        return n * factorial(n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(factorial(5));  // 输出: 120
+        System.out.println(factorial(1));  // 输出: 1
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p>如果你想看它实际是怎么执行的，<code>factorial(4)</code> 的过程是这样的：先一层层「往下调用」，到出口后再一层层「带着答案返回」：</p>
+<pre class="diagram">factorial(4)
+= 4 * factorial(3)
+      = 3 * factorial(2)
+            = 2 * factorial(1)
+                  = 1            ← 到达出口，开始往回算
+            = 2 * 1 = 2
+      = 3 * 2 = 6
+= 4 * 6 = 24</pre>
+<p>每一层没算完的调用都要在内存里「排队等着」，这就是为什么递归 n 层要占 O(n) 的空间。树的题目（第 16~18 题）几乎都会用到递归。</p>
+</section>
+
+<footer class="p-foot">
+  <div class="prev-next"><a class="pn prev" href="index.html"><small>返回</small>首页 · 学习路线</a><a class="pn next" href="01-two-sum.html"><small>开始刷题</small>01 两数之和</a></div>
+</footer>
+</article>
+
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js?v=5a7f765e"></script>
+</body>
+</html>

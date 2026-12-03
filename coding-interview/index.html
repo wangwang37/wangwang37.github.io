@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面试手撕代码 20 题</title>
+<meta name="description" content="20 道最常见的面试手撕代码题，Python + Java 双语，写给很久没写代码的人。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=5a7f765e">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">面试手撕代码 20 题</span><span class="short">手撕 20 题</span></a>
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="代码语言">
+      <button type="button" data-lang="python">Python</button><button type="button" data-lang="java">Java</button>
+    </div>
+    <label class="practice-toggle" title="打开后代码会被遮住，先自己写，写完再点开对答案"><input type="checkbox" id="practice"> 练习模式</label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="题目目录">
+<div class="nav-top">
+<a href="index.html" class="active">首页 · 学习路线</a>
+<a href="basics.html">语法速查 · 先热身</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">数组与哈希表</div>
+<a href="01-two-sum.html" class="" data-id="1"><span class="num">01</span><span class="t">两数之和</span><span class="d easy">简</span></a>
+<a href="02-move-zeroes.html" class="" data-id="2"><span class="num">02</span><span class="t">移动零</span><span class="d easy">简</span></a>
+<a href="03-merge-sorted-array.html" class="" data-id="3"><span class="num">03</span><span class="t">合并两个有序数组</span><span class="d easy">简</span></a>
+<a href="04-best-time-stock.html" class="" data-id="4"><span class="num">04</span><span class="t">买卖股票的最佳时机</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">字符串与栈</div>
+<a href="05-valid-parentheses.html" class="" data-id="5"><span class="num">05</span><span class="t">有效的括号</span><span class="d easy">简</span></a>
+<a href="06-valid-palindrome.html" class="" data-id="6"><span class="num">06</span><span class="t">验证回文串</span><span class="d easy">简</span></a>
+<a href="07-longest-substring.html" class="" data-id="7"><span class="num">07</span><span class="t">无重复字符的最长子串</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">链表</div>
+<a href="08-reverse-linked-list.html" class="" data-id="8"><span class="num">08</span><span class="t">反转链表</span><span class="d easy">简</span></a>
+<a href="09-merge-two-lists.html" class="" data-id="9"><span class="num">09</span><span class="t">合并两个有序链表</span><span class="d easy">简</span></a>
+<a href="10-linked-list-cycle.html" class="" data-id="10"><span class="num">10</span><span class="t">环形链表</span><span class="d easy">简</span></a>
+<a href="11-remove-nth-from-end.html" class="" data-id="11"><span class="num">11</span><span class="t">删除链表的倒数第 N 个结点</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">栈与队列</div>
+<a href="12-queue-using-stacks.html" class="" data-id="12"><span class="num">12</span><span class="t">用栈实现队列</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">查找与排序</div>
+<a href="13-binary-search.html" class="" data-id="13"><span class="num">13</span><span class="t">二分查找</span><span class="d easy">简</span></a>
+<a href="14-quick-sort.html" class="" data-id="14"><span class="num">14</span><span class="t">快速排序</span><span class="d medium">中</span></a>
+<a href="15-merge-sort.html" class="" data-id="15"><span class="num">15</span><span class="t">归并排序</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">二叉树</div>
+<a href="16-inorder-traversal.html" class="" data-id="16"><span class="num">16</span><span class="t">二叉树的中序遍历</span><span class="d easy">简</span></a>
+<a href="17-max-depth.html" class="" data-id="17"><span class="num">17</span><span class="t">二叉树的最大深度</span><span class="d easy">简</span></a>
+<a href="18-level-order.html" class="" data-id="18"><span class="num">18</span><span class="t">二叉树的层序遍历</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">动态规划</div>
+<a href="19-climbing-stairs.html" class="" data-id="19"><span class="num">19</span><span class="t">爬楼梯</span><span class="d easy">简</span></a>
+<a href="20-maximum-subarray.html" class="" data-id="20"><span class="num">20</span><span class="t">最大子数组和</span><span class="d medium">中</span></a>
+</div>
+  </nav>
+  <main id="main">
+<div class="hero">
+  <h1>面试手撕代码 20 题</h1>
+  <p class="lead">面试里最常考、难度偏简单的 20 道题，Python 和 Java 两种写法都有。写给「学过，但很久没写代码」的你：每道题都从最笨的办法讲起，一步步推到标准解法，再用具体例子手动跑一遍。</p>
+  <div class="hero-cta">
+    <a class="btn primary" href="basics.html">先热身：语法速查</a>
+    <a class="btn ghost" href="01-two-sum.html">直接开始第 1 题 →</a>
+  </div>
+  <div class="progress">已掌握 <span class="count">0 / 20</span>（进度只保存在你这台设备的浏览器里）<div class="bar"><i></i></div></div>
+</div>
+
+<section>
+<h2 id="list">20 道题一览</h2>
+<p>14 道简单题 + 6 道面试中极常见的「经典中等题」，按知识点分组，建议按顺序学：后面的题会用到前面讲过的概念。</p>
+<table class="plist"><thead><tr><th>#</th><th>题目 · 一句话思路</th><th>难度</th><th>考点</th></tr></thead><tbody><tr class="grp"><td colspan="4">数组与哈希表</td></tr>
+<tr data-id="1"><td class="n">01</td><td><a href="01-two-sum.html">两数之和</a><div class="sum">边走边用哈希表记住见过的数，查「另一半」在不在</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>哈希表</span><span class=tag>数组</span></td></tr>
+<tr data-id="2"><td class="n">02</td><td><a href="02-move-zeroes.html">移动零</a><div class="sum">一个指针找非零数，一个指针记录该放的位置</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>双指针</span><span class=tag>数组</span></td></tr>
+<tr data-id="3"><td class="n">03</td><td><a href="03-merge-sorted-array.html">合并两个有序数组</a><div class="sum">从后往前填，大的先放，不会覆盖还没用的数</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>双指针</span><span class=tag>排序</span></td></tr>
+<tr data-id="4"><td class="n">04</td><td><a href="04-best-time-stock.html">买卖股票的最佳时机</a><div class="sum">记住到今天为止的最低价，算今天卖出能赚多少</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>数组</span><span class=tag>贪心</span></td></tr>
+<tr class="grp"><td colspan="4">字符串与栈</td></tr>
+<tr data-id="5"><td class="n">05</td><td><a href="05-valid-parentheses.html">有效的括号</a><div class="sum">左括号进栈，右括号来了就和栈顶配对</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>栈</span><span class=tag>字符串</span></td></tr>
+<tr data-id="6"><td class="n">06</td><td><a href="06-valid-palindrome.html">验证回文串</a><div class="sum">左右两个指针向中间走，跳过非字母数字再比较</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>双指针</span><span class=tag>字符串</span></td></tr>
+<tr data-id="7"><td class="n">07</td><td><a href="07-longest-substring.html">无重复字符的最长子串</a><div class="sum">右边扩张窗口，遇到重复就从左边收缩</div></td><td><span class="badge medium">中等</span></td><td class="tags"><span class=tag>滑动窗口</span><span class=tag>哈希表</span></td></tr>
+<tr class="grp"><td colspan="4">链表</td></tr>
+<tr data-id="8"><td class="n">08</td><td><a href="08-reverse-linked-list.html">反转链表</a><div class="sum">三个指针 prev / cur / next，一个一个把箭头掉头</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>链表</span><span class=tag>递归</span></td></tr>
+<tr data-id="9"><td class="n">09</td><td><a href="09-merge-two-lists.html">合并两个有序链表</a><div class="sum">用一个哑节点开头，每次接上较小的那个</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>链表</span><span class=tag>双指针</span></td></tr>
+<tr data-id="10"><td class="n">10</td><td><a href="10-linked-list-cycle.html">环形链表</a><div class="sum">快指针一次两步、慢指针一次一步，有环必相遇</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>快慢指针</span><span class=tag>链表</span></td></tr>
+<tr data-id="11"><td class="n">11</td><td><a href="11-remove-nth-from-end.html">删除链表的倒数第 N 个结点</a><div class="sum">快指针先走 n 步，再一起走，慢指针停在要删的前一个</div></td><td><span class="badge medium">中等</span></td><td class="tags"><span class=tag>快慢指针</span><span class=tag>链表</span></td></tr>
+<tr class="grp"><td colspan="4">栈与队列</td></tr>
+<tr data-id="12"><td class="n">12</td><td><a href="12-queue-using-stacks.html">用栈实现队列</a><div class="sum">一个栈负责进、一个栈负责出，出栈空了再倒过来</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>栈</span><span class=tag>队列</span><span class=tag>设计</span></td></tr>
+<tr class="grp"><td colspan="4">查找与排序</td></tr>
+<tr data-id="13"><td class="n">13</td><td><a href="13-binary-search.html">二分查找</a><div class="sum">每次看中间，排除一半，注意边界写法统一</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>二分查找</span></td></tr>
+<tr data-id="14"><td class="n">14</td><td><a href="14-quick-sort.html">快速排序</a><div class="sum">选一个基准，小的放左边大的放右边，两边各自再排</div></td><td><span class="badge medium">中等</span></td><td class="tags"><span class=tag>排序</span><span class=tag>分治</span><span class=tag>递归</span></td></tr>
+<tr data-id="15"><td class="n">15</td><td><a href="15-merge-sort.html">归并排序</a><div class="sum">先对半拆到只剩一个，再两两合并成有序</div></td><td><span class="badge medium">中等</span></td><td class="tags"><span class=tag>排序</span><span class=tag>分治</span><span class=tag>递归</span></td></tr>
+<tr class="grp"><td colspan="4">二叉树</td></tr>
+<tr data-id="16"><td class="n">16</td><td><a href="16-inorder-traversal.html">二叉树的中序遍历</a><div class="sum">左子树 → 根 → 右子树；递归好写，迭代用栈模拟</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>二叉树</span><span class=tag>递归</span><span class=tag>栈</span></td></tr>
+<tr data-id="17"><td class="n">17</td><td><a href="17-max-depth.html">二叉树的最大深度</a><div class="sum">树的深度 = 左右子树深度的较大值 + 1</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>二叉树</span><span class=tag>递归</span></td></tr>
+<tr data-id="18"><td class="n">18</td><td><a href="18-level-order.html">二叉树的层序遍历</a><div class="sum">用队列一层一层往下走，先记下这一层有几个</div></td><td><span class="badge medium">中等</span></td><td class="tags"><span class=tag>二叉树</span><span class=tag>BFS</span><span class=tag>队列</span></td></tr>
+<tr class="grp"><td colspan="4">动态规划</td></tr>
+<tr data-id="19"><td class="n">19</td><td><a href="19-climbing-stairs.html">爬楼梯</a><div class="sum">到第 n 阶的走法 = 到 n-1 阶 + 到 n-2 阶</div></td><td><span class="badge easy">简单</span></td><td class="tags"><span class=tag>动态规划</span><span class=tag>递归</span></td></tr>
+<tr data-id="20"><td class="n">20</td><td><a href="20-maximum-subarray.html">最大子数组和</a><div class="sum">前面的和是负数就扔掉，从当前数重新开始</div></td><td><span class="badge medium">中等</span></td><td class="tags"><span class=tag>动态规划</span><span class=tag>贪心</span></td></tr></tbody></table>
+</section>
+
+<section>
+<h2 id="how">每道题怎么学</h2>
+<p>每道题的页面结构都一样，顶部有小节导航可以直接跳：</p>
+<div class="cards">
+  <div class="card"><h4>① 一句话记住</h4><p>这道题的核心套路，复习时只看这一句。</p></div>
+  <div class="card"><h4>② 题目 → 最笨的办法</h4><p>先用大白话弄懂题意，再想最直接的做法，看它慢在哪。</p></div>
+  <div class="card"><h4>③ 核心思路 → 手动走一遍</h4><p>关键的观察是怎么想到的；再用具体数字一步步推，配图和表格。</p></div>
+  <div class="card"><h4>④ 代码 → 逐行讲解</h4><p>Python / Java 完整代码（可直接运行），并解释每个关键行和用到的语法。</p></div>
+  <div class="card"><h4>⑤ 复杂度 → 易错点</h4><p>为什么是这个复杂度，以及新手最容易写错的地方。</p></div>
+  <div class="card"><h4>⑥ 面试话术 → 举一反三</h4><p>面试时怎么把思路说出来，这个套路还能做哪些题。</p></div>
+</div>
+
+<h3>推荐的练习方法</h3>
+<ol class="steps">
+  <li><strong>先自己想 5 分钟</strong>：哪怕只想出最笨的办法也行。想不出来很正常，直接往下看。</li>
+  <li><strong>看讲解，跟着「手动走一遍」在纸上推</strong>。能自己推出表格里的每一行，就说明真懂了。</li>
+  <li><strong>打开右上角的「练习模式」</strong>，代码会被遮住。关掉讲解，自己从头写一遍。</li>
+  <li><strong>对答案，并真的跑一下</strong>：复制到本地运行，或者去 LeetCode 提交（<a href="basics.html#run">怎么运行？</a>）。</li>
+  <li><strong>隔一两天再不看答案重写一遍</strong>，并试着把「面试时可以这样说」讲出来。都能做到，就点页面底部的「标记为已掌握」。</li>
+</ol>
+<div class="callout tip">
+  <div class="callout-title">页面上的小功能</div>
+  <ul>
+    <li>右上角 <strong>Python / Java</strong> 切换全站代码语言，会记住你的选择；每个代码块上方也能单独切换。</li>
+    <li>代码块右上角可以<strong>一键复制</strong>，复制下来的是完整可运行的程序。</li>
+    <li>标记「已掌握」后，左侧目录和上面的题目表里会出现 ✓。</li>
+  </ul>
+</div>
+</section>
+
+<section>
+<h2 id="plan">参考学习计划（8 天）</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>天</th><th>内容</th><th>这一天的重点</th></tr></thead>
+<tbody>
+<tr><td>第 1 天</td><td><a href="basics.html">语法速查</a> + 01 两数之和 + 02 移动零</td><td>找回手感：列表、字典、for 循环；第一次见「哈希表」和「双指针」</td></tr>
+<tr><td>第 2 天</td><td>03 合并两个有序数组 + 04 买卖股票 + 05 有效的括号</td><td>双指针的变化；一次遍历记录最优值；栈</td></tr>
+<tr><td>第 3 天</td><td>06 验证回文串 + 07 无重复字符的最长子串 + 13 二分查找</td><td>左右指针；滑动窗口；二分的边界</td></tr>
+<tr><td>第 4 天</td><td>08 反转链表 + 09 合并两个有序链表</td><td>从零认识链表；链表题一定要<strong>画图</strong>；哑节点</td></tr>
+<tr><td>第 5 天</td><td>10 环形链表 + 11 删除倒数第 N 个结点 + 12 用栈实现队列</td><td>快慢指针；用两个栈拼出队列（做 12 题前先回看 05 题讲的栈）</td></tr>
+<tr><td>第 6 天</td><td>14 快速排序 + 15 归并排序</td><td>分治思想；两种排序必须能默写</td></tr>
+<tr><td>第 7 天</td><td>16 ~ 18 二叉树三题</td><td>递归三问；用队列按层遍历（BFS）</td></tr>
+<tr><td>第 8 天</td><td>19 爬楼梯 + 20 最大子数组和 + 总复习</td><td>动态规划入门；把所有题限时重写一遍</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2 id="patterns">解题套路速查：看到什么，想到什么</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>题目有这种特征</th><th>优先想到</th><th>例题</th></tr></thead>
+<tbody>
+<tr><td>找两个数配对；判断某个东西是否出现过</td><td><strong>哈希表</strong>（dict / HashMap / set）</td><td>01、07</td></tr>
+<tr><td>数组原地挪动元素；两个有序数组；从两头往中间比较</td><td><strong>双指针</strong></td><td>02、03、06</td></tr>
+<tr><td>只能买一次卖一次；记住「到目前为止」最好的东西</td><td><strong>一次遍历 + 记录最值</strong></td><td>04</td></tr>
+<tr><td>最长 / 最短的<strong>连续</strong>子串或子数组</td><td><strong>滑动窗口</strong></td><td>07</td></tr>
+<tr><td>括号匹配；「最近一个还没处理的东西」</td><td><strong>栈</strong></td><td>05、12、16</td></tr>
+<tr><td>链表找环、找倒数第 k 个、找中点</td><td><strong>快慢指针</strong></td><td>10、11</td></tr>
+<tr><td>链表的头节点可能被删掉或改掉</td><td><strong>哑节点 dummy</strong></td><td>09、11</td></tr>
+<tr><td>数组有序 + 查找</td><td><strong>二分查找</strong></td><td>13</td></tr>
+<tr><td>把大问题拆成两半，分别解决再合并</td><td><strong>分治 + 递归</strong></td><td>14、15</td></tr>
+<tr><td>树的几乎所有问题</td><td><strong>递归</strong>（相信函数的定义）</td><td>16、17</td></tr>
+<tr><td>按层处理；求最少步数</td><td><strong>BFS + 队列</strong></td><td>18</td></tr>
+<tr><td>第 n 步的答案能由前几步的答案算出来；求方案数或最大值</td><td><strong>动态规划</strong></td><td>19、20</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2 id="tips">面试手撕的通用流程</h2>
+<ol class="steps">
+  <li><strong>复述题目，问清边界</strong>：数组会不会是空的？有没有负数、重复元素？结果有没有可能不存在？面试官很看重这一步。</li>
+  <li><strong>先说暴力解法和它的复杂度</strong>：证明你至少能解决问题，也给后面的优化做铺垫。</li>
+  <li><strong>说优化思路，得到面试官认可后再写代码</strong>：别闷头写，写错方向很浪费时间。</li>
+  <li><strong>写代码时边写边说</strong>：变量名起得有意义，关键的地方简单解释一句。</li>
+  <li><strong>写完用一个小例子手动跑一遍</strong>，再检查边界情况（空输入、只有一个元素等），最后说出时间和空间复杂度。</li>
+</ol>
+<div class="callout analogy">
+  <div class="callout-title">心态</div>
+  <p>手撕代码考的不只是「写对」，更是「你怎么想问题、怎么沟通」。卡住了就把你现在的想法说出来，面试官往往会给提示。这 20 道题里每一道都有「面试时可以这样说」，多练几遍，会越来越自然。</p>
+</div>
+</section>
+
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js?v=5a7f765e"></script>
+</body>
+</html>

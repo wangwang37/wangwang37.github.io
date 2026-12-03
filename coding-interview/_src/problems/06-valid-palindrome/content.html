@@ -1,0 +1,231 @@
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p>左右<strong>两个指针</strong>从两头往中间走：各自先<strong>跳过不是字母数字的字符</strong>，再<strong>忽略大小写</strong>比较；有一对不相等就不是回文，两个指针相遇了还没出问题就是回文。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p><strong>回文</strong>就是正着读和倒着读一模一样的字符串，比如 <code>"level"</code>、<code>"racecar"</code>、<code>"12321"</code>。</p>
+<p>这道题给你一个字符串 <code>s</code>，里面可能有大小写字母、数字、空格、标点符号。请判断它是不是回文，但有两条特殊规则：</p>
+<ul>
+  <li><strong>只看字母和数字</strong>，空格、逗号、冒号、感叹号这些统统忽略；</li>
+  <li><strong>不区分大小写</strong>，<code>A</code> 和 <code>a</code> 算同一个字符。</li>
+</ul>
+<p>换句话说：先把字符串里的字母数字挑出来、全部变成小写，看这串东西是不是回文。约束：长度 1 到 2×10<sup>5</sup>，只包含可打印的 ASCII 字符（英文键盘上能打出来的那些）。</p>
+<div class="example"><b>输入：</b>s = "A man, a plan, a canal: Panama"
+<b>输出：</b>true
+<b>解释：</b>只留字母数字并转小写后是 "amanaplanacanalpanama"，正反读一样</div>
+<div class="example"><b>输入：</b>s = "race a car"
+<b>输出：</b>false
+<b>解释：</b>处理后是 "raceacar"，倒过来是 "racaecar"，不一样</div>
+<div class="example"><b>输入：</b>s = " "
+<b>输出：</b>true
+<b>解释：</b>去掉空格后是空字符串 ""，空字符串正反读都一样，算回文</div>
+</section>
+
+<section>
+<h2 id="brute">先想最笨的办法</h2>
+<p>最直接的做法就是照着题目的意思来，分两步：</p>
+<ol class="steps">
+  <li><strong>清洗</strong>：遍历字符串，只留下字母和数字，并且都转成小写，得到一个干净的新字符串 <code>cleaned</code>。</li>
+  <li><strong>比较</strong>：把 <code>cleaned</code> 反转，看和原来是不是一样。</li>
+</ol>
+<!--CODE:brute|暴力解法：先清洗，再和反转后的自己比较-->
+<p>这里用到的几个工具：</p>
+<ul>
+  <li><strong>判断字母数字</strong>：Python 的 <code>ch.isalnum()</code>（is alpha-numeric 的缩写），Java 的 <code>Character.isLetterOrDigit(c)</code>。是字母或数字就返回真，空格、标点返回假。</li>
+  <li><strong>转小写</strong>：Python 的 <code>ch.lower()</code>，Java 的 <code>Character.toLowerCase(c)</code>。本来就是小写字母或者是数字的，原样返回。</li>
+  <li><strong>反转字符串</strong>：Python 用切片 <code>cleaned[::-1]</code>。切片的完整写法是 <code>[起点:终点:步长]</code>，起点终点都省略表示整个字符串，步长 <code>-1</code> 表示<strong>从后往前一个一个取</strong>，取出来正好是反过来的。Java 用 <code>new StringBuilder(cleaned).reverse().toString()</code>：<code>StringBuilder</code> 是「可以修改的字符串」，它有现成的 <code>reverse()</code> 方法，反转完再 <code>toString()</code> 变回普通字符串。</li>
+  <li><strong>拼接</strong>：Python 的 <code>"".join(chars)</code> 把一个字符列表用空字符串连起来，<code>['a', 'b']</code> → <code>"ab"</code>。Java 用 <code>StringBuilder</code> 的 <code>append</code> 一个个往后加。</li>
+</ul>
+<p>这个办法时间是 O(n)，已经不慢了。它的问题在<strong>空间</strong>：要额外造一个清洗后的字符串，再造一个反转后的字符串，都是 O(n) 的额外内存。面试官通常会追问：<strong>能不能不开新字符串，O(1) 额外空间完成？</strong></p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：左右双指针，原地往中间比</h2>
+<h3>关键观察：回文只需要「两头对着比」</h3>
+<p>判断回文，其实不需要真的把字符串反转出来。回文的定义可以换个说法：<strong>第 1 个和倒数第 1 个相同，第 2 个和倒数第 2 个相同……一直比到中间</strong>。</p>
+<p>所以只要两个变量：<code>left</code> 从最左边出发，<code>right</code> 从最右边出发，比较 <code>s[left]</code> 和 <code>s[right]</code>，相同就 <code>left</code> 右移一格、<code>right</code> 左移一格，继续比。这种用两个下标变量配合着走的技巧叫<strong>双指针</strong>（这里的「指针」就是指下标，不是 C 语言那种指针）。两个指针从两头往中间走、最后碰头的这种，也叫<strong>对撞指针</strong>。</p>
+<div class="callout analogy">
+  <div class="callout-title">打个比方</div>
+  <p>两个人站在一排字的两头核对：左边的人从左往右念，右边的人从右往左念，每次各念一个字，对一下是不是一样。遇到标点符号、空格，自己往前多走一步跳过去就行，不用先把整排字重新抄一遍。两个人走到中间碰头了，还没发现对不上的，就是回文。</p>
+</div>
+
+<h3>加上「跳过」和「忽略大小写」</h3>
+<p>题目要求忽略非字母数字的字符，那么每次比较之前：</p>
+<ul>
+  <li><code>left</code> 指着的如果不是字母数字，就往右挪，直到停在一个字母或数字上；</li>
+  <li><code>right</code> 指着的如果不是字母数字，就往左挪，直到停在一个字母或数字上；</li>
+  <li>然后把两个字符都转成小写再比较。</li>
+</ul>
+
+<h3>具体步骤</h3>
+<ol class="steps">
+  <li><code>left = 0</code>，<code>right = len(s) - 1</code>（最后一个字符的下标）。</li>
+  <li>只要 <code>left &lt; right</code>，就重复下面几步：</li>
+  <li><code>left</code> 往右跳过所有非字母数字的字符（同时保证 <code>left &lt; right</code>）。</li>
+  <li><code>right</code> 往左跳过所有非字母数字的字符（同时保证 <code>left &lt; right</code>）。</li>
+  <li>比较两个字符的小写：不相等 → <strong>返回 false</strong>；相等 → <code>left += 1</code>，<code>right -= 1</code>。</li>
+  <li>循环结束（两个指针相遇或者交错了），没发现问题 → <strong>返回 true</strong>。</li>
+</ol>
+
+<div class="callout warn">
+  <div class="callout-title">为什么里面的 while 也要判断 <code>left &lt; right</code>？</div>
+  <p>外层的 <code>while left &lt; right</code> 只在<strong>每一轮开始时</strong>检查一次。进到循环里以后，<code>left</code> 在内层 while 里可能一口气往右跳好多格，外层管不着。</p>
+  <p>看这个例子：<code>s = ".,"</code>（两个都是符号）。一开始 <code>left = 0</code>，<code>right = 1</code>。如果内层只写 <code>while not s[left].isalnum()</code>：</p>
+  <ul>
+    <li><code>s[0]</code> 是 <code>.</code>，跳过，<code>left = 1</code>；</li>
+    <li><code>s[1]</code> 是 <code>,</code>，跳过，<code>left = 2</code>；</li>
+    <li>去看 <code>s[2]</code>——字符串只有 2 个字符，下标 2 不存在！Python 抛 <code>IndexError</code>，Java 抛 <code>StringIndexOutOfBoundsException</code>，程序直接崩掉。</li>
+  </ul>
+  <p>加上 <code>left &lt; right</code> 以后，<code>left</code> 最多走到 <code>right</code> 的位置就停下，绝不会越界。这时 <code>left == right</code>，两个指针指着<strong>同一个字符</strong>，自己和自己比当然相等，不会误判；然后两个指针交错，外层循环结束，返回 true（<code>".,"</code> 清洗后是空串，确实是回文）。</p>
+  <p>另外，<code>left &lt; right</code> 还保证了两个指针<strong>不会互相越过对方</strong>去比较已经比过的字符，逻辑更干净。</p>
+</div>
+
+<div class="callout tip">
+  <div class="callout-title">为什么是 <code>left &lt; right</code>，不是 <code>left &lt;= right</code>？</div>
+  <p>当 <code>left == right</code> 时，两个指针指着同一个字符（奇数长度的正中间那个），它和自己比较一定相等，没必要比。所以写 <code>&lt;</code> 就够了。写成 <code>&lt;=</code> 也不会出错，只是多比一次。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>用 <code>s = "Race car!"</code> 走一遍。它清洗后是 <code>"racecar"</code>，应该返回 true。为了看清楚，下图里空格画成 <code>␣</code>：</p>
+<div class="viz">
+  <div class="arr">
+    <div class="cell hl"><span class="v">R</span><span class="i">0</span><span class="p">left</span></div>
+    <div class="cell"><span class="v">a</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell"><span class="v">c</span><span class="i">2</span><span class="p"></span></div>
+    <div class="cell"><span class="v">e</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell"><span class="v">␣</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell"><span class="v">c</span><span class="i">5</span><span class="p"></span></div>
+    <div class="cell"><span class="v">a</span><span class="i">6</span><span class="p"></span></div>
+    <div class="cell"><span class="v">r</span><span class="i">7</span><span class="p"></span></div>
+    <div class="cell hl"><span class="v">!</span><span class="i">8</span><span class="p">right</span></div>
+  </div>
+  <div class="viz-cap">一开始：left = 0，right = 8（最后一个字符）</div>
+</div>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>轮</th><th>left 跳过后停在</th><th>right 跳过后停在</th><th>比较（转小写后）</th><th>结果</th><th>移动后</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>0（R，不用跳）</td><td class="hl">8 是 ! → 跳到 7（r）</td><td>r vs r</td><td class="note">相等 ✓</td><td>left=1, right=6</td></tr>
+    <tr><td>2</td><td>1（a）</td><td>6（a）</td><td>a vs a</td><td class="note">相等 ✓</td><td>left=2, right=5</td></tr>
+    <tr><td>3</td><td>2（c）</td><td>5（c）</td><td>c vs c</td><td class="note">相等 ✓</td><td>left=3, right=4</td></tr>
+    <tr><td>4</td><td>3（e）</td><td class="hl">4 是空格 → 跳到 3，此时 left == right，停</td><td>e vs e</td><td class="note">自己和自己比，相等 ✓</td><td>left=4, right=2</td></tr>
+    <tr class="hit"><td>—</td><td colspan="3" class="note">left = 4 不再小于 right = 2，外层循环结束</td><td class="note"><strong>返回 true</strong></td><td>—</td></tr>
+  </tbody>
+</table>
+</div>
+<p>第 4 轮是关键：<code>right</code> 想跳过空格往左走，但走到和 <code>left</code> 重合就被 <code>left &lt; right</code> 拦住了。此时比较的是同一个字符 <code>e</code>，不影响结果。</p>
+<div class="viz">
+  <div class="arr">
+    <div class="cell ok"><span class="v">R</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell ok"><span class="v">a</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell ok"><span class="v">c</span><span class="i">2</span><span class="p"></span></div>
+    <div class="cell hl"><span class="v">e</span><span class="i">3</span><span class="p">left right</span></div>
+    <div class="cell dim"><span class="v">␣</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell ok"><span class="v">c</span><span class="i">5</span><span class="p"></span></div>
+    <div class="cell ok"><span class="v">a</span><span class="i">6</span><span class="p"></span></div>
+    <div class="cell ok"><span class="v">r</span><span class="i">7</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">!</span><span class="i">8</span><span class="p"></span></div>
+  </div>
+  <div class="viz-cap">第 4 轮比较时：绿色是已经配对成功的，灰色是被跳过的符号，两个指针重合在 e 上</div>
+</div>
+<p>再看一个返回 false 的例子 <code>s = "race a car"</code>（下标：r0 a1 c2 e3 ␣4 a5 ␣6 c7 a8 r9）：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>轮</th><th>left 停在</th><th>right 停在</th><th>比较</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>0（r）</td><td>9（r）</td><td>r vs r</td><td class="note">相等 ✓</td></tr>
+    <tr><td>2</td><td>1（a）</td><td>8（a）</td><td>a vs a</td><td class="note">相等 ✓</td></tr>
+    <tr><td>3</td><td>2（c）</td><td>7（c）</td><td>c vs c</td><td class="note">相等 ✓</td></tr>
+    <tr class="hit"><td>4</td><td>3（e）</td><td class="hl">6 是空格 → 跳到 5（a）</td><td>e vs a</td><td class="note"><strong>不相等，返回 false</strong></td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>和暴力解法相比，这里没有造任何新字符串，直接在原字符串上用两个下标比较。演示里的 <code>".,"</code> 和 <code>"0P"</code> 是两个专门用来抓 bug 的例子（见易错点）。</p>
+<!--CODE:solution|左右双指针（推荐）-->
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>left, right = 0, len(s) - 1</code>：一行给两个变量赋值，等价于分两行写 <code>left = 0</code> 和 <code>right = len(s) - 1</code>。最后一个字符的下标是 <code>len(s) - 1</code>，因为下标从 0 开始。</li>
+  <li><code>while left &lt; right:</code>：外层循环，两个指针还没相遇就继续。</li>
+  <li><code>while left &lt; right and not s[left].isalnum():</code>：
+    <ul>
+      <li><code>s[left]</code> 取出下标 <code>left</code> 上的字符（Python 里单个字符也是字符串）；</li>
+      <li><code>.isalnum()</code>：是字母或数字返回 <code>True</code>；前面加 <code>not</code> 就是「不是字母数字」，也就是需要跳过的字符；</li>
+      <li><code>and</code> 是短路的：<code>left &lt; right</code> 不成立时，后面的 <code>s[left]</code> 根本不会执行，所以不会越界。</li>
+    </ul>
+  </li>
+  <li><code>left += 1</code> / <code>right -= 1</code>：Python 没有 <code>++</code> 和 <code>--</code>，要写 <code>+= 1</code>。</li>
+  <li><code>if s[left].lower() != s[right].lower():</code>：两边都转成小写再比。<code>lower()</code> 返回一个新字符串，不会改动原来的 <code>s</code>（Python 的字符串是不可修改的）。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>int left = 0, right = s.length() - 1;</code>：一行声明两个 <code>int</code> 变量。注意字符串长度是 <code>s.length()</code>（带括号的方法），数组长度才是 <code>arr.length</code>（不带括号），这两个很容易记混。</li>
+  <li><code>s.charAt(left)</code>：取字符串第 <code>left</code> 个字符，得到 <code>char</code>。Java 的字符串不能用 <code>s[left]</code> 这种写法。</li>
+  <li><code>Character.isLetterOrDigit(c)</code>：<code>Character</code> 类里的静态方法，判断是不是字母或数字，相当于 Python 的 <code>isalnum()</code>。前面加 <code>!</code> 表示「不是」。</li>
+  <li><code>&amp;&amp;</code>：和 Python 的 <code>and</code> 一样是短路的，<code>left &lt; right</code> 为假时，后面的 <code>charAt</code> 不会执行。</li>
+  <li><code>Character.toLowerCase(c)</code>：转小写，返回 <code>char</code>。两个 <code>char</code> 是基本类型，可以直接用 <code>!=</code> 比较值。</li>
+  <li>内层 <code>while</code> 的条件比较长，所以折成了两行写，Java 不在乎换行，只认括号和分号。</li>
+</ul>
+<div class="callout tip">
+  <div class="callout-title">小知识：这两组方法其实不只认英文</div>
+  <p>Python 的 <code>isalnum()</code> 和 Java 的 <code>isLetterOrDigit()</code> 都支持 Unicode，比如汉字 <code>'中'</code> 也会被当作「字母」。这道题保证输入只有 ASCII 字符，所以它们和「是不是 a-z、A-Z、0-9」完全等价，放心用。</p>
+</div>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(n)</div><p>虽然有两层 while，但 <code>left</code> 只会往右走、<code>right</code> 只会往左走，两个指针加起来一共最多走 n 步，每个字符最多被看一次。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(1)</div><p>只用了 <code>left</code>、<code>right</code> 两个整数变量，不管字符串多长，额外内存都不变。</p></div>
+</div>
+<p>暴力解法时间同样是 O(n)，但空间是 O(n)（清洗后的字符串 + 反转后的字符串）。双指针的优势在<strong>省空间</strong>，而且发现不相等可以<strong>立刻返回</strong>，不用先把整串清洗完。</p>
+<div class="callout tip">
+  <div class="callout-title">两层循环为什么不是 O(n²)？</div>
+  <p>判断复杂度不能只数循环有几层，要看<strong>总共干了多少活</strong>。这里内层 while 每执行一次，<code>left</code> 或 <code>right</code> 就往中间靠一格，而它们之间总共只有 n 格距离，所以所有循环加起来最多跑 n 次左右。</p>
+</div>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>内层 while 不判断 <code>left &lt; right</code></strong>：遇到全是符号的字符串（如 <code>".,"</code>、<code>"!!!"</code>）会一路冲出字符串，下标越界崩溃。正确做法：内层条件写成 <code>left &lt; right and ...</code>，且 <code>left &lt; right</code> 要写在<strong>前面</strong>（靠短路保护后面的取下标）。</li>
+  <li><strong>用 <code>if</code> 代替内层 <code>while</code></strong>：<code>if</code> 只能跳过<strong>一个</strong>符号。遇到连续的符号，比如 <code>",.a"</code>，<code>left</code> 跳过 <code>,</code> 后停在 <code>.</code> 上，拿 <code>.</code> 去和 <code>a</code> 比，误判为 false。正确做法：用 <code>while</code>，一直跳到字母数字为止。</li>
+  <li><strong>只判断字母、忘了数字</strong>：用了 Python 的 <code>isalpha()</code> 或 Java 的 <code>Character.isLetter()</code>，数字会被当成符号跳过。<code>"0P"</code> 会变成只剩 <code>P</code>，误判为 true（正确答案是 false）。</li>
+  <li><strong>用「ASCII 码相差 32」来忽略大小写</strong>：有人写 <code>abs(a - b) == 32</code> 判断大小写字母相同，但 <code>'0'</code> 是 48、<code>'P'</code> 是 80，正好也差 32，<code>"0P"</code> 又被误判。正确做法：老老实实用 <code>lower()</code> / <code>toLowerCase()</code> 转小写再比。</li>
+  <li><strong>比较完忘了移动指针</strong>：漏写 <code>left += 1; right -= 1</code>，外层循环永远比同一对字符，死循环。</li>
+  <li><strong>Java 暴力解法里在原来的 <code>sb</code> 上直接 <code>reverse()</code></strong>：<code>reverse()</code> 不是返回一个新的反转副本，而是<strong>把 <code>sb</code> 本身改掉</strong>（再返回它自己）。如果之后又拿 <code>sb</code> 当「原字符串」去比较，其实是反转后的和反转后的比，永远相等。稳妥做法：像代码里那样，先 <code>toString()</code> 存下 <code>cleaned</code>，再 <code>new StringBuilder(cleaned).reverse()</code> 新建一个来反转。</li>
+  <li><strong>Java 用 <code>==</code> 比较两个字符串</strong>：<code>==</code> 比的是「是不是同一个对象」，内容相同也可能返回 false。比较字符串内容要用 <code>equals</code>。（两个 <code>char</code> 用 <code>==</code> 没问题，它们是基本类型。）</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>最直接的做法是先把字母数字挑出来、转小写，拼成新字符串，再和它的反转比较。时间 O(n)，但需要 O(n) 的额外空间。</p>
+  <p>可以优化成 O(1) 空间：用左右两个指针从两头往中间走，每次先各自跳过非字母数字的字符，然后忽略大小写比较，不相等直接返回 false，相等就同时往中间移动。</p>
+  <p>内层跳过字符的循环里也要判断 left &lt; right，否则全是符号的输入会越界。</p>
+  <p>每个字符最多被访问一次，时间 O(n)，空间 O(1)。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>看到「从两头往中间比较 / 收缩」「判断对称」→ 想到左右对撞双指针。</strong>它通常能把「造一个新数组/字符串」的做法优化到 O(1) 空间。</li>
+  <li>进阶：LeetCode 680 验证回文串 II（最多可以删掉一个字符，遇到不相等时分别试「跳过左边」和「跳过右边」）。</li>
+  <li>同样是对撞双指针：LeetCode 344 反转字符串、167 两数之和 II（有序数组）、11 盛最多水的容器、15 三数之和。</li>
+  <li>和回文相关但思路不同：LeetCode 5 最长回文子串（从中心向两边扩展，指针方向正好相反）、234 回文链表（链表不能从后往前走，要用快慢指针找中点再反转后半段，会用到 <a href="08-reverse-linked-list.html">第 8 题 反转链表</a>）。</li>
+  <li>本站其他双指针题：<a href="02-move-zeroes.html">第 2 题 移动零</a>（两个指针同向走）、<a href="03-merge-sorted-array.html">第 3 题 合并两个有序数组</a>（从后往前）、<a href="07-longest-substring.html">第 7 题 无重复字符的最长子串</a>（滑动窗口，也是同向双指针）。</li>
+</ul>
+</section>

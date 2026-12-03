@@ -1,0 +1,314 @@
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p>用 <code>left</code>、<code>right</code> 两个指针框出一个「<strong>里面没有重复字符</strong>」的窗口：<code>right</code> 每次往右<strong>扩张</strong>一格；新来的字符和窗口里的重复了，就让 <code>left</code> 往右<strong>收缩</strong>，直到不重复为止。整个过程中窗口出现过的最大长度就是答案。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>给你一个字符串 <code>s</code>，请找出其中<strong>不含重复字符</strong>的<strong>最长子串</strong>，返回它的<strong>长度</strong>（只要长度，不用返回子串本身）。</p>
+<p>先把「子串」这个词弄清楚，这是这道题最容易误解的地方：</p>
+<ul>
+  <li><strong>子串</strong>：字符串里<strong>连续的一段</strong>。比如 <code>"pwwkew"</code> 里的 <code>"wke"</code>，是从下标 2 到 4 连着取的。</li>
+  <li><strong>子序列</strong>：可以<strong>跳着取</strong>，只要保持先后顺序。比如 <code>"pwke"</code> 是 <code>"pwwkew"</code> 的子序列（跳过了一个 w），但<strong>不是子串</strong>。</li>
+</ul>
+<p>这道题要的是子串，必须是连续的。约束：长度 0 到 5×10<sup>4</sup>，字符可能是英文字母、数字、符号和空格。</p>
+<div class="example"><b>输入：</b>s = "abcabcbb"
+<b>输出：</b>3
+<b>解释：</b>最长的无重复子串是 "abc"（"bca"、"cab" 也行），长度 3</div>
+<div class="example"><b>输入：</b>s = "bbbbb"
+<b>输出：</b>1
+<b>解释：</b>全是 b，任何长度 ≥ 2 的子串都有重复，最长只能是 "b"</div>
+<div class="example"><b>输入：</b>s = "pwwkew"
+<b>输出：</b>3
+<b>解释：</b>答案是 "wke"。注意 "pwke" 虽然没有重复，但它是子序列不是子串（不连续），不算</div>
+</section>
+
+<section>
+<h2 id="brute">先想最笨的办法</h2>
+<h3>第一步：把所有子串都试一遍</h3>
+<p>最直接的想法：<strong>枚举每一个子串，检查它有没有重复字符</strong>，没有重复的话就用它的长度更新答案。</p>
+<p>怎么枚举所有子串？子串由「起点 <code>i</code>」和「终点 <code>j</code>」决定，所以两层循环：外层选起点，内层选终点（<code>j</code> 从 <code>i</code> 开始，表示子串 <code>s[i..j]</code>，两头都包含）。检查有没有重复，可以借助<strong>集合</strong>（set）：集合里不会有重复元素，把子串的字符全放进集合，如果集合大小和子串长度一样，说明没有重复。</p>
+<!--CODE:brute|暴力解法：枚举所有子串-->
+<p>算一下有多慢：长度为 n 的字符串，子串大约有 <code>n × n ÷ 2</code> 个；检查每个子串又要把它从头看一遍，最多 n 步。总共是 <strong>O(n³)</strong>。题目里 n 最大是 5×10<sup>4</sup>，n³ 约等于 10<sup>14</sup>，跑到天荒地老也跑不完。</p>
+
+<h3>第二步：稍微聪明一点——遇到重复就别往后试了</h3>
+<p>固定一个起点 <code>i</code>，让终点 <code>j</code> 一格一格往右延伸，同时用一个集合记录已经有哪些字符。一旦 <code>s[j]</code> 已经在集合里，说明出现了重复——<strong>再往右延伸也没用了</strong>，因为更长的子串一定也包含这两个重复的字符。于是直接停下，换下一个起点。</p>
+<p>用 <code>"abcabcbb"</code> 试一下：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>起点 i</th><th>往右延伸的过程</th><th>以 i 开头的最长无重复子串</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td class="note">a → ab → abc → 再加 a 重复了，停</td><td>abc（3）</td></tr>
+    <tr><td>1</td><td class="note">b → bc → bca → 再加 b 重复了，停</td><td>bca（3）</td></tr>
+    <tr><td>2</td><td class="note">c → ca → cab → 再加 c 重复了，停</td><td>cab（3）</td></tr>
+    <tr><td>3</td><td class="note">a → ab → abc → 再加 b 重复了，停</td><td>abc（3）</td></tr>
+    <tr><td>4</td><td class="note">b → bc → 再加 b 重复了，停</td><td>bc（2）</td></tr>
+    <tr><td>…</td><td class="note">…</td><td>…</td></tr>
+  </tbody>
+</table>
+</div>
+<p>这样是 <strong>O(n²)</strong>，好了一些，但还是不够快。仔细看表格，有大量<strong>重复劳动</strong>：</p>
+<ul>
+  <li>起点 0 那一轮，我们已经知道 <code>"abc"</code> 里没有重复；</li>
+  <li>换到起点 1 时，却把集合清空，从 <code>b</code> 开始<strong>重新</strong>检查 <code>b</code>、<code>bc</code>……可 <code>"bc"</code> 是 <code>"abc"</code> 的一部分，它肯定没有重复，根本不用再查！</li>
+  <li>真正需要关心的只有一件事：<strong>把最左边的 <code>a</code> 去掉以后，刚才卡住的那个 <code>a</code>（下标 3）能不能加进来？</strong></li>
+</ul>
+<p style="text-align:center"><mark>不要每次都从头再来：左边去掉一个，右边接着往后走，中间那一段直接沿用。</mark></p>
+<p>这个想法，就是<strong>滑动窗口</strong>。</p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：滑动窗口</h2>
+<h3>什么是滑动窗口</h3>
+<p><strong>窗口</strong>就是数组或字符串里<strong>连续的一段</strong>，用两个下标表示它的边界：左边界 <code>left</code> 和右边界 <code>right</code>，窗口里的内容就是 <code>s[left..right]</code>（两头都包含）。</p>
+<p>窗口只有两种动作：</p>
+<ul>
+  <li><strong>扩张</strong>：<code>right</code> 往右走一格，把一个新字符<strong>放进</strong>窗口；</li>
+  <li><strong>收缩</strong>：<code>left</code> 往右走一格，把最左边的字符<strong>移出</strong>窗口。</li>
+</ul>
+<p>关键在于：<strong><code>left</code> 和 <code>right</code> 都只往右走，从不回头</strong>。整个窗口就像在字符串上从左往右「滑」过去，所以叫滑动窗口。因为两个指针都不回头，每个字符最多进窗口一次、出窗口一次，总工作量只有 O(n)。</p>
+<div class="callout analogy">
+  <div class="callout-title">打个比方</div>
+  <p>想象一条<strong>毛毛虫</strong>在一排字母上往右爬，它身体盖住的那一段就是窗口。它爬的方式是：头先往前伸一格（<code>right</code> 扩张），尾巴再跟着往前收（<code>left</code> 收缩）。身体始终是连续的一段，而且只会往前爬，不会倒退。</p>
+  <p>这道题给毛毛虫定了一条规矩：<strong>身上不能有两个一样的字母</strong>。头伸出去碰到一个身上已经有的字母时，就把尾巴往前收，一直收到把身上那个旧的同样字母甩掉为止，然后头才能把新字母纳进来。我们要找的，就是毛毛虫在爬的过程中<strong>身体最长的时候有多长</strong>。</p>
+</div>
+
+<h3>这道题的窗口规则</h3>
+<p>我们让窗口始终满足一个条件：<mark>窗口里没有重复字符</mark>。每一轮：</p>
+<ol class="steps">
+  <li><code>right</code> 往右一格，准备把新字符 <code>ch = s[right]</code> 放进窗口。</li>
+  <li>如果 <code>ch</code> <strong>已经在窗口里</strong>，放进来就重复了。于是不断把最左边的字符 <code>s[left]</code> 移出窗口、<code>left</code> 加 1，<strong>直到窗口里没有 <code>ch</code> 为止</strong>。</li>
+  <li>把 <code>ch</code> 放进窗口。此时窗口 <code>s[left..right]</code> 一定没有重复。</li>
+  <li>用窗口长度 <code>right - left + 1</code> 更新答案 <code>best</code>。</li>
+</ol>
+<p>第 2 步需要快速回答「<code>ch</code> 在不在窗口里」。如果每次都把窗口从头看一遍，又变慢了。所以我们用一个<strong>集合</strong> <code>window</code> 同步记录窗口里有哪些字符：字符进窗口就 <code>add</code>，出窗口就 <code>remove</code>，查在不在只要 O(1)。</p>
+<div class="callout tip">
+  <div class="callout-title">集合（set）是什么</div>
+  <p>集合可以理解成「只有键、没有值的哈希表」：只关心<strong>某个东西在不在里面</strong>，而且里面<strong>不会有重复</strong>。加入、删除、查询平均都是 O(1)。</p>
+  <ul>
+    <li>Python：<code>window = set()</code>（注意空集合不能写 <code>{}</code>，那是空字典）；<code>window.add(x)</code> 加入，<code>window.remove(x)</code> 删除，<code>x in window</code> 查询。</li>
+    <li>Java：<code>Set&lt;Character&gt; window = new HashSet&lt;&gt;();</code>；<code>add</code>、<code>remove</code>、<code>contains</code> 分别是加入、删除、查询。</li>
+  </ul>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">为什么收缩要用 <code>while</code>，不能用 <code>if</code>？</div>
+  <p>重复的那个旧字符<strong>不一定在窗口最左边</strong>。比如窗口是 <code>"abc"</code>，新来一个 <code>c</code>：旧的 <code>c</code> 在窗口最右边，要把 <code>a</code>、<code>b</code>、<code>c</code> <strong>三个都移出去</strong>，窗口才不含 <code>c</code>。用 <code>if</code> 只会移出一个 <code>a</code>，窗口变成 <code>"bc"</code> 再加上新的 <code>c</code>，还是重复的。</p>
+  <p>所以要写 <code>while ch in window</code>：只要还重复，就继续收缩。</p>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">左边那些字符直接扔掉，不会错过答案吗？</div>
+  <p>假设新字符 <code>ch</code> 在窗口里的旧位置是 <code>p</code>，我们把 <code>left</code> 一直移到 <code>p + 1</code>。被扔掉的是「以 <code>left</code>～<code>p</code> 为起点」的那些子串，它们分两种：</p>
+  <ul>
+    <li>结尾在 <code>right</code> 之前的：之前 <code>right</code> 还小的时候已经算过了，答案里已经记着；</li>
+    <li>结尾在 <code>right</code> 或更右边的：一定同时包含位置 <code>p</code> 和位置 <code>right</code> 上的两个 <code>ch</code>，有重复，本来就不合格。</li>
+  </ul>
+  <p>所以扔掉它们<strong>一点也不亏</strong>。这就是 <code>left</code> 可以放心「只往右、不回头」的原因。</p>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">也不能「一遇到重复就把窗口清空」</div>
+  <p>有人会想：遇到重复了，干脆把窗口清空，从当前字符重新开始。看 <code>s = "dvdf"</code>：窗口 <code>"dv"</code> 遇到第二个 <code>d</code>，如果清空重来，窗口变成 <code>"d"</code>，再加 <code>f</code> 是 <code>"df"</code>，得到 2。但正确答案是 <code>"vdf"</code>，长度 3。</p>
+  <p>正确做法是<strong>只移出到旧的 <code>d</code> 为止</strong>：移出 <code>d</code> 后窗口剩 <code>"v"</code>，<code>v</code> 和新的 <code>d</code> 不冲突，应该保留。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>用 <code>s = "abcabcbb"</code> 完整走一遍。图里<strong>蓝色格子是窗口</strong>，红色是和新字符重复的那个旧字符，灰色是已经被移出窗口的。</p>
+<div class="viz">
+  <div class="arr">
+    <div class="cell win"><span class="v">a</span><span class="i">0</span><span class="p">left</span></div>
+    <div class="cell win"><span class="v">b</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell win"><span class="v">c</span><span class="i">2</span><span class="p">right</span></div>
+    <div class="cell"><span class="v">a</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell"><span class="v">b</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell"><span class="v">c</span><span class="i">5</span><span class="p"></span></div>
+    <div class="cell"><span class="v">b</span><span class="i">6</span><span class="p"></span></div>
+    <div class="cell"><span class="v">b</span><span class="i">7</span><span class="p"></span></div>
+  </div>
+  <div class="viz-cap">① right = 2 时：前三个字符都不重复，一路扩张，窗口 [0, 2] = "abc"，长度 3</div>
+</div>
+<div class="viz">
+  <div class="arr">
+    <div class="cell bad"><span class="v">a</span><span class="i">0</span><span class="p">left</span></div>
+    <div class="cell win"><span class="v">b</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell win"><span class="v">c</span><span class="i">2</span><span class="p"></span></div>
+    <div class="cell hl"><span class="v">a</span><span class="i">3</span><span class="p">right</span></div>
+    <div class="cell"><span class="v">b</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell"><span class="v">c</span><span class="i">5</span><span class="p"></span></div>
+    <div class="cell"><span class="v">b</span><span class="i">6</span><span class="p"></span></div>
+    <div class="cell"><span class="v">b</span><span class="i">7</span><span class="p"></span></div>
+  </div>
+  <div class="viz-cap">② right = 3，新字符是 a，可窗口里已经有一个 a（下标 0，红色）。放进来就重复了，必须收缩</div>
+</div>
+<div class="viz">
+  <div class="arr">
+    <div class="cell dim"><span class="v">a</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell win"><span class="v">b</span><span class="i">1</span><span class="p">left</span></div>
+    <div class="cell win"><span class="v">c</span><span class="i">2</span><span class="p"></span></div>
+    <div class="cell win"><span class="v">a</span><span class="i">3</span><span class="p">right</span></div>
+    <div class="cell"><span class="v">b</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell"><span class="v">c</span><span class="i">5</span><span class="p"></span></div>
+    <div class="cell"><span class="v">b</span><span class="i">6</span><span class="p"></span></div>
+    <div class="cell"><span class="v">b</span><span class="i">7</span><span class="p"></span></div>
+  </div>
+  <div class="viz-cap">③ 移出 s[0] = a，left = 1。窗口里没有 a 了，把新的 a 放进来：窗口 [1, 3] = "bca"，长度还是 3。注意 b、c 没有被重新检查，直接沿用</div>
+</div>
+<p>同样的事情在 right = 4、5 时又发生两次（每次刚好移出最左边一个）。到 right = 6 时情况不一样了：</p>
+<div class="viz">
+  <div class="arr">
+    <div class="cell dim"><span class="v">a</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">b</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">c</span><span class="i">2</span><span class="p"></span></div>
+    <div class="cell win"><span class="v">a</span><span class="i">3</span><span class="p">left</span></div>
+    <div class="cell bad"><span class="v">b</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell win"><span class="v">c</span><span class="i">5</span><span class="p"></span></div>
+    <div class="cell hl"><span class="v">b</span><span class="i">6</span><span class="p">right</span></div>
+    <div class="cell"><span class="v">b</span><span class="i">7</span><span class="p"></span></div>
+  </div>
+  <div class="viz-cap">④ right = 6，新字符 b。窗口 [3, 5] = "abc" 里的 b 在<strong>中间</strong>（下标 4），不在最左边</div>
+</div>
+<div class="viz">
+  <div class="arr">
+    <div class="cell dim"><span class="v">a</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">b</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">c</span><span class="i">2</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">a</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">b</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell win"><span class="v">c</span><span class="i">5</span><span class="p">left</span></div>
+    <div class="cell win"><span class="v">b</span><span class="i">6</span><span class="p">right</span></div>
+    <div class="cell"><span class="v">b</span><span class="i">7</span><span class="p"></span></div>
+  </div>
+  <div class="viz-cap">⑤ while 循环要收缩<strong>两次</strong>：先移出 a（left = 4），b 还在；再移出 b（left = 5），这才没有 b 了。窗口 [5, 6] = "cb"，长度 2</div>
+</div>
+<p>完整的逐步表格（「窗口里的字符」就是集合 <code>window</code> 的内容）：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>right</th><th>ch</th><th>ch 在窗口里吗？</th><th>收缩过程</th><th>窗口 [left, right]</th><th>窗口内容</th><th>长度</th><th>best</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>a</td><td class="note">不在（窗口是空的）</td><td class="note">不用收缩</td><td>[0, 0]</td><td>a</td><td>1</td><td>1</td></tr>
+    <tr><td>1</td><td>b</td><td class="note">不在</td><td class="note">不用收缩</td><td>[0, 1]</td><td>ab</td><td>2</td><td>2</td></tr>
+    <tr><td>2</td><td>c</td><td class="note">不在</td><td class="note">不用收缩</td><td>[0, 2]</td><td>abc</td><td>3</td><td class="hl">3</td></tr>
+    <tr><td>3</td><td>a</td><td class="note"><strong>在</strong></td><td class="note">移出 a，left = 1；没有 a 了</td><td>[1, 3]</td><td>bca</td><td>3</td><td>3</td></tr>
+    <tr><td>4</td><td>b</td><td class="note"><strong>在</strong></td><td class="note">移出 b，left = 2；没有 b 了</td><td>[2, 4]</td><td>cab</td><td>3</td><td>3</td></tr>
+    <tr><td>5</td><td>c</td><td class="note"><strong>在</strong></td><td class="note">移出 c，left = 3；没有 c 了</td><td>[3, 5]</td><td>abc</td><td>3</td><td>3</td></tr>
+    <tr><td>6</td><td>b</td><td class="note"><strong>在</strong></td><td class="note">移出 a，left = 4；b 还在 → 移出 b，left = 5</td><td>[5, 6]</td><td>cb</td><td>2</td><td>3</td></tr>
+    <tr><td>7</td><td>b</td><td class="note"><strong>在</strong></td><td class="note">移出 c，left = 6；b 还在 → 移出 b，left = 7</td><td>[7, 7]</td><td>b</td><td>1</td><td>3</td></tr>
+    <tr class="hit"><td>结束</td><td>—</td><td class="note">—</td><td class="note">—</td><td>—</td><td>—</td><td>—</td><td><strong>3</strong></td></tr>
+  </tbody>
+</table>
+</div>
+<p>数一数：<code>right</code> 走了 8 步，<code>left</code> 从 0 走到 7，一共走了 7 步。两个指针加起来十几步就搞定了，这就是 O(n) 的直观感受。对比暴力解法，要检查 36 个子串。</p>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>先看推荐写法：<strong>滑动窗口 + 集合</strong>。思路和上面的步骤一一对应，最好理解，也最不容易写错。<strong>面试时写这一版就够了。</strong></p>
+<!--CODE:solution|滑动窗口 + 集合（推荐）-->
+
+<h3>进阶写法：用哈希表让 left 直接「跳」过去</h3>
+<p>上面的写法里，收缩时 <code>left</code> 是一格一格挪的。其实我们可以提前知道该挪到哪：如果用一个<strong>哈希表记录每个字符最后一次出现的下标</strong>，遇到重复字符 <code>ch</code> 时，<code>left</code> 直接跳到 <code>ch 上次出现的位置 + 1</code> 就行了，不需要内层 while。</p>
+<!--CODE:jump|进阶：哈希表记录最后出现的位置，left 直接跳-->
+<p>这一版有一个<strong>大坑</strong>：为什么是 <code>left = max(left, last[ch] + 1)</code>，而不是直接 <code>left = last[ch] + 1</code>？</p>
+<p>因为哈希表里的记录<strong>从来不删除</strong>，某个字符上次出现的位置可能<strong>早就在窗口左边了</strong>（已经被移出窗口），这时候它根本不算重复，<code>left</code> 不应该动，更不能<strong>往回退</strong>。看 <code>s = "abba"</code>：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>right</th><th>ch</th><th>last[ch]（更新前）</th><th>left 的计算</th><th>left</th><th>窗口</th><th>长度</th><th>best</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>a</td><td class="note">没出现过</td><td class="note">不变</td><td>0</td><td>a</td><td>1</td><td>1</td></tr>
+    <tr><td>1</td><td>b</td><td class="note">没出现过</td><td class="note">不变</td><td>0</td><td>ab</td><td>2</td><td>2</td></tr>
+    <tr><td>2</td><td>b</td><td>1</td><td>max(0, 1 + 1) = 2</td><td>2</td><td>b</td><td>1</td><td>2</td></tr>
+    <tr class="hit"><td>3</td><td>a</td><td class="hl">0</td><td>max(2, 0 + 1) = <strong>2</strong></td><td>2</td><td>ba</td><td>2</td><td>2</td></tr>
+  </tbody>
+</table>
+</div>
+<p>关键在 right = 3：<code>a</code> 上次出现在下标 0，但窗口已经是 <code>[2, 2]</code> 了，下标 0 的 <code>a</code> 早就不在窗口里。如果不用 <code>max</code>，<code>left</code> 会被改成 <code>0 + 1 = 1</code>，<strong>往回退了</strong>，窗口变成 <code>[1, 3] = "bba"</code>——里面有两个 b，算出长度 3，答案就错了。</p>
+<div class="callout ok">
+  <div class="callout-title">面试写哪个？</div>
+  <p>两种写法时间复杂度都是 O(n)。<strong>建议先写集合版</strong>：逻辑直白，和「扩张 / 收缩」的思路完全对应，不容易出错。写完如果面试官问「能不能少走几步」，再说出哈希表跳跃的写法，并主动提到 <code>max</code> 防止左指针回退，这是加分点。</p>
+  <p>另外，如果题目说明字符都是 ASCII，还可以用一个长度 128 的整数数组代替哈希表（下标就是字符的编码），更快一点，思路完全一样。</p>
+</div>
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>window = set()</code>：创建空集合。再次提醒：<code>{}</code> 是空字典，不是空集合。</li>
+  <li><code>for right in range(len(s)):</code>：<code>right</code> 从 0 走到 <code>len(s) - 1</code>，每轮扩张一格。如果 <code>s</code> 是空字符串，循环一次都不执行，直接返回 0，空串的情况自然就处理了。</li>
+  <li><code>while ch in window:</code>：集合的 <code>in</code> 是 O(1) 的查询。只要新字符还在窗口里，就继续收缩。</li>
+  <li><code>window.remove(s[left])</code> 然后 <code>left += 1</code>：先把最左边的字符从集合里删掉，再把左边界右移。这两行的顺序不能反，否则删掉的就是下一个字符了。</li>
+  <li><code>window.add(ch)</code>：把新字符放进集合，此时窗口里一定没有重复。</li>
+  <li><code>best = max(best, right - left + 1)</code>：窗口两头都包含，所以长度要 <strong>+1</strong>。比如 <code>[2, 4]</code> 包含下标 2、3、4 三个字符，<code>4 - 2 = 2</code> 少算了一个。</li>
+  <li>暴力解法里的 <code>s[i:j + 1]</code>：Python 切片<strong>包含左端、不包含右端</strong>，要取到下标 <code>j</code>，右端得写 <code>j + 1</code>。<code>set(sub)</code> 把字符串变成字符集合，重复的字符只留一个。</li>
+  <li>进阶版的 <code>for right, ch in enumerate(s):</code>：同时拿到下标和字符；<code>last = {}</code> 是字典，存「字符 → 最后出现的下标」。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>Set&lt;Character&gt; window = new HashSet&lt;&gt;();</code>：创建哈希集合。和 <code>HashMap</code> 一样，尖括号里必须是包装类 <code>Character</code>，不能写 <code>char</code>。</li>
+  <li><code>char c = s.charAt(right);</code>：取出第 <code>right</code> 个字符。</li>
+  <li><code>window.contains(c)</code> / <code>window.add(c)</code> / <code>window.remove(s.charAt(left))</code>：查询、加入、删除，<code>char</code> 会被自动装箱成 <code>Character</code>。</li>
+  <li><code>Math.max(best, right - left + 1)</code>：Java 没有内置的 <code>max</code> 函数，要用 <code>Math.max</code>，它一次只能比两个数。</li>
+  <li>暴力解法里的 <code>if (!seen.add(s.charAt(k)))</code>：<code>Set.add</code> 有返回值——加入成功（原来没有）返回 <code>true</code>，元素已经存在返回 <code>false</code>。所以「<code>add</code> 返回 false」就说明遇到了重复，一行顶两行（先 <code>contains</code> 再 <code>add</code>）。</li>
+  <li>进阶版的 <code>Map&lt;Character, Integer&gt; last = new HashMap&lt;&gt;();</code>：<code>last.containsKey(c)</code> 判断出现过没有，<code>last.get(c)</code> 取出上次的下标，<code>last.put(c, right)</code> 更新（键已存在时会覆盖旧值）。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(n)</div><p><code>right</code> 从头走到尾共 n 步；<code>left</code> 也只往右走，全程加起来最多 n 步。每个字符最多进集合一次、出集合一次，总操作次数不超过 2n。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(k)</div><p>k 是字符种类数。窗口里没有重复字符，所以集合最多装 k 个元素（ASCII 字符最多 128 种），同时也不会超过 n。字符集固定时也可以说是 O(1)。</p></div>
+</div>
+<div class="callout tip">
+  <div class="callout-title">for 里面套 while，为什么不是 O(n²)？</div>
+  <p>看复杂度不能只数循环层数，要看<strong>总共干了多少活</strong>。内层 while 每执行一次，<code>left</code> 就加 1；而 <code>left</code> 最多从 0 加到 n，所以<strong>整个程序运行期间</strong>，while 的循环体加起来最多执行 n 次，不是每一轮外层循环都执行 n 次。</p>
+  <p>可以这样想：有的轮次 while 一次都不跑，有的轮次跑好几次，但「总账」是固定的。这种分析方法叫<strong>均摊分析</strong>，在 <a href="12-queue-using-stacks.html">第 12 题 用栈实现队列</a> 里还会再见到。</p>
+</div>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>收缩时用了 <code>if</code> 而不是 <code>while</code></strong>：只移出一个字符，窗口里可能还有重复（如窗口 <code>"abc"</code> 遇到新的 <code>c</code>）。正确做法：<code>while ch in window</code>，一直收缩到不重复。</li>
+  <li><strong>遇到重复就把窗口清空 / 把 left 直接设成 right</strong>：会把旧重复字符后面那些本来可以保留的字符也扔掉。<code>"dvdf"</code> 会算出 2，正确答案是 3。</li>
+  <li><strong>长度写成 <code>right - left</code></strong>：窗口两头都包含，长度是 <code>right - left + 1</code>。少了 +1，<code>"bbbbb"</code> 会返回 0。</li>
+  <li><strong>更新答案的时机不对</strong>：要在收缩完、把新字符加进去之后再更新 <code>best</code>，这时窗口才保证没有重复。在收缩之前更新，会把有重复的窗口也算进去。</li>
+  <li><strong>进阶写法忘了 <code>max</code></strong>：<code>left = last[ch] + 1</code> 可能让左边界往回退，<code>"abba"</code> 会返回 3（正确是 2）。正确做法：<code>left = max(left, last[ch] + 1)</code>。</li>
+  <li><strong>进阶写法里先更新 <code>last[ch] = right</code>，再算 <code>left</code></strong>：那样查到的就是刚写进去的当前位置，每一轮 <code>left</code> 都会跳到 <code>right + 1</code>，窗口长度永远是 0。顺序必须是：先用旧位置算 <code>left</code>，再更新 <code>last</code>。</li>
+  <li><strong>把子串当成子序列</strong>：<code>"pwwkew"</code> 的答案是 3（<code>"wke"</code>），不是 4（<code>"pwke"</code> 不连续）。</li>
+  <li><strong>Python 用 <code>{}</code> 创建集合</strong>：<code>{}</code> 是空字典，对它调用 <code>add</code> 会报错。空集合要写 <code>set()</code>。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>最暴力的做法是枚举所有子串再检查有没有重复，O(n³)；稍微优化一下，固定起点往右延伸，遇到重复就停，是 O(n²)。</p>
+  <p>但起点右移一格时，中间那段已经确认没有重复，不用重新检查。所以我用滑动窗口：left、right 维护一个没有重复字符的窗口，用一个集合记录窗口里的字符。</p>
+  <p>right 每次扩张一格，如果新字符已经在集合里，就用 while 不断把 left 处的字符移出，直到不重复，然后加入新字符，用 right − left + 1 更新答案。</p>
+  <p>两个指针都只往右走，每个字符最多进出集合各一次，时间 O(n)，空间 O(字符集大小)。</p>
+  <p>还可以用哈希表记录每个字符最后出现的位置，让 left 直接跳到「上次位置 + 1」，但要和当前 left 取 max，防止左指针回退。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>看到「连续子串 / 连续子数组」+「最长 / 最短 / 满足某个条件」→ 先想滑动窗口。</strong>前提是窗口具有「单调性」：窗口变大只会让条件更难满足（或更容易满足），这样 left 才能只往右走。</li>
+  <li>滑动窗口的通用模板（伪代码）：</li>
+</ul>
+<pre class="diagram">left = 0
+for right in range(n):
+    把 s[right] 加入窗口
+    while 窗口不满足条件:
+        把 s[left] 移出窗口
+        left += 1
+    用当前窗口 [left, right] 更新答案</pre>
+<ul>
+  <li>同类题：LeetCode 209 长度最小的子数组、1004 最大连续 1 的个数 III、904 水果成篮、438 找到字符串中所有字母异位词、567 字符串的排列、76 最小覆盖子串（困难，滑动窗口的集大成者）。</li>
+  <li>本站相关：<a href="01-two-sum.html">第 1 题 两数之和</a>（哈希表记录「见过的东西」，和进阶写法的 <code>last</code> 是同一个套路）、<a href="06-valid-palindrome.html">第 6 题 验证回文串</a>（左右对撞的双指针；滑动窗口则是两个指针同向走）。</li>
+</ul>
+</section>

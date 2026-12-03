@@ -1,0 +1,213 @@
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p>在头节点前面放一个<strong>哑节点</strong>，<code>slow</code>、<code>fast</code> 都从哑节点出发；<code>fast</code> <strong>先走 n 步</strong>，然后两个一起走，直到 <code>fast</code> 停在<strong>最后一个节点</strong>上。这时 <code>slow</code> 正好在要删节点的<strong>前一个</strong>，执行 <code>slow.next = slow.next.next</code>。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>给你一条链表的头节点 <code>head</code> 和一个整数 <code>n</code>，请删掉链表的<strong>倒数第 n 个节点</strong>，然后返回删除之后链表的头节点。</p>
+<p>「倒数第几个」是从尾巴往回数：最后一个节点是倒数第 1 个，它前面那个是倒数第 2 个，以此类推。要点：</p>
+<ul>
+  <li>链表至少有 1 个节点，最多 30 个；</li>
+  <li><code>n</code> 一定合法：<code>1 ≤ n ≤ 链表长度</code>，所以要删的节点一定存在；</li>
+  <li>要删的可能就是<strong>头节点</strong>（当 <code>n</code> 等于链表长度时），这时返回的头节点会变；</li>
+  <li>题目进阶要求：能不能只<strong>扫描一趟</strong>就完成？</li>
+</ul>
+<div class="example"><b>输入：</b>head = [1, 2, 3, 4, 5], n = 2
+<b>输出：</b>[1, 2, 3, 5]
+<b>解释：</b>从后往前数：5 是倒数第 1 个，4 是倒数第 2 个，删掉 4</div>
+<div class="example"><b>输入：</b>head = [1], n = 1
+<b>输出：</b>[]
+<b>解释：</b>唯一的节点被删掉，链表变成空的</div>
+<div class="example"><b>输入：</b>head = [1, 2], n = 2
+<b>输出：</b>[2]
+<b>解释：</b>倒数第 2 个就是头节点 1，删掉后新的头是 2</div>
+<p>链表基础（节点、<code>next</code>、空、变量是贴在节点上的标签）忘了的话，先看 <a href="08-reverse-linked-list.html#linked-list">第 8 题里的「先认识链表」</a>；本题还会用到 <a href="09-merge-two-lists.html">第 9 题</a>讲的<strong>哑节点</strong>。</p>
+</section>
+
+<section>
+<h2 id="brute">先想最笨的办法</h2>
+
+<h3>先弄清楚：链表里怎么删掉一个节点</h3>
+<p>比如要从 <code>3 → 4 → 5</code> 里删掉 4。链表里的节点是靠前一个节点的 <code>next</code> 「找到」的，所以删除的办法是：<mark>让 4 的<strong>前一个节点</strong> 3，直接指向 4 的后一个节点 5</mark>，跳过 4。</p>
+<div class="viz">
+  <div class="viz-cap">删除前：<code>prev</code> 是要删节点的前一个</div>
+  <div class="ll"><span class="lbl">prev</span><span class="node ok">3</span><span class="arrow">→</span><span class="node bad">4</span><span class="arrow">→</span><span class="node">5</span><span class="arrow">→</span><span class="null">null</span></div>
+</div>
+<div class="viz">
+  <div class="viz-cap">执行 <code>prev.next = prev.next.next</code> 之后（<code>prev.next</code> 是 4，<code>prev.next.next</code> 是 5）：</div>
+  <div class="ll"><span class="node ok">3</span><span class="arrow">→</span><span class="node">5</span><span class="arrow">→</span><span class="null">null</span></div>
+</div>
+<p>4 虽然还在内存里，但已经没有任何节点指向它，从头顺着 <code>next</code> 走再也走不到它，它就「不在链表里」了（Python 和 Java 会自动回收这种没人用的对象，不用我们管）。</p>
+<div class="callout analogy">
+  <div class="callout-title">打个比方：手拉手的队伍</div>
+  <p>一队人手拉着手（每个人拉着后面那个人）。中间某个人要离开，他自己走是没用的——得让<strong>他前面那个人</strong>松开他的手，改去拉他后面那个人的手。所以要删一个人，必须先找到<strong>他前面的那个人</strong>。</p>
+</div>
+<p>这就引出了本题两个关键：</p>
+<ul>
+  <li><strong>我们要找的是「要删节点的前一个」</strong>，不是要删的节点本身。单链表不能回头，站在 4 上是没法改 3 的 <code>next</code> 的。</li>
+  <li><strong>如果要删的是头节点，它没有「前一个」</strong>。这时就该请出哑节点了：在头节点前面放一个假节点 <code>dummy</code>，头节点的「前一个」就是 <code>dummy</code>，删头节点和删其他节点写法完全一样，最后返回 <code>dummy.next</code>。</li>
+</ul>
+
+<h3>最直接的做法：先数长度，再走过去</h3>
+<p>「倒数」不好找，那就转成「正数」。假设链表一共有 <code>L</code> 个节点：</p>
+<ul>
+  <li>倒数第 <code>n</code> 个 = 正数第 <code>L - n + 1</code> 个（从 1 开始数）。例子里 L = 5、n = 2：倒数第 2 个 = 正数第 4 个，就是 4。</li>
+  <li>它的前一个是正数第 <code>L - n</code> 个。把哑节点算作第 0 个，那么<strong>从 <code>dummy</code> 出发走 <code>L - n</code> 步</strong>，就正好停在要删节点的前一个上。例子里走 5 − 2 = 3 步：哑 → 1 → 2 → 3，停在 3 上。</li>
+</ul>
+<p>所以分两遍：第一遍数出长度 <code>L</code>；第二遍从 <code>dummy</code> 走 <code>L - n</code> 步，然后删除。</p>
+<!--CODE:brute|两趟扫描：先数长度，再走到前一个-->
+<p>验证一下删头节点的情况：<code>[1, 2]</code>、<code>n = 2</code>，<code>L - n = 0</code>，一步都不走，<code>prev</code> 就是 <code>dummy</code>，删掉的是 <code>dummy.next</code>，也就是头节点 1，返回 <code>dummy.next</code> 即 <code>[2]</code>。正确，而且<strong>没写任何特殊判断</strong>——这就是哑节点的功劳。</p>
+<p>这个方法其实不差：时间 O(L)，空间 O(1)。它唯一的「问题」是要<strong>扫两趟</strong>，而题目进阶要求<strong>一趟</strong>完成，面试官也常常这样追问。关键在于：能不能不先数长度，就直接走到「第 <code>L - n</code> 个」？</p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：快指针先走 n 步，替你量出距离</h2>
+<p>两趟扫描的本质是：从 <code>dummy</code> 走 <code>L - n</code> 步。我们不知道 <code>L</code>，但可以换个角度：</p>
+<p style="text-align:center"><mark>如果有一个指针先走了 n 步，那它离链表末尾就只剩 L − n 步了。</mark></p>
+<p>让 <code>fast</code> 先走 n 步；接着 <code>slow</code> 从 <code>dummy</code> 出发，和 <code>fast</code> <strong>同时、同速</strong>往前走；当 <code>fast</code> 走到最后一个节点时，它又走了 L − n 步，<code>slow</code> 也跟着走了 L − n 步——正好停在要删节点的前一个！<code>fast</code> 相当于替我们「量」出了 L − n 这段距离，不用先数长度。</p>
+<div class="callout analogy">
+  <div class="callout-title">打个比方：拿一根固定长度的尺子往前推</div>
+  <p>想象 <code>slow</code> 和 <code>fast</code> 两人之间拉着一根<strong>长度为 n 步的绳子</strong>。先让前面的人（<code>fast</code>）走出 n 步把绳子拉直，然后两人一起往前走，绳子长度始终不变。当前面的人走到队伍最后一个节点时，后面的人离最后一个节点正好 n 步——也就是在倒数第 n + 1 个节点上，即要删的倒数第 n 个的前一个。</p>
+</div>
+
+<h3>具体步骤</h3>
+<ol class="steps">
+  <li>建哑节点 <code>dummy</code>，让 <code>dummy.next = head</code>；<code>slow</code> 和 <code>fast</code> 都从 <code>dummy</code> 出发。</li>
+  <li><code>fast</code> 先走 <strong>n 步</strong>。这时 <code>fast</code> 和 <code>slow</code> 之间隔着 n 步。</li>
+  <li>只要 <code>fast.next</code> 不为空（<code>fast</code> 还不是最后一个节点），<code>slow</code> 和 <code>fast</code> 就各走一步。</li>
+  <li>循环结束时 <code>fast</code> 在最后一个节点，<code>slow</code> 在要删节点的前一个。执行 <code>slow.next = slow.next.next</code>。</li>
+  <li>返回 <code>dummy.next</code>。</li>
+</ol>
+
+<h3>数格子：为什么是「先走 n 步」+「走到 fast.next 为空」</h3>
+<p>还是用 <code>[1, 2, 3, 4, 5]</code>、<code>n = 2</code>。把每个位置编上号：哑节点是第 0 格，节点 1～5 是第 1～5 格，最后的空是第 6 格。要删的是 4（第 4 格），我们要 <code>slow</code> 停在第 <strong>3</strong> 格。</p>
+<div class="viz">
+  <div class="arr"><div class="cell hl"><span class="v">哑</span><span class="i">0</span><span class="p">slow/fast</span></div><div class="cell"><span class="v">1</span><span class="i">1</span><span class="p"></span></div><div class="cell"><span class="v">2</span><span class="i">2</span><span class="p"></span></div><div class="cell"><span class="v">3</span><span class="i">3</span><span class="p"></span></div><div class="cell"><span class="v">4</span><span class="i">4</span><span class="p"></span></div><div class="cell"><span class="v">5</span><span class="i">5</span><span class="p"></span></div><div class="cell dim"><span class="v">null</span><span class="i">6</span><span class="p"></span></div></div>
+  <div class="viz-cap">格子下面的小字是格子编号（从哑节点算起走几步到这里），橙色字是指针名</div>
+</div>
+<ul>
+  <li><code>fast</code> 先走 n = 2 步，到第 2 格。此后两人<strong>始终相差 2 格</strong>：<code>slow</code> 在第 k 格时，<code>fast</code> 在第 k + 2 格。</li>
+  <li>我们想让 <code>slow</code> 停在第 3 格，那时 <code>fast</code> 在第 3 + 2 = 5 格——正好是<strong>最后一个节点</strong>。所以循环要在「<code>fast</code> 到了最后一个节点」时停下，也就是 <code>fast.next</code> 为空时停下：<code>while fast.next</code>。</li>
+  <li>一般地，链表有 L 个节点，<code>fast</code> 停在第 L 格时，<code>slow</code> 在第 L − n 格。第 L − n 格的下一个是第 L − n + 1 格，正是倒数第 n 个。和两趟扫描算出来的完全一致。</li>
+</ul>
+
+<div class="callout warn">
+  <div class="callout-title">如果写成 <code>while fast</code>（走到 fast 为空），会怎样？</div>
+  <p><code>fast</code> 会多走一格，停在第 6 格（空）上，<code>slow</code> 也跟着多走一格，停在第 4 格——<strong>正好停在要删的节点自己身上</strong>，而不是它的前一个：</p>
+  <div class="viz">
+    <div class="arr"><div class="cell"><span class="v">哑</span><span class="i">0</span><span class="p"></span></div><div class="cell"><span class="v">1</span><span class="i">1</span><span class="p"></span></div><div class="cell"><span class="v">2</span><span class="i">2</span><span class="p"></span></div><div class="cell"><span class="v">3</span><span class="i">3</span><span class="p"></span></div><div class="cell bad"><span class="v">4</span><span class="i">4</span><span class="p">slow</span></div><div class="cell"><span class="v">5</span><span class="i">5</span><span class="p"></span></div><div class="cell hl"><span class="v">null</span><span class="i">6</span><span class="p">fast</span></div></div>
+  </div>
+  <p>站在 4 上没法删 4（改不了 3 的 <code>next</code>），这时执行 <code>slow.next = slow.next.next</code> 删掉的是 5，结果错了。差了一格，这就是典型的「差一错误」。</p>
+</div>
+
+<div class="callout tip">
+  <div class="callout-title">另一种常见写法：先走 n + 1 步，走到 fast 为空</div>
+  <p>你可能在别的资料里见过：<code>fast</code> 先走 <strong>n + 1</strong> 步，然后 <code>while fast</code>（走到 <code>fast</code> 为空）。这也是对的：两人相差 n + 1 格，<code>fast</code> 停在第 L + 1 格（空）时，<code>slow</code> 在第 L + 1 − (n + 1) = L − n 格，同一个位置。</p>
+  <p>两种写法的规律是：<mark>「拉开的距离」和「停下的位置」要配套</mark>。相差 n 格就停在最后一个节点；相差 n + 1 格就停在空上。<strong>选一种记熟，不要混用</strong>。本页统一用「先走 n 步 + <code>while fast.next</code>」。</p>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">为什么一定要哑节点？看删头节点的情况</div>
+  <p><code>[1, 2]</code>、<code>n = 2</code>，要删的是头节点 1。<strong>有哑节点</strong>时：<code>fast</code> 先走 2 步到节点 2，<code>fast.next</code> 为空，循环一次都不走，<code>slow</code> 留在哑节点上：</p>
+  <div class="viz">
+    <div class="ll"><span class="lbl">slow</span><span class="node ok">哑</span><span class="arrow">→</span><span class="node bad">1</span><span class="arrow">→</span><span class="lbl">fast</span><span class="node hl">2</span><span class="arrow">→</span><span class="null">null</span></div>
+  </div>
+  <p><code>slow.next = slow.next.next</code> 让哑节点跳过 1 直接指向 2，返回 <code>dummy.next</code> 就是 <code>[2]</code>。正确。</p>
+  <p><strong>没有哑节点</strong>，<code>slow</code>、<code>fast</code> 都从 <code>head</code>（节点 1）出发：<code>fast</code> 先走 2 步就走到了空上，接着判断 <code>fast.next</code> 时直接报错（空指针）。就算你加判断躲开报错，<code>slow</code> 也在节点 1 上——要删的就是它自己，它没有「前一个」可用。只能额外写一句「如果 <code>fast</code> 走完 n 步是空，就返回 <code>head.next</code>」来特殊处理。</p>
+  <div class="viz">
+    <div class="ll"><span class="lbl">slow</span><span class="node ok">1</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="lbl">fast</span><span class="null">null</span></div>
+  </div>
+  <p>有了哑节点，「删头节点」就和「删中间节点」一模一样了。同样的道理，最后要返回 <code>dummy.next</code>，<strong>不能返回 <code>head</code></strong>：<code>head</code> 还指着被删掉的节点 1。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>用 <code>[1, 2, 3, 4, 5]</code>、<code>n = 2</code> 完整走一遍。<span class="ll"><span class="node ok">绿</span></span> 是 <code>slow</code>，<span class="ll"><span class="node hl">橙</span></span> 是 <code>fast</code>，格子下面是格子编号。</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>这一步做了什么</th><th>执行之后</th></tr></thead>
+  <tbody>
+    <tr><td class="note"><strong>开始</strong>：都在哑节点（第 0 格）</td><td><div class="arr"><div class="cell hl"><span class="v">哑</span><span class="i">0</span><span class="p">slow/fast</span></div><div class="cell"><span class="v">1</span><span class="i">1</span><span class="p"></span></div><div class="cell"><span class="v">2</span><span class="i">2</span><span class="p"></span></div><div class="cell"><span class="v">3</span><span class="i">3</span><span class="p"></span></div><div class="cell"><span class="v">4</span><span class="i">4</span><span class="p"></span></div><div class="cell"><span class="v">5</span><span class="i">5</span><span class="p"></span></div><div class="cell dim"><span class="v">null</span><span class="i">6</span><span class="p"></span></div></div></td></tr>
+    <tr><td class="note"><strong>fast 先走第 1 步</strong>：只有 <code>fast</code> 走</td><td><div class="arr"><div class="cell ok"><span class="v">哑</span><span class="i">0</span><span class="p">slow</span></div><div class="cell hl"><span class="v">1</span><span class="i">1</span><span class="p">fast</span></div><div class="cell"><span class="v">2</span><span class="i">2</span><span class="p"></span></div><div class="cell"><span class="v">3</span><span class="i">3</span><span class="p"></span></div><div class="cell"><span class="v">4</span><span class="i">4</span><span class="p"></span></div><div class="cell"><span class="v">5</span><span class="i">5</span><span class="p"></span></div><div class="cell dim"><span class="v">null</span><span class="i">6</span><span class="p"></span></div></div></td></tr>
+    <tr><td class="note"><strong>fast 先走第 2 步</strong>：走完 n = 2 步，两人相差 2 格</td><td><div class="arr"><div class="cell ok"><span class="v">哑</span><span class="i">0</span><span class="p">slow</span></div><div class="cell"><span class="v">1</span><span class="i">1</span><span class="p"></span></div><div class="cell hl"><span class="v">2</span><span class="i">2</span><span class="p">fast</span></div><div class="cell"><span class="v">3</span><span class="i">3</span><span class="p"></span></div><div class="cell"><span class="v">4</span><span class="i">4</span><span class="p"></span></div><div class="cell"><span class="v">5</span><span class="i">5</span><span class="p"></span></div><div class="cell dim"><span class="v">null</span><span class="i">6</span><span class="p"></span></div></div></td></tr>
+    <tr><td class="note"><strong>一起走第 1 步</strong>：<code>fast.next</code>（节点 3）不空，两人各走一步，仍相差 2 格</td><td><div class="arr"><div class="cell"><span class="v">哑</span><span class="i">0</span><span class="p"></span></div><div class="cell ok"><span class="v">1</span><span class="i">1</span><span class="p">slow</span></div><div class="cell"><span class="v">2</span><span class="i">2</span><span class="p"></span></div><div class="cell hl"><span class="v">3</span><span class="i">3</span><span class="p">fast</span></div><div class="cell"><span class="v">4</span><span class="i">4</span><span class="p"></span></div><div class="cell"><span class="v">5</span><span class="i">5</span><span class="p"></span></div><div class="cell dim"><span class="v">null</span><span class="i">6</span><span class="p"></span></div></div></td></tr>
+    <tr><td class="note"><strong>一起走第 2 步</strong>：<code>fast.next</code>（节点 4）不空，继续</td><td><div class="arr"><div class="cell"><span class="v">哑</span><span class="i">0</span><span class="p"></span></div><div class="cell"><span class="v">1</span><span class="i">1</span><span class="p"></span></div><div class="cell ok"><span class="v">2</span><span class="i">2</span><span class="p">slow</span></div><div class="cell"><span class="v">3</span><span class="i">3</span><span class="p"></span></div><div class="cell hl"><span class="v">4</span><span class="i">4</span><span class="p">fast</span></div><div class="cell"><span class="v">5</span><span class="i">5</span><span class="p"></span></div><div class="cell dim"><span class="v">null</span><span class="i">6</span><span class="p"></span></div></div></td></tr>
+    <tr><td class="note"><strong>一起走第 3 步</strong>：<code>fast.next</code>（节点 5）不空，再走一步。现在 <code>fast</code> 在最后一个节点，<code>fast.next</code> 为空，<strong>循环结束</strong>。<code>slow</code> 在 3，它的下一个 4（红色）就是要删的</td><td><div class="arr"><div class="cell"><span class="v">哑</span><span class="i">0</span><span class="p"></span></div><div class="cell"><span class="v">1</span><span class="i">1</span><span class="p"></span></div><div class="cell"><span class="v">2</span><span class="i">2</span><span class="p"></span></div><div class="cell ok"><span class="v">3</span><span class="i">3</span><span class="p">slow</span></div><div class="cell bad"><span class="v">4</span><span class="i">4</span><span class="p"></span></div><div class="cell hl"><span class="v">5</span><span class="i">5</span><span class="p">fast</span></div><div class="cell dim"><span class="v">null</span><span class="i">6</span><span class="p"></span></div></div></td></tr>
+    <tr class="hit"><td class="note"><strong>删除</strong>：<code>slow.next = slow.next.next</code>：3 跳过 4 指向 5。返回 <code>dummy.next</code>：[1, 2, 3, 5]</td><td><div class="ll"><span class="lbl">dummy</span><span class="node">哑</span><span class="arrow">→</span><span class="node">1</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node ok">3</span><span class="arrow">→</span><span class="node">5</span><span class="arrow">→</span><span class="null">null</span></div></td></tr>
+  </tbody>
+</table>
+</div>
+<p>数一数：一起走的时候 <code>slow</code> 走了 3 步，正好是 L − n = 5 − 2 = 3，和两趟扫描的算法走的步数一样，但这次不用先数长度，整个过程<strong>只从头到尾扫了一趟</strong>。</p>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>上半部分 <code>ListNode</code> 和 <code>Solution</code> 是面试时要写的；分隔线下面的 <code>build</code>（列表变链表）和 <code>to_list</code> / <code>toList</code>（链表变列表，方便打印）只是为了测试，面试不用写。</p>
+<!--CODE:solution|哑节点 + 快慢指针，一趟扫描（推荐）-->
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>dummy = ListNode(0, head)</code>：新建哑节点，值随便填 0，<code>next</code> 直接指向 <code>head</code>，一句话就把它接在了链表最前面。</li>
+  <li><code>for _ in range(n):</code>：循环 n 次。变量名写成 <code>_</code>（下划线）是 Python 的习惯，表示「这个循环变量我用不到，只是想重复 n 次」。</li>
+  <li><code>fast = fast.next</code>：只挪标签，不改链表。题目保证 <code>n ≤ 链表长度</code>，所以走 n 步时 <code>fast</code> 不会走到空上。</li>
+  <li><code>while fast.next:</code>：等价于 <code>while fast.next is not None:</code>，即「<code>fast</code> 还不是最后一个节点」。这里不用再判断 <code>fast</code> 本身是不是空，因为 <code>fast</code> 从先走 n 步之后一直停在真实节点上。</li>
+  <li><code>slow.next = slow.next.next</code>：整道题唯一一句<strong>改箭头</strong>的代码，从左往右读：<code>slow.next</code> 是要删的节点，<code>slow.next.next</code> 是它后面那个，让 <code>slow</code> 直接指过去。</li>
+  <li><code>return dummy.next</code>：头节点可能被删了，<code>dummy.next</code> 永远是删除之后真正的头。</li>
+  <li>函数签名太长，我们在参数之间<strong>换了行</strong>；Python 括号里面可以随便换行。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>ListNode dummy = new ListNode(0, head);</code>：用两个参数的构造方法，值为 0、<code>next</code> 是 <code>head</code>。</li>
+  <li><code>for (int i = 0; i &lt; n; i++)</code>：标准的「重复 n 次」写法，<code>i</code> 从 0 到 n − 1，正好 n 次。写成 <code>i &lt;= n</code> 就会多走一步，变成「先走 n + 1 步」，和后面的 <code>while (fast.next != null)</code> 不配套，结果会错。</li>
+  <li><code>while (fast.next != null)</code>：Java 必须显式和 <code>null</code> 比较。</li>
+  <li><code>slow.next = slow.next.next;</code>：和 Python 一样。被跳过的节点没人引用了，Java 的垃圾回收会自动清理它。</li>
+  <li>暴力解法里的 <code>length++</code>：等价于 <code>length = length + 1</code>，Python 里写成 <code>length += 1</code>（Python 没有 <code>++</code>）。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<p>设链表有 L 个节点。</p>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(L)</div><p><code>fast</code> 从哑节点一直走到最后一个节点，一共 L 步，<code>slow</code> 走的更少；只扫了一趟。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(1)</div><p>只多了一个哑节点和两个指针变量。</p></div>
+</div>
+<p>两趟扫描的做法也是时间 O(L)、空间 O(1)，只是要走大约 2L 步。两者在复杂度上一样，区别在于「一趟」还是「两趟」——这正是题目进阶和面试官追问的点。</p>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>不用哑节点</strong>：删头节点时没有「前一个」，<code>fast</code> 走 n 步后可能直接是空，再访问 <code>fast.next</code> 报错 → 加哑节点，<code>slow</code>、<code>fast</code> 都从 <code>dummy</code> 出发。</li>
+  <li><strong>让 <code>slow</code> 停在要删的节点上</strong>：单链表没法回头去改前一个节点的 <code>next</code> → 要停在<strong>前一个</strong>，然后 <code>slow.next = slow.next.next</code>。</li>
+  <li><strong>步数和停止条件不配套</strong>：先走 n 步却写 <code>while fast</code>，或者先走 n + 1 步却写 <code>while fast.next</code>，<code>slow</code> 都会差一格 → 记住一套：先走 n 步 + <code>while fast.next</code>（或者先走 n + 1 步 + <code>while fast</code>）。拿不准就用 <code>[1, 2]</code>、<code>n = 2</code> 在纸上数一遍格子。</li>
+  <li><strong>返回 <code>head</code></strong>：删的正好是头节点时，<code>head</code> 还指着被删掉的节点 → 返回 <code>dummy.next</code>。</li>
+  <li><strong>只用一个指针去找「倒数第 n 个」</strong>：单链表不能从尾巴往回走，没有长度信息就不知道该停在哪 → 要么先数长度，要么用两个相隔 n 步的指针。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>最直接的做法是两趟扫描：第一趟数出链表长度 L，倒数第 n 个就是正数第 L − n + 1 个，第二趟走到它的前一个节点把它删掉。时间 O(L)，空间 O(1)，但要扫两遍。</p>
+  <p>要一趟完成，可以用快慢指针：快指针先走 n 步，然后快慢指针一起走，快指针走到最后一个节点时，慢指针正好在倒数第 n + 1 个，也就是要删节点的前一个，然后让它的 next 跳过要删的节点。</p>
+  <p>因为要删的可能是头节点，我在头节点前加一个哑节点，两个指针都从哑节点出发，这样删头节点不用特殊处理，最后返回 dummy.next。</p>
+  <p>时间 O(L)，只扫一趟；空间 O(1)。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>「倒数第 k 个」「离末尾 k 步」→ 两个指针先拉开 k 步，再同速前进。</strong>比如剑指 Offer 22「链表中倒数第 k 个节点」，就是本题去掉删除那一步。</li>
+  <li><strong>「删除节点 / 可能改到头节点」→ 加哑节点。</strong>比如 <strong>移除链表元素</strong>（LeetCode 203）、<strong>删除排序链表中的重复元素 II</strong>（LeetCode 82）。</li>
+  <li><strong>旋转链表</strong>（LeetCode 61）：要找到倒数第 k 个节点作为新的头，思路相通。</li>
+  <li>和 <a href="10-linked-list-cycle.html">第 10 题 环形链表</a>对比：那里两个指针<strong>速度不同</strong>（一步、两步）；这里两个指针<strong>速度相同、出发时间不同</strong>。两种都叫「快慢指针 / 双指针」，要分清用途。</li>
+  <li><strong>链表的中间结点</strong>（LeetCode 876）：用速度不同的快慢指针，快指针到尽头时慢指针在中间。</li>
+</ul>
+</section>

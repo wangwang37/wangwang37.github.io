@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. 环形链表 · 面试手撕代码 20 题</title>
+<meta name="description" content="环形链表（LeetCode 141）：快指针一次两步、慢指针一次一步，有环必相遇">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=5a7f765e">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">面试手撕代码 20 题</span><span class="short">手撕 20 题</span></a>
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="代码语言">
+      <button type="button" data-lang="python">Python</button><button type="button" data-lang="java">Java</button>
+    </div>
+    <label class="practice-toggle" title="打开后代码会被遮住，先自己写，写完再点开对答案"><input type="checkbox" id="practice"> 练习模式</label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="题目目录">
+<div class="nav-top">
+<a href="index.html">首页 · 学习路线</a>
+<a href="basics.html">语法速查 · 先热身</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">数组与哈希表</div>
+<a href="01-two-sum.html" class="" data-id="1"><span class="num">01</span><span class="t">两数之和</span><span class="d easy">简</span></a>
+<a href="02-move-zeroes.html" class="" data-id="2"><span class="num">02</span><span class="t">移动零</span><span class="d easy">简</span></a>
+<a href="03-merge-sorted-array.html" class="" data-id="3"><span class="num">03</span><span class="t">合并两个有序数组</span><span class="d easy">简</span></a>
+<a href="04-best-time-stock.html" class="" data-id="4"><span class="num">04</span><span class="t">买卖股票的最佳时机</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">字符串与栈</div>
+<a href="05-valid-parentheses.html" class="" data-id="5"><span class="num">05</span><span class="t">有效的括号</span><span class="d easy">简</span></a>
+<a href="06-valid-palindrome.html" class="" data-id="6"><span class="num">06</span><span class="t">验证回文串</span><span class="d easy">简</span></a>
+<a href="07-longest-substring.html" class="" data-id="7"><span class="num">07</span><span class="t">无重复字符的最长子串</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">链表</div>
+<a href="08-reverse-linked-list.html" class="" data-id="8"><span class="num">08</span><span class="t">反转链表</span><span class="d easy">简</span></a>
+<a href="09-merge-two-lists.html" class="" data-id="9"><span class="num">09</span><span class="t">合并两个有序链表</span><span class="d easy">简</span></a>
+<a href="10-linked-list-cycle.html" class="active" data-id="10"><span class="num">10</span><span class="t">环形链表</span><span class="d easy">简</span></a>
+<a href="11-remove-nth-from-end.html" class="" data-id="11"><span class="num">11</span><span class="t">删除链表的倒数第 N 个结点</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">栈与队列</div>
+<a href="12-queue-using-stacks.html" class="" data-id="12"><span class="num">12</span><span class="t">用栈实现队列</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">查找与排序</div>
+<a href="13-binary-search.html" class="" data-id="13"><span class="num">13</span><span class="t">二分查找</span><span class="d easy">简</span></a>
+<a href="14-quick-sort.html" class="" data-id="14"><span class="num">14</span><span class="t">快速排序</span><span class="d medium">中</span></a>
+<a href="15-merge-sort.html" class="" data-id="15"><span class="num">15</span><span class="t">归并排序</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">二叉树</div>
+<a href="16-inorder-traversal.html" class="" data-id="16"><span class="num">16</span><span class="t">二叉树的中序遍历</span><span class="d easy">简</span></a>
+<a href="17-max-depth.html" class="" data-id="17"><span class="num">17</span><span class="t">二叉树的最大深度</span><span class="d easy">简</span></a>
+<a href="18-level-order.html" class="" data-id="18"><span class="num">18</span><span class="t">二叉树的层序遍历</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">动态规划</div>
+<a href="19-climbing-stairs.html" class="" data-id="19"><span class="num">19</span><span class="t">爬楼梯</span><span class="d easy">简</span></a>
+<a href="20-maximum-subarray.html" class="" data-id="20"><span class="num">20</span><span class="t">最大子数组和</span><span class="d medium">中</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="problem">
+<header class="p-head">
+  <div class="p-kicker">第 10 题 · 链表</div>
+  <h1>环形链表</h1>
+  <div class="p-meta">
+    <span class="badge easy">简单</span><span class="tag">快慢指针</span><span class="tag">链表</span>
+    <a class="lc-link" href="https://leetcode.cn/problems/linked-list-cycle/" target="_blank" rel="noopener">LeetCode 141 去做题 ↗</a>
+  </div>
+  <nav class="p-toc" aria-label="本页小节"><a href="#problem">题目在说什么</a><a href="#brute">先想最笨的办法</a><a href="#idea">核心思路：快慢指针（龟兔赛跑）</a><a href="#walk">手动走一遍</a><a href="#code">代码</a><a href="#explain">代码逐行讲解</a><a href="#complexity">复杂度分析</a><a href="#pitfalls">易错点</a><a href="#interview">面试时可以这样说</a><a href="#more">举一反三</a></nav>
+</header>
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p><strong>快慢指针（龟兔赛跑）</strong>：慢指针一次走一步，快指针一次走两步。没有环，快指针会先走到尽头；有环，两个指针都会在环里绕圈，快的每轮比慢的多走一步、一步步追近，<strong>一定会在同一个节点相遇</strong>。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>给你一条链表的头节点 <code>head</code>，判断这条链表里<strong>有没有环</strong>：有就返回 <code>True</code>（Java 是 <code>true</code>），没有就返回 <code>False</code> / <code>false</code>。</p>
+<p>什么叫「有环」？正常的链表一路 <code>next</code> 走下去，最后会走到 <code>None</code> / <code>null</code>，有个尽头。如果某个节点的 <code>next</code> 指回了<strong>前面已经走过的某个节点</strong>，那顺着 <code>next</code> 走就会在一个圈里永远绕下去，再也走不到尽头——这就是有环。</p>
+<div class="viz">
+  <div class="ll"><span class="lbl">head</span><span class="node">3</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node">0</span><span class="arrow">→</span><span class="node">-4</span><span class="arrow">→</span><span class="null" style="white-space:nowrap">（回到 2）</span></div>
+  <div class="viz-cap">尾节点 -4 的 <code>next</code> 不是空，而是指回了节点 2，于是 2 → 0 → -4 → 2 → 0 → …… 绕个没完</div>
+</div>
+<pre class="diagram"> 3 --&gt; 2 --&gt; 0 --&gt; -4
+       ^            |
+       |            |
+       +------------+</pre>
+<p>LeetCode 题面里会给一个 <code>pos</code>，表示尾节点连回到第几个节点（从 0 数，<code>-1</code> 表示没有环）。注意 <code>pos</code> <strong>只是出题人用来造测试数据的</strong>，不会传给你的函数，你拿到的只有 <code>head</code>。</p>
+<div class="example"><b>输入：</b>head = [3, 2, 0, -4], pos = 1
+<b>输出：</b>true
+<b>解释：</b>尾节点 -4 连回到下标 1 的节点 2，形成环</div>
+<div class="example"><b>输入：</b>head = [1, 2], pos = 0
+<b>输出：</b>true
+<b>解释：</b>节点 2 连回到节点 1，两个节点组成一个环</div>
+<div class="example"><b>输入：</b>head = [1], pos = -1
+<b>输出：</b>false
+<b>解释：</b>只有一个节点，它的 next 是空，没有环</div>
+<p>节点个数在 0 到 10<sup>4</sup> 之间。题目进阶要求：能不能只用 <strong>O(1)</strong> 的额外内存？链表基础（节点、<code>next</code>、空）忘了的话，先看 <a href="08-reverse-linked-list.html#linked-list">第 8 题里的「先认识链表」</a>。</p>
+</section>
+
+<section>
+<h2 id="brute">先想最笨的办法</h2>
+<p>一个自然的想法：<strong>一边走，一边把走过的节点记下来</strong>。如果走到某个节点，发现它<strong>以前来过</strong>，说明绕回来了，有环；如果一路走到了空，说明有尽头，没有环。</p>
+<p>「记下来、查有没有」——这正是<strong>哈希集合</strong>（Python 的 <code>set</code>，Java 的 <code>HashSet</code>）擅长的：放进去、查在不在，平均都是 O(1)。它和 <a href="01-two-sum.html">第 1 题</a>里的哈希表很像，只是只存「键」、不存「值」。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">暴力解法：哈希集合记住走过的节点</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import Optional
+
+
+# 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+class Solution:
+    def hasCycle(self, head: Optional[ListNode]) -&gt; bool:
+        # 记录走过的「节点」——存的是节点对象本身，不是节点的值
+        seen = set()
+        cur = head
+        while cur:
+            if cur in seen:  # 这个节点以前来过：绕回来了，有环
+                return True
+            seen.add(cur)    # 第一次来，记下来
+            cur = cur.next
+        return False  # 走到了 None，链表有尽头，没有环
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# build 只是为了测试，面试不用写：按 values 建链表，
+# pos &gt;= 0 时把尾节点的 next 连回第 pos 个节点（从 0 数），形成环
+def build(values, pos):
+    nodes = [ListNode(v) for v in values]  # 先把节点都建出来
+    for i in range(len(nodes) - 1):
+        nodes[i].next = nodes[i + 1]       # 依次连起来
+    if nodes and pos &gt;= 0:
+        nodes[-1].next = nodes[pos]        # 尾巴连回第 pos 个节点
+    return nodes[0] if nodes else None
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    print(s.hasCycle(build([3, 2, 0, -4], 1)))  # 输出: True
+    # 值有重复但没有环：存节点不会误判，存值就会误判
+    print(s.hasCycle(build([1, 2, 1], -1)))     # 输出: False</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        // 记录走过的「节点」——存的是节点对象本身，不是节点的值
+        Set&lt;ListNode&gt; seen = new HashSet&lt;&gt;();
+        ListNode cur = head;
+        while (cur != null) {
+            if (seen.contains(cur)) {  // 这个节点以前来过：有环
+                return true;
+            }
+            seen.add(cur);             // 第一次来，记下来
+            cur = cur.next;
+        }
+        return false;  // 走到了 null，链表有尽头，没有环
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // build 只是为了测试，面试不用写：按 values 建链表，
+    // pos &gt;= 0 时把尾节点的 next 连回第 pos 个节点（从 0 数），形成环
+    static ListNode build(int[] values, int pos) {
+        if (values.length == 0) {
+            return null;
+        }
+        ListNode[] nodes = new ListNode[values.length];
+        for (int i = 0; i &lt; values.length; i++) {
+            nodes[i] = new ListNode(values[i]);  // 先把节点都建出来
+        }
+        for (int i = 0; i + 1 &lt; values.length; i++) {
+            nodes[i].next = nodes[i + 1];        // 依次连起来
+        }
+        if (pos &gt;= 0) {
+            nodes[values.length - 1].next = nodes[pos];  // 尾巴连回去
+        }
+        return nodes[0];
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        ListNode a = build(new int[]{3, 2, 0, -4}, 1);
+        System.out.println(s.hasCycle(a));  // 输出: true
+        // 值有重复但没有环：存节点不会误判，存值就会误判
+        ListNode b = build(new int[]{1, 2, 1}, -1);
+        System.out.println(s.hasCycle(b));  // 输出: false
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">为什么要存「节点」，不能存「节点的值」？</div>
+  <p>因为<strong>不同的节点可以有相同的值</strong>。看这条链表，它没有环，只是有两个节点的值都是 1：</p>
+  <div class="viz">
+    <div class="ll"><span class="node ok">1</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node hl">1</span><span class="arrow">→</span><span class="null">null</span></div>
+    <div class="viz-cap">绿色的 1 和橙色的 1 是两个不同的节点，只是碰巧值一样</div>
+  </div>
+  <p>如果集合里存的是<strong>值</strong>：走到橙色的 1 时，发现「1 已经见过了」，就会错误地返回「有环」。</p>
+  <p>我们真正关心的是「<strong>是不是又回到了同一个节点</strong>」，所以要存节点本身。Python 的 <code>set</code> 和 Java 的 <code>HashSet</code> 存放我们自己写的 <code>ListNode</code> 对象时，默认就是按「<strong>是不是同一个对象</strong>」来判断的（因为 <code>ListNode</code> 没有自定义「相等」的规则），值一样但是不同的节点，会被当成两个不同的东西。这正是我们要的。</p>
+</div>
+
+<p>这个方法时间 O(n)，结果也对。但集合里最多要存下所有 n 个节点，<strong>额外空间 O(n)</strong>。题目的进阶要求是 O(1) 空间——能不能不记录、只用几个指针就判断出来？</p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：快慢指针（龟兔赛跑）</h2>
+<div class="callout analogy">
+  <div class="callout-title">打个比方：操场跑步</div>
+  <p>两个人从同一个起点出发，一个跑得快、一个跑得慢。如果跑道是<strong>一条直路</strong>，快的人会先跑到终点，两人再也不会碰面。如果跑道是<strong>一个环形操场</strong>，快的人会越跑越远，然后从后面绕一圈<strong>追上</strong>慢的人——「被套圈」。</p>
+  <p>所以：<mark>只要快的追上了慢的，就说明跑道是环形的；快的跑到了尽头，就说明是直路。</mark></p>
+</div>
+<p>落到链表上：</p>
+<ul>
+  <li><code>slow</code>（慢指针，乌龟）：每次走一步，<code>slow = slow.next</code>；</li>
+  <li><code>fast</code>（快指针，兔子）：每次走两步，<code>fast = fast.next.next</code>。</li>
+</ul>
+<p>两个指针都从 <code>head</code> 出发，每一轮各走各的，然后看它们是不是指向<strong>同一个节点</strong>：</p>
+<ul>
+  <li>如果 <code>fast</code> 走到了尽头（走不了两步了），说明链表有尽头 → <strong>没有环</strong>；</li>
+  <li>如果某一轮 <code>slow</code> 和 <code>fast</code> 指向同一个节点 → <strong>有环</strong>。</li>
+</ul>
+<p>整个过程只用了两个指针变量，额外空间 O(1)。</p>
+
+<h3>为什么有环就「一定」会相遇？（大白话证明）</h3>
+<p>这是面试官最爱追问的地方。分两步想：</p>
+<ol class="steps">
+  <li><strong>两个指针最后都会进到环里。</strong>有环的话，链表没有尽头，<code>fast</code> 先进环，在环里一直转；<code>slow</code> 慢一些，但它也在一直往前走，走完环前面那段（最多 n 步）也会进环。</li>
+  <li><strong>两个都在环里之后，它们之间的距离每一轮正好缩小 1。</strong>在一个圈上，谁前谁后是相对的——我们就把它看成「<code>fast</code> 在后面追 <code>slow</code>」，设 <code>fast</code> 要再走 <code>d</code> 步才能到 <code>slow</code> 现在的位置（<code>d</code> 叫「差距」）。每一轮：<code>slow</code> 往前走 1 步，差距 <strong>+1</strong>；<code>fast</code> 往前走 2 步，差距 <strong>−2</strong>。合起来，每一轮差距<strong>正好 −1</strong>。</li>
+  <li><strong>差距一步步变成 0，不会「跳过去」。</strong>差距是 d、d−1、d−2、……、2、1、0，每次只减 1，所以一定会经过 0，而差距为 0 就是两个指针站在同一个节点上——相遇了。特别看差距为 1 的那一轮：<code>fast</code> 紧跟在 <code>slow</code> 身后一格，<code>slow</code> 往前 1 步，<code>fast</code> 往前 2 步，正好落在同一个节点，跨不过去。</li>
+</ol>
+<p>用数字看一遍：假设环上有 6 个节点，编号 0～5，从 5 往前走一步回到 0。<code>slow</code> 刚进环时在 4 号，<code>fast</code> 在 1 号（<code>fast</code> 要走 3 步才到 4 号，差距 3）：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>第几轮</th><th>slow 位置（+1）</th><th>fast 位置（+2）</th><th>差距（fast 还要走几步才到 slow）</th></tr></thead>
+  <tbody>
+    <tr><td>开始</td><td>4</td><td>1</td><td>3</td></tr>
+    <tr><td>1</td><td>5</td><td>3</td><td>2</td></tr>
+    <tr><td>2</td><td>0（5 再走一步绕回 0）</td><td>5</td><td>1</td></tr>
+    <tr class="hit"><td>3</td><td>1</td><td>1（5 走两步：0、1）</td><td>0，相遇！</td></tr>
+  </tbody>
+</table>
+</div>
+<p>差距 3 → 2 → 1 → 0，每轮减 1。而且差距一开始一定小于环的长度，所以 <code>slow</code> 进环之后，<strong>连一圈都没走完</strong>就会被追上，总步数是 O(n) 级别的。</p>
+<div class="callout tip">
+  <div class="callout-title">为什么快指针是「一次两步」，不是三步？</div>
+  <p>两步时，速度差正好是 1，差距每轮减 1，<strong>保证不会跨过去</strong>，证明最简单。如果一次走三步，差距每轮减 2，可能从 1 直接变成 −1，第一次就「跨过去」了，这时快慢指针仍然会相遇，但可能要多绕几圈，证明也麻烦得多。所以标准写法就是一步、两步。</p>
+</div>
+
+<h3>循环条件为什么是 <code>fast and fast.next</code></h3>
+<p>每一轮 <code>fast</code> 要执行 <code>fast = fast.next.next</code>，要想安全地走这两步：</p>
+<ul>
+  <li><code>fast</code> 本身不能是空，否则 <code>fast.next</code> 就会报错（Python 报 <code>AttributeError</code>，Java 报 <code>NullPointerException</code>，也就是「空指针异常」）；</li>
+  <li><code>fast.next</code> 也不能是空，否则 <code>fast.next.next</code> 会报错。</li>
+</ul>
+<p>两种情况在实际中<strong>都会出现</strong>，取决于链表长度是奇数还是偶数：</p>
+<div class="viz">
+  <div class="viz-cap">奇数个节点 1 → 2 → 3：走一轮后 <code>fast</code> 停在最后一个节点 3 上，<code>fast</code> 不空，但 <code>fast.next</code> 是空 → 靠<strong>第二个条件</strong>停下</div>
+  <div class="ll"><span class="node">1</span><span class="arrow">→</span><span class="lbl">slow</span><span class="node ok">2</span><span class="arrow">→</span><span class="lbl">fast</span><span class="node hl">3</span><span class="arrow">→</span><span class="null">null</span></div>
+</div>
+<div class="viz">
+  <div class="viz-cap">偶数个节点 1 → 2 → 3 → 4：走两轮后 <code>fast</code> 从 3 跳两步，越过 4 落到了空上 → 靠<strong>第一个条件</strong>停下</div>
+  <div class="ll"><span class="node">1</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="lbl">slow</span><span class="node ok">3</span><span class="arrow">→</span><span class="node">4</span><span class="arrow">→</span><span class="lbl">fast</span><span class="null">null</span></div>
+</div>
+<div class="callout warn">
+  <div class="callout-title">两个条件的顺序不能反</div>
+  <p>Python 的 <code>and</code> 和 Java 的 <code>&amp;&amp;</code> 都是<strong>短路</strong>的：左边已经是假，就不再计算右边。写成 <code>fast and fast.next</code>，当 <code>fast</code> 是空时，根本不会去算 <code>fast.next</code>，所以不会报错。如果反过来写 <code>fast.next and fast</code>，<code>fast</code> 为空时先算 <code>fast.next</code>，直接报错。</p>
+  <p><strong>为什么不用检查 <code>slow</code>？</strong><code>slow</code> 一直走在 <code>fast</code> 后面，走的都是 <code>fast</code> 已经走过的节点。<code>fast</code> 能安全走的地方，<code>slow</code> 一定也能走。</p>
+</div>
+<div class="callout warn">
+  <div class="callout-title">先走，再比较</div>
+  <p><code>slow</code> 和 <code>fast</code> 一开始都在 <code>head</code>，本来就相等。如果每轮<strong>先比较再走</strong>，第一轮就会误判「有环」。所以要先各自走一步/两步，<strong>走完再比较</strong>。</p>
+  <p>比较的是「是不是<strong>同一个节点</strong>」：Python 用 <code>slow is fast</code>，Java 用 <code>slow == fast</code>（Java 里对象用 <code>==</code> 比较的就是是不是同一个对象）。千万不要比较 <code>slow.val == fast.val</code>，理由和暴力解法里「不能存值」一样。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>用例子 <code>3 → 2 → 0 → -4 →（回到 2）</code> 走一遍。<span class="ll"><span class="node ok">绿</span></span> 是 <code>slow</code>，<span class="ll"><span class="node hl">橙</span></span> 是 <code>fast</code>。环由 2、0、-4 三个节点组成。</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>轮次</th><th>slow 走 1 步，fast 走 2 步之后</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>开始</td><td><div class="ll"><span class="lbl">slow/fast</span><span class="node hl">3</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node">0</span><span class="arrow">→</span><span class="node">-4</span><span class="arrow">→</span><span class="null" style="white-space:nowrap">（回到 2）</span></div></td><td class="note">都在 <code>head</code>。<code>fast</code> 和 <code>fast.next</code> 都不空，进入循环</td></tr>
+    <tr><td>1</td><td><div class="ll"><span class="node">3</span><span class="arrow">→</span><span class="lbl">slow</span><span class="node ok">2</span><span class="arrow">→</span><span class="lbl">fast</span><span class="node hl">0</span><span class="arrow">→</span><span class="node">-4</span><span class="arrow">→</span><span class="null" style="white-space:nowrap">（回到 2）</span></div></td><td class="note"><code>slow</code>：3→2；<code>fast</code>：3→2→0。不是同一个节点。现在两个都在环里，<code>fast</code> 要走 0→-4→2 两步才到 <code>slow</code>，差距 2</td></tr>
+    <tr><td>2</td><td><div class="ll"><span class="node">3</span><span class="arrow">→</span><span class="lbl">fast</span><span class="node hl">2</span><span class="arrow">→</span><span class="lbl">slow</span><span class="node ok">0</span><span class="arrow">→</span><span class="node">-4</span><span class="arrow">→</span><span class="null" style="white-space:nowrap">（回到 2）</span></div></td><td class="note"><code>slow</code>：2→0；<code>fast</code>：0→-4→2（绕回来了）。<code>fast</code> 跑到了 <code>slow</code> 身后一格，差距 1</td></tr>
+    <tr class="hit"><td>3</td><td><div class="ll"><span class="node">3</span><span class="arrow">→</span><span class="node">2</span><span class="arrow">→</span><span class="node">0</span><span class="arrow">→</span><span class="lbl">slow/fast</span><span class="node ok">-4</span><span class="arrow">→</span><span class="null" style="white-space:nowrap">（回到 2）</span></div></td><td class="note"><code>slow</code>：0→-4；<code>fast</code>：2→0→-4。同一个节点，差距 0，<strong>返回 True</strong></td></tr>
+  </tbody>
+</table>
+</div>
+<p>注意第 2 轮时，图里 <code>fast</code> 看起来在 <code>slow</code> 「前面」，但在环上，它其实是从后面绕了一圈过来、紧跟在 <code>slow</code> 身后。差距 2 → 1 → 0，和上面的证明一致。</p>
+<p>再看没有环的 <code>1 → 2 → 3 → 4</code>：第 1 轮后 <code>slow</code> 在 2、<code>fast</code> 在 3；第 2 轮后 <code>slow</code> 在 3、<code>fast</code> 变成空（3 → 4 → null）。下一次检查循环条件时 <code>fast</code> 是空，循环结束，<strong>返回 False</strong>。</p>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>上半部分 <code>ListNode</code> 和 <code>Solution</code> 是面试时要写的；分隔线下面的 <code>build</code> 只是为了测试——它先把节点都建出来，依次连好，再把尾巴连回第 <code>pos</code> 个节点造出环，面试不用写。</p>
+<p>注意测试代码里<strong>没有</strong>把链表转成列表打印：带环的链表顺着 <code>next</code> 走永远走不完，转列表会死循环——这正是这道题要检测的情况。所以演示只打印 <code>hasCycle</code> 的结果。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">快慢指针（推荐）</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import Optional
+
+
+# 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val    # 这个节点存的值
+        self.next = next  # 指向下一个节点；最后一个节点的 next 是 None
+
+
+class Solution:
+    def hasCycle(self, head: Optional[ListNode]) -&gt; bool:
+        slow = head  # 乌龟：每次走一步
+        fast = head  # 兔子：每次走两步
+        # fast 要走两步，所以 fast 和 fast.next 都不能是 None
+        while fast and fast.next:
+            slow = slow.next       # 慢指针走一步
+            fast = fast.next.next  # 快指针走两步
+            # 先走再比：两人从同一个节点出发，走之前比一定相等
+            if slow is fast:  # 是同一个节点（不是值相等）：追上了，有环
+                return True
+        # 循环结束说明 fast 走到了尽头；有尽头就没有环
+        return False
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# build 只是为了测试，面试不用写：按 values 建链表，
+# pos &gt;= 0 时把尾节点的 next 连回第 pos 个节点（从 0 数），形成环
+def build(values, pos):
+    nodes = [ListNode(v) for v in values]  # 先把节点都建出来
+    for i in range(len(nodes) - 1):
+        nodes[i].next = nodes[i + 1]       # 依次连起来
+    if nodes and pos &gt;= 0:
+        nodes[-1].next = nodes[pos]        # 尾巴连回第 pos 个节点
+    return nodes[0] if nodes else None
+
+
+# 注意：带环的链表不能转成列表打印，会永远走不完，所以这里只打印结果
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    print(s.hasCycle(build([3, 2, 0, -4], 1)))  # 输出: True
+    print(s.hasCycle(build([1, 2], 0)))         # 输出: True
+    print(s.hasCycle(build([1, 2, 3, 4], -1)))  # 输出: False
+    print(s.hasCycle(build([1], -1)))           # 输出: False
+    print(s.hasCycle(build([], -1)))            # 输出: False</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 链表节点：LeetCode 已经帮你定义好，面试时可能要求自己写
+class ListNode {
+    int val;        // 这个节点存的值
+    ListNode next;  // 指向下一个节点；最后一个节点的 next 是 null
+
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode slow = head;  // 乌龟：每次走一步
+        ListNode fast = head;  // 兔子：每次走两步
+        // fast 要走两步，所以 fast 和 fast.next 都不能是 null
+        while (fast != null &amp;&amp; fast.next != null) {
+            slow = slow.next;       // 慢指针走一步
+            fast = fast.next.next;  // 快指针走两步
+            // 对象用 == 比较的是「是不是同一个对象」，正是我们要的
+            if (slow == fast) {
+                return true;  // 追上了，有环
+            }
+        }
+        return false;  // fast 走到了尽头；有尽头就没有环
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // build 只是为了测试，面试不用写：按 values 建链表，
+    // pos &gt;= 0 时把尾节点的 next 连回第 pos 个节点（从 0 数），形成环
+    static ListNode build(int[] values, int pos) {
+        if (values.length == 0) {
+            return null;
+        }
+        ListNode[] nodes = new ListNode[values.length];
+        for (int i = 0; i &lt; values.length; i++) {
+            nodes[i] = new ListNode(values[i]);  // 先把节点都建出来
+        }
+        for (int i = 0; i + 1 &lt; values.length; i++) {
+            nodes[i].next = nodes[i + 1];        // 依次连起来
+        }
+        if (pos &gt;= 0) {
+            nodes[values.length - 1].next = nodes[pos];  // 尾巴连回去
+        }
+        return nodes[0];
+    }
+
+    // 注意：带环的链表不能转成 List 打印，会永远走不完，所以只打印结果
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        ListNode a = build(new int[]{3, 2, 0, -4}, 1);
+        System.out.println(s.hasCycle(a));  // 输出: true
+        ListNode b = build(new int[]{1, 2}, 0);
+        System.out.println(s.hasCycle(b));  // 输出: true
+        ListNode c = build(new int[]{1, 2, 3, 4}, -1);
+        System.out.println(s.hasCycle(c));  // 输出: false
+        ListNode d = build(new int[]{1}, -1);
+        System.out.println(s.hasCycle(d));  // 输出: false
+        ListNode e = build(new int[]{}, -1);
+        System.out.println(s.hasCycle(e));  // 输出: false
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p>小提示：LeetCode 141 题给的 <code>ListNode</code> 只有一个参数（<code>ListNode(int x)</code>），和本站统一使用的写法略有不同，但 <code>Solution</code> 里只用到 <code>val</code> 和 <code>next</code>，直接复制过去就能提交。</p>
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>slow = head</code>、<code>fast = head</code>：两个变量贴在同一个节点上。空链表时它们都是 <code>None</code>，循环条件直接不成立，返回 <code>False</code>，不需要单独判断。</li>
+  <li><code>while fast and fast.next:</code>：等价于 <code>while fast is not None and fast.next is not None:</code>。顺序不能反（短路，见上文）。</li>
+  <li><code>fast = fast.next.next</code>：从左往右读，先拿到 <code>fast.next</code>（下一个节点），再拿它的 <code>next</code>（下下个节点）。</li>
+  <li><code>if slow is fast:</code>：<code>is</code> 判断两个变量是不是指向<strong>同一个对象</strong>。<code>==</code> 判断的是「相等」，对我们的 <code>ListNode</code> 来说，因为没有自定义相等规则，<code>==</code> 也是看是不是同一个对象，所以这里写 <code>==</code> 也能过；但 <code>is</code> 把「同一个节点」的意思表达得最清楚。</li>
+  <li>暴力解法的 <code>seen = set()</code>：空集合要写 <code>set()</code>，<strong>不能写 <code>{}</code></strong>（<code>{}</code> 是空字典）。<code>cur in seen</code> 查在不在，<code>seen.add(cur)</code> 放进去。</li>
+  <li>测试代码的 <code>[ListNode(v) for v in values]</code>：<strong>列表推导式</strong>，对 <code>values</code> 里的每个值建一个节点，组成一个列表。<code>nodes[-1]</code> 是列表最后一个元素。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>public boolean hasCycle(ListNode head)</code>：返回类型是 <code>boolean</code>，打印出来是小写的 <code>true</code> / <code>false</code>（Python 是大写开头的 <code>True</code> / <code>False</code>）。</li>
+  <li><code>while (fast != null &amp;&amp; fast.next != null)</code>：<code>&amp;&amp;</code> 是「并且」，同样是短路的。</li>
+  <li><code>if (slow == fast)</code>：Java 里对象用 <code>==</code> 比较的是<strong>引用</strong>，也就是「是不是同一个对象」，正是我们要的。（比较字符串内容时要用 <code>.equals()</code>，那是另一回事。）</li>
+  <li>暴力解法的 <code>Set&lt;ListNode&gt; seen = new HashSet&lt;&gt;();</code>：存节点的哈希集合。<code>seen.contains(cur)</code> 查在不在，<code>seen.add(cur)</code> 放进去。<code>ListNode</code> 没有重写 <code>equals</code> 和 <code>hashCode</code>，所以 <code>HashSet</code> 按「是不是同一个对象」来区分节点。</li>
+  <li>测试代码的 <code>ListNode[] nodes = new ListNode[values.length];</code>：建一个能装节点的数组，一开始里面全是 <code>null</code>，再用循环逐个 <code>new</code> 出节点。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(n)</div><p>没有环时，<code>fast</code> 大约走 n/2 轮就到头；有环时，<code>slow</code> 进环前最多走 n 步，进环后不到一圈就会被追上，总共也是 n 的常数倍。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(1)</div><p>只用了 <code>slow</code>、<code>fast</code> 两个指针，不管链表多长都一样。</p></div>
+</div>
+<p>对比暴力解法：时间 O(n)，但集合要存下最多 n 个节点，空间 <strong>O(n)</strong>。</p>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>集合里存值而不是节点</strong>：值重复但没有环的链表（如 1 → 2 → 1）会被误判为有环 → 存节点本身。</li>
+  <li><strong>只检查 <code>fast.next</code>，不检查 <code>fast</code></strong>：偶数长度的链表上 <code>fast</code> 会变成空，再访问 <code>fast.next</code> 就报空指针 → 写成 <code>fast and fast.next</code>。</li>
+  <li><strong>两个条件顺序写反</strong>：<code>fast.next and fast</code> 在 <code>fast</code> 为空时先算 <code>fast.next</code>，报错 → 先判断 <code>fast</code>，再判断 <code>fast.next</code>。</li>
+  <li><strong>先比较再走</strong>：两个指针都从 <code>head</code> 出发，第一轮一比就相等，误判有环 → 先走，再比较。</li>
+  <li><strong>比较 <code>slow.val == fast.val</code></strong>：不同节点可能值相同 → 比较节点本身（Python <code>is</code>，Java <code>==</code>）。</li>
+  <li><strong>想用「走了很多步还没到头」来判断有环</strong>：比如「走 10001 步还没到空就算有环」，依赖题目的数据范围，不是通用解法，面试官不会认可 → 用快慢指针。</li>
+  <li><strong>测试时打印带环的链表</strong>：会死循环 → 带环链表只打印 <code>hasCycle</code> 的结果。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>最直接的做法是遍历链表，用哈希集合记录访问过的节点——注意是节点本身，不是值，因为不同节点的值可能相同。遇到已经访问过的节点就说明有环，走到空就说明没环。时间 O(n)，空间 O(n)。</p>
+  <p>要做到 O(1) 空间，可以用快慢指针：慢指针每次走一步，快指针每次走两步。没有环的话快指针会先走到空；有环的话两个指针最终都会进入环，进环后快指针每轮比慢指针多走一步，它们之间的距离每轮缩小 1，所以一定会在某个节点相遇，不会跳过。</p>
+  <p>循环条件是 fast 和 fast.next 都不为空，这样 fast 走两步时不会出现空指针；每轮先移动再比较，因为两个指针是从同一个节点出发的。</p>
+  <p>时间 O(n)，空间 O(1)。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>「判断有没有环 / 有没有走回头路」→ 快慢指针。</strong>只要是「每一步由当前状态决定下一步」的序列，都可以用。</li>
+  <li><strong>环形链表 II</strong>（LeetCode 142）：不光判断有没有环，还要找出环的入口。在本题相遇之后，让一个指针回到 <code>head</code>，两个指针每次都走一步，再次相遇的地方就是入口。</li>
+  <li><strong>链表的中间结点</strong>（LeetCode 876）：快指针走到尽头时，慢指针正好在中间。同样的循环条件 <code>fast and fast.next</code>。</li>
+  <li><strong>快乐数</strong>（LeetCode 202）：不断把数字换成「各位数字的平方和」，判断会不会陷入循环——把数字序列当成链表，用快慢指针。</li>
+  <li><strong>寻找重复数</strong>（LeetCode 287）：把数组看成链表（下标 → 值），转化成找环的入口。</li>
+  <li>另一种「两个指针拉开距离」的用法见 <a href="11-remove-nth-from-end.html">第 11 题 删除链表的倒数第 N 个结点</a>：那里两个指针速度相同，但一个先出发。</li>
+</ul>
+</section>
+
+<footer class="p-foot">
+  <button type="button" class="master-btn" data-id="10">标记为「已掌握」</button>
+  <div class="prev-next"><a class="pn prev" href="09-merge-two-lists.html"><small>上一题</small>09 合并两个有序链表</a><a class="pn next" href="11-remove-nth-from-end.html"><small>下一题</small>11 删除链表的倒数第 N 个结点</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js?v=5a7f765e"></script>
+</body>
+</html>

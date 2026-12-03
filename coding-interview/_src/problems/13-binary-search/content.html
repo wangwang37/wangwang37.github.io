@@ -1,0 +1,247 @@
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p>在<strong>有序</strong>数组里找数：每次看<strong>中间</strong>那个，和目标比一比，<strong>直接排除一半</strong>。用闭区间 <code>[left, right]</code> 的写法时，<code>while left &lt;= right</code>、<code>left = mid + 1</code>、<code>right = mid - 1</code> 三处必须配套，背后只有一句话：<mark>答案如果存在，一定在 [left, right] 里</mark>。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>给你一个<strong>从小到大排好序</strong>的整数数组 <code>nums</code>（里面的数<strong>互不相同</strong>），和一个目标值 <code>target</code>。如果 <code>target</code> 在数组里，返回它的下标；不在，返回 <code>-1</code>。</p>
+<p>约束：数组长度 1 到 10<sup>4</sup>。题目本身很简单，从头找一遍就行；面试官真正想看的是你能不能<strong>利用「有序」这个条件</strong>，写出 O(log n) 的二分查找，并且<strong>边界一个都不写错</strong>。</p>
+<div class="example"><b>输入：</b>nums = [-1, 0, 3, 5, 9, 12], target = 9
+<b>输出：</b>4
+<b>解释：</b>9 在下标 4 的位置</div>
+<div class="example"><b>输入：</b>nums = [-1, 0, 3, 5, 9, 12], target = 2
+<b>输出：</b>-1
+<b>解释：</b>数组里没有 2</div>
+</section>
+
+<section>
+<h2 id="brute">先想最笨的办法</h2>
+<p>最直接的办法：<strong>从头到尾一个个看</strong>，看到了就返回下标，看完都没有就返回 -1。这叫<strong>线性查找</strong>（顺序查找）。</p>
+<!--CODE:brute|暴力解法：从头到尾找-->
+<p>它是 <strong>O(n)</strong> 的：数组有 1 万个数，最坏要看 1 万次。更关键的是，它<strong>完全没用到「数组有序」这个条件</strong>——就算数组是乱的，它也是这么找。题目特意给了「有序」，一定有更快的办法。</p>
+<p>想想有序能带来什么：假设我们看了一眼下标 2 的数是 3，而目标是 9。因为数组是从小到大排的，<strong>下标 2 左边的数都比 3 还小</strong>，更不可能是 9。一次比较，就能把一大片直接排除。</p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：每次看中间，排除一半</h2>
+<div class="callout analogy">
+  <div class="callout-title">打个比方：猜数字游戏</div>
+  <p>我心里想一个 1～100 的数，你来猜，我只告诉你「大了」还是「小了」。聪明的猜法是<strong>每次猜中间</strong>：先猜 50，我说「小了」，那 1～50 全部排除，只剩 51～100；再猜 75……每猜一次，范围缩小一半，<strong>最多 7 次</strong>一定能猜中（因为 2<sup>7</sup> = 128 &gt; 100）。</p>
+  <p>二分查找就是这个游戏：数组是范围，<code>nums[mid]</code> 和 <code>target</code> 一比，就知道「大了」还是「小了」。</p>
+</div>
+
+<h3>每一步怎么做</h3>
+<p>用两个下标 <code>left</code>、<code>right</code> 表示「<strong>答案还可能在的范围</strong>」，一开始是整个数组 <code>[0, n - 1]</code>。每一轮取中间位置 <code>mid</code>，看 <code>nums[mid]</code>：</p>
+<ul>
+  <li><code>nums[mid] == target</code>：找到了，返回 <code>mid</code>。</li>
+  <li><code>nums[mid] &lt; target</code>：中间的数太小。数组有序，所以 <code>mid</code> 和它左边的数<strong>都</strong>小于 <code>target</code>，答案只可能在 <code>mid</code> <strong>右边</strong>：<code>left = mid + 1</code>。</li>
+  <li><code>nums[mid] &gt; target</code>：中间的数太大，同理答案只可能在 <code>mid</code> <strong>左边</strong>：<code>right = mid - 1</code>。</li>
+</ul>
+<p>如果范围缩小到空了还没找到，就说明不存在，返回 -1。</p>
+
+<h3>边界为什么这样写：一句话想清楚</h3>
+<p>二分查找的思路一听就懂，但写起来到处是坑：<code>&lt;</code> 还是 <code>&lt;=</code>？<code>mid + 1</code> 还是 <code>mid</code>？很多人靠背，背混了就出错。其实所有细节都来自同一句话：</p>
+<p style="text-align:center"><mark>我们规定：<code>[left, right]</code> 是一个<strong>闭区间</strong>（两头都包含），并且<strong>答案如果存在，一定在 [left, right] 里</strong>。</mark></p>
+<p>这句话在整个循环过程中<strong>始终成立</strong>，这种「一直成立的约定」叫<strong>循环不变量</strong>。只要每一步都不破坏这个约定，代码就一定对。下面逐个看：</p>
+<div class="table-wrap">
+<table class="cmp">
+  <thead><tr><th>代码</th><th>为什么这样写</th></tr></thead>
+  <tbody>
+    <tr><td><code>right = len(nums) - 1</code></td><td>闭区间两头都包含，<code>right</code> 必须是一个<strong>真实存在</strong>的下标，最后一个元素的下标是 <code>n - 1</code>。一开始整个数组都可能是答案。</td></tr>
+    <tr><td><code>while left &lt;= right</code></td><td>闭区间 <code>[left, right]</code> 里<strong>有元素</strong>的条件是 <code>left &lt;= right</code>。特别是 <code>left == right</code> 时，比如 <code>[3, 3]</code>，里面<strong>还有 1 个元素</strong>（下标 3），它也可能是答案，必须检查。只有 <code>left &gt; right</code> 时区间才是空的，才可以停。</td></tr>
+    <tr><td><code>left = mid + 1</code></td><td><code>nums[mid] &lt; target</code>，说明 <code>mid</code> 本身<strong>已经被检查过、确定不是答案</strong>，它左边的更不是。新区间应该从 <code>mid</code> 的下一个开始，<code>mid</code> 不能再留在闭区间里。</td></tr>
+    <tr><td><code>right = mid - 1</code></td><td>同理，<code>mid</code> 已经排除，新区间到 <code>mid</code> 的前一个为止。</td></tr>
+  </tbody>
+</table>
+</div>
+<p>还有一个额外的好处：因为每一轮都至少把 <code>mid</code> 排除掉，区间<strong>每一轮都会变小</strong>，所以循环一定会结束，<strong>不会死循环</strong>。</p>
+
+<div class="callout warn">
+  <div class="callout-title">如果写成 <code>while left &lt; right</code> 会怎样？</div>
+  <p>用 <code>nums = [-1, 0, 3, 5, 9, 12]</code>、<code>target = 0</code> 试试：</p>
+  <ul>
+    <li>第 1 轮：<code>[0, 5]</code>，<code>mid = 2</code>，<code>nums[2] = 3 &gt; 0</code>，<code>right = 1</code>；</li>
+    <li>第 2 轮：<code>[0, 1]</code>，<code>mid = 0</code>，<code>nums[0] = -1 &lt; 0</code>，<code>left = 1</code>；</li>
+    <li>现在 <code>left = right = 1</code>，区间 <code>[1, 1]</code> 里还剩下标 1，而 <code>nums[1]</code> 正好就是 0！但 <code>1 &lt; 1</code> 不成立，循环退出，返回 -1。<strong>答案就在眼前却被漏掉了。</strong></li>
+  </ul>
+  <p>用 <code>&lt;=</code>，第 3 轮会检查 <code>mid = 1</code>，正确返回 1。</p>
+</div>
+
+<h3>具体步骤</h3>
+<ol class="steps">
+  <li><code>left = 0</code>，<code>right = n - 1</code>：答案可能在整个数组里。</li>
+  <li>当 <code>left &lt;= right</code>（区间里还有元素）时循环：</li>
+  <li>算中间位置 <code>mid</code>（Python：<code>(left + right) // 2</code>；Java：<code>left + (right - left) / 2</code>，原因见下）。</li>
+  <li>相等就返回 <code>mid</code>；<code>nums[mid]</code> 小了就 <code>left = mid + 1</code>；大了就 <code>right = mid - 1</code>。</li>
+  <li>循环结束说明区间空了，返回 -1。</li>
+</ol>
+
+<div class="callout tip">
+  <div class="callout-title">算 mid：Python 的 <code>//</code> 和 Java 的防溢出写法</div>
+  <p><strong>Python</strong>：<code>//</code> 是<strong>整除</strong>，结果向下取整，比如 <code>5 // 2 = 2</code>。千万别写成 <code>/</code>：在 Python 3 里 <code>5 / 2 = 2.5</code> 是小数，拿小数当列表下标会报 <code>TypeError</code>。Python 的整数没有大小上限，<code>left + right</code> 再大也不会溢出，所以直接写 <code>(left + right) // 2</code> 就行。</p>
+  <p><strong>Java</strong>：两个 <code>int</code> 相除 <code>/</code> 本身就是整除（小数部分直接扔掉）。但 <code>int</code> 最大只能存约 21 亿（2<sup>31</sup> − 1），如果 <code>left</code> 和 <code>right</code> 都很大，<code>left + right</code> 会超出范围，<strong>溢出</strong>成一个负数，<code>mid</code> 也变成负数，访问数组直接崩溃。</p>
+  <p>改写成 <code>left + (right - left) / 2</code>：数学上和 <code>(left + right) / 2</code> 一样，但 <code>right - left</code> 不会超过数组长度，<code>left</code> 加上它的一半也不会超过 <code>right</code>，<strong>永远不会溢出</strong>。这道题的数组没那么长，其实碰不到溢出，但这是面试官很爱问的细节，在「对答案做二分」的题（如 LeetCode 69、278）里是真的会出错的，所以养成习惯一直这么写。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>数组 <code>nums = [-1, 0, 3, 5, 9, 12]</code>。先找 <code>target = 9</code>：</p>
+<div class="viz">
+  <div class="arr">
+    <div class="cell"><span class="v">-1</span><span class="i">0</span><span class="p">left</span></div>
+    <div class="cell"><span class="v">0</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell hl"><span class="v">3</span><span class="i">2</span><span class="p">mid</span></div>
+    <div class="cell"><span class="v">5</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell"><span class="v">9</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell"><span class="v">12</span><span class="i">5</span><span class="p">right</span></div>
+  </div>
+  <div class="viz-cap">第 1 轮：区间 [0, 5]，mid = (0 + 5) // 2 = 2，nums[2] = 3 &lt; 9，答案在右边</div>
+</div>
+<div class="viz">
+  <div class="arr">
+    <div class="cell dim"><span class="v">-1</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">0</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">3</span><span class="i">2</span><span class="p"></span></div>
+    <div class="cell"><span class="v">5</span><span class="i">3</span><span class="p">left</span></div>
+    <div class="cell ok"><span class="v">9</span><span class="i">4</span><span class="p">mid</span></div>
+    <div class="cell"><span class="v">12</span><span class="i">5</span><span class="p">right</span></div>
+  </div>
+  <div class="viz-cap">第 2 轮：下标 0～2 被一次排除（灰色），区间 [3, 5]，mid = 4，nums[4] = 9，找到了</div>
+</div>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>轮</th><th>left</th><th>right</th><th>mid</th><th>nums[mid]</th><th>和 9 比</th><th>下一步</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>0</td><td>5</td><td>2</td><td>3</td><td class="note">小了</td><td>left = mid + 1 = 3</td></tr>
+    <tr class="hit"><td>2</td><td>3</td><td>5</td><td>4</td><td>9</td><td class="note">相等</td><td><strong>返回 4</strong></td></tr>
+  </tbody>
+</table>
+</div>
+<p>再找一个<strong>不存在</strong>的 <code>target = 2</code>，看看循环是怎么结束的：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>轮</th><th>left</th><th>right</th><th>mid</th><th>nums[mid]</th><th>和 2 比</th><th>下一步</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>0</td><td>5</td><td>2</td><td>3</td><td class="note">大了</td><td>right = mid - 1 = 1</td></tr>
+    <tr><td>2</td><td>0</td><td>1</td><td>0</td><td>-1</td><td class="note">小了</td><td>left = mid + 1 = 1</td></tr>
+    <tr><td>3</td><td class="hl">1</td><td class="hl">1</td><td>1</td><td>0</td><td class="note">小了（left == right 时仍要检查这一个）</td><td>left = mid + 1 = 2</td></tr>
+    <tr class="hit"><td>—</td><td>2</td><td>1</td><td>—</td><td>—</td><td class="note">left &gt; right，区间空了</td><td><strong>返回 -1</strong></td></tr>
+  </tbody>
+</table>
+</div>
+<div class="viz">
+  <div class="arr">
+    <div class="cell dim"><span class="v">-1</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">0</span><span class="i">1</span><span class="p">right</span></div>
+    <div class="cell dim"><span class="v">3</span><span class="i">2</span><span class="p">left</span></div>
+    <div class="cell dim"><span class="v">5</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">9</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">12</span><span class="i">5</span><span class="p"></span></div>
+  </div>
+  <div class="viz-cap">结束时：left = 2 跑到了 right = 1 的右边，所有位置都被排除了。注意 left 停在了 0 和 3 之间——这正是 2 「应该插入」的位置（见举一反三）</div>
+</div>
+<p>第 3 轮就是 <code>&lt;=</code> 起作用的地方：<code>left == right</code> 时区间里还剩一个元素，必须看一眼才能确定它不是答案。</p>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>闭区间写法，三处边界（<code>right</code> 的初始值、<code>while</code> 的条件、两个更新）都已经按「答案一定在 [left, right] 里」配好了。</p>
+<!--CODE:solution|二分查找：闭区间写法（推荐）-->
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>left, right = 0, len(nums) - 1</code>：一行给两个变量赋值。<code>right</code> 是最后一个元素的下标，闭区间要求它是真实存在的下标。</li>
+  <li><code>while left &lt;= right:</code>：区间 <code>[left, right]</code> 不为空就继续，原因见上面的表格。</li>
+  <li><code>mid = (left + right) // 2</code>：<code>//</code> 是整除。元素个数是偶数时，中间有两个，这样算出来的是<strong>偏左</strong>的那个，比如 <code>(0 + 5) // 2 = 2</code>。偏左偏右都不影响正确性。</li>
+  <li><code>if ... elif ... else</code>：<code>elif</code> 是 else if 的缩写。三种情况（等于、小于、大于）恰好覆盖所有可能。</li>
+  <li><code>return -1</code>：写在循环<strong>外面</strong>，只有区间空了才会走到这里。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>int left = 0, right = nums.length - 1;</code>：数组长度是 <code>nums.length</code>，<strong>没有括号</strong>（字符串才是 <code>s.length()</code>）。</li>
+  <li><code>int mid = left + (right - left) / 2;</code>：防溢出写法。<code>int</code> 除以 <code>int</code> 结果还是 <code>int</code>，小数部分直接丢掉，所以不需要 Python 那样的 <code>//</code>。</li>
+  <li><code>else if</code>：Java 写成两个单词，Python 写成 <code>elif</code>。</li>
+  <li>演示代码里的 <code>new int[]{5}</code>：直接创建一个只含一个元素 5 的数组并传进去，不用先起名字。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(log n)</div><p>每一轮区间至少缩小一半。n 个元素对半分，大约 log<sub>2</sub>n 次就只剩 1 个了。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(1)</div><p>只用了 <code>left</code>、<code>right</code>、<code>mid</code> 三个整数变量。</p></div>
+</div>
+<p><strong>log<sub>2</sub>n 是什么意思？</strong>就是「n 能被对半分几次才变成 1」。感受一下它有多小：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>数组长度 n</th><th>线性查找最坏要看</th><th>二分查找最多要看</th></tr></thead>
+  <tbody>
+    <tr><td>100</td><td>100 次</td><td>7 次</td></tr>
+    <tr><td>1 万</td><td>1 万次</td><td>14 次</td></tr>
+    <tr><td>100 万</td><td>100 万次</td><td>20 次</td></tr>
+    <tr><td>10 亿</td><td>10 亿次</td><td>30 次</td></tr>
+  </tbody>
+</table>
+</div>
+<p>数据量翻一倍，二分查找只多看一次。代价是<strong>数组必须有序</strong>；如果数组是乱的，要先排序（见 <a href="14-quick-sort.html">第 14 题 快速排序</a>、<a href="15-merge-sort.html">第 15 题 归并排序</a>），排序本身就要 O(n log n)。更多复杂度入门见 <a href="basics.html#complexity">语法速查 · 复杂度</a>。</p>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<p>二分查找的 bug 几乎都是「<strong>区间定义</strong>」和「<strong>边界更新</strong>」没配套造成的。下面这些错误写法，每个都配了一个能让它出错的最小例子：</p>
+<div class="table-wrap">
+<table class="cmp">
+  <thead><tr><th>错误写法</th><th>出错的例子</th><th>后果和原因</th></tr></thead>
+  <tbody>
+    <tr><td><code>while left &lt; right</code><br>（其余照闭区间写）</td><td><code>[5]</code> 找 5</td><td><strong>漏查</strong>：<code>left = right = 0</code>，循环一次都不进，返回 -1。<code>left == right</code> 时区间里还有一个元素没检查。</td></tr>
+    <tr><td><code>right = mid</code><br>（配 <code>while left &lt;= right</code>）</td><td><code>[5]</code> 找 3</td><td><strong>死循环</strong>：<code>left = right = mid = 0</code>，<code>5 &gt; 3</code>，<code>right = mid = 0</code>，什么都没变，永远转下去。</td></tr>
+    <tr><td><code>left = mid</code></td><td><code>[1, 3]</code> 找 3</td><td><strong>死循环</strong>：<code>left = 0, right = 1</code>，<code>mid = 0</code>，<code>1 &lt; 3</code>，<code>left = mid = 0</code>，区间没变。因为 <code>mid</code> 向下取整，两个元素时 <code>mid</code> 总等于 <code>left</code>。</td></tr>
+    <tr><td><code>right = len(nums)</code><br>（配 <code>while left &lt;= right</code>）</td><td><code>[1, 3]</code> 找 5</td><td><strong>越界</strong>：区间是 <code>[0, 2]</code>，可下标 2 不存在。第 1 轮 <code>mid = 1</code>，<code>3 &lt; 5</code>，<code>left = 2</code>；第 2 轮 <code>mid = 2</code>，访问 <code>nums[2]</code> 崩溃。</td></tr>
+    <tr><td>Java：<code>(left + right) / 2</code></td><td><code>left + right</code> 超过约 21 亿（比如两个下标都在 11 亿以上）</td><td><strong>溢出</strong>：两数相加超过 int 上限变成负数。用 <code>left + (right - left) / 2</code>。</td></tr>
+    <tr><td>Python：<code>(left + right) / 2</code></td><td>任何例子</td><td><code>/</code> 得到小数，当下标用报 <code>TypeError</code>。用 <code>//</code>。</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li><strong>对无序数组用二分</strong>：二分的依据是「中间的数小了，左边的就都更小」，数组无序时这个推理不成立，结果是错的。</li>
+  <li><strong>死记硬背、东拼西凑</strong>：一会儿用闭区间的 <code>&lt;=</code>，一会儿用左闭右开的 <code>right = mid</code>，混在一起就出 bug。正确做法：<strong>先定区间（推荐闭区间），再让其他三处都和它配套</strong>，拿不准时用一两个元素的小数组在纸上走一遍。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>最直接的是从头到尾线性查找，O(n)，但没有利用数组有序。</p>
+  <p>因为有序，我用二分查找：维护闭区间 [left, right]，保证答案如果存在一定在这个区间里。每次取中点和 target 比较，相等就返回，小了就 left = mid + 1，大了就 right = mid − 1。</p>
+  <p>循环条件是 left &lt;= right，因为 left 等于 right 时区间里还有一个元素要检查；更新时 mid 要加一减一，因为 mid 已经比较过了，而且这样区间每轮都会缩小，不会死循环。</p>
+  <p>中点我写成 left + (right − left) / 2，防止 left + right 整数溢出。时间 O(log n)，空间 O(1)。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>看到「有序数组」「要求 O(log n)」「在单调的范围里找满足条件的最小/最大值」→ 想到二分。</strong></li>
+  <li><strong>另一种常见写法：左闭右开 <code>[left, right)</code></strong>。约定 <code>right</code> 指向的位置<strong>不在</strong>区间里，于是三处都跟着变：</li>
+</ul>
+<pre class="diagram">left, right = 0, len(nums)       # right 取不到，所以初始是 n，不是 n - 1
+while left &lt; right:              # left == right 时 [left, left) 是空的，停
+    mid = (left + right) // 2
+    if nums[mid] == target:
+        return mid
+    elif nums[mid] &lt; target:
+        left = mid + 1           # 左边界是包含的，mid 已排除，所以 +1
+    else:
+        right = mid              # 右边界本来就取不到，设成 mid 正好排除 mid
+return -1</pre>
+<ul>
+  <li>两种写法都对，<strong>选一种用熟</strong>就好，千万别混着写。本页推荐闭区间，因为「三处都对称（+1、−1、&lt;=）」比较好记。</li>
+  <li><strong>查找插入位置</strong>（LeetCode 35）：数组里找不到 <code>target</code> 时，返回它按顺序<strong>应该插入</strong>的位置。代码和本题几乎一样，只要把最后的 <code>return -1</code> 改成 <code>return left</code>。原因：循环结束时，<code>left</code> 左边的数都比 <code>target</code> 小，<code>left</code> 及右边的数都比 <code>target</code> 大，<code>left</code> 正好是分界线。上面「手动走一遍」里找 2 时，<code>left</code> 最后停在 2，就是 2 应该插入的位置。</li>
+  <li>进阶题：LeetCode 34 在排序数组中查找元素的第一个和最后一个位置（有重复元素，找到后还要继续往一边缩）、69 x 的平方根（对「答案」做二分）、278 第一个错误的版本（溢出的经典坑）、33 搜索旋转排序数组、153 寻找旋转排序数组中的最小值、162 寻找峰值。</li>
+</ul>
+</section>

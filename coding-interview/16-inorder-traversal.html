@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16. 二叉树的中序遍历 · 面试手撕代码 20 题</title>
+<meta name="description" content="二叉树的中序遍历（LeetCode 94）：左子树 → 根 → 右子树；递归好写，迭代用栈模拟">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=5a7f765e">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">面试手撕代码 20 题</span><span class="short">手撕 20 题</span></a>
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="代码语言">
+      <button type="button" data-lang="python">Python</button><button type="button" data-lang="java">Java</button>
+    </div>
+    <label class="practice-toggle" title="打开后代码会被遮住，先自己写，写完再点开对答案"><input type="checkbox" id="practice"> 练习模式</label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="题目目录">
+<div class="nav-top">
+<a href="index.html">首页 · 学习路线</a>
+<a href="basics.html">语法速查 · 先热身</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">数组与哈希表</div>
+<a href="01-two-sum.html" class="" data-id="1"><span class="num">01</span><span class="t">两数之和</span><span class="d easy">简</span></a>
+<a href="02-move-zeroes.html" class="" data-id="2"><span class="num">02</span><span class="t">移动零</span><span class="d easy">简</span></a>
+<a href="03-merge-sorted-array.html" class="" data-id="3"><span class="num">03</span><span class="t">合并两个有序数组</span><span class="d easy">简</span></a>
+<a href="04-best-time-stock.html" class="" data-id="4"><span class="num">04</span><span class="t">买卖股票的最佳时机</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">字符串与栈</div>
+<a href="05-valid-parentheses.html" class="" data-id="5"><span class="num">05</span><span class="t">有效的括号</span><span class="d easy">简</span></a>
+<a href="06-valid-palindrome.html" class="" data-id="6"><span class="num">06</span><span class="t">验证回文串</span><span class="d easy">简</span></a>
+<a href="07-longest-substring.html" class="" data-id="7"><span class="num">07</span><span class="t">无重复字符的最长子串</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">链表</div>
+<a href="08-reverse-linked-list.html" class="" data-id="8"><span class="num">08</span><span class="t">反转链表</span><span class="d easy">简</span></a>
+<a href="09-merge-two-lists.html" class="" data-id="9"><span class="num">09</span><span class="t">合并两个有序链表</span><span class="d easy">简</span></a>
+<a href="10-linked-list-cycle.html" class="" data-id="10"><span class="num">10</span><span class="t">环形链表</span><span class="d easy">简</span></a>
+<a href="11-remove-nth-from-end.html" class="" data-id="11"><span class="num">11</span><span class="t">删除链表的倒数第 N 个结点</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">栈与队列</div>
+<a href="12-queue-using-stacks.html" class="" data-id="12"><span class="num">12</span><span class="t">用栈实现队列</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">查找与排序</div>
+<a href="13-binary-search.html" class="" data-id="13"><span class="num">13</span><span class="t">二分查找</span><span class="d easy">简</span></a>
+<a href="14-quick-sort.html" class="" data-id="14"><span class="num">14</span><span class="t">快速排序</span><span class="d medium">中</span></a>
+<a href="15-merge-sort.html" class="" data-id="15"><span class="num">15</span><span class="t">归并排序</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">二叉树</div>
+<a href="16-inorder-traversal.html" class="active" data-id="16"><span class="num">16</span><span class="t">二叉树的中序遍历</span><span class="d easy">简</span></a>
+<a href="17-max-depth.html" class="" data-id="17"><span class="num">17</span><span class="t">二叉树的最大深度</span><span class="d easy">简</span></a>
+<a href="18-level-order.html" class="" data-id="18"><span class="num">18</span><span class="t">二叉树的层序遍历</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">动态规划</div>
+<a href="19-climbing-stairs.html" class="" data-id="19"><span class="num">19</span><span class="t">爬楼梯</span><span class="d easy">简</span></a>
+<a href="20-maximum-subarray.html" class="" data-id="20"><span class="num">20</span><span class="t">最大子数组和</span><span class="d medium">中</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="problem">
+<header class="p-head">
+  <div class="p-kicker">第 16 题 · 二叉树</div>
+  <h1>二叉树的中序遍历</h1>
+  <div class="p-meta">
+    <span class="badge easy">简单</span><span class="tag">二叉树</span><span class="tag">递归</span><span class="tag">栈</span>
+    <a class="lc-link" href="https://leetcode.cn/problems/binary-tree-inorder-traversal/" target="_blank" rel="noopener">LeetCode 94 去做题 ↗</a>
+  </div>
+  <nav class="p-toc" aria-label="本页小节"><a href="#problem">题目在说什么</a><a href="#brute">先用递归写：最自然的写法</a><a href="#idea">核心思路：用栈模拟递归（迭代写法）</a><a href="#walk">手动走一遍</a><a href="#code">代码</a><a href="#explain">代码逐行讲解</a><a href="#complexity">复杂度分析</a><a href="#pitfalls">易错点</a><a href="#interview">面试时可以这样说</a><a href="#more">举一反三</a></nav>
+</header>
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p>中序遍历 = <strong>左子树 → 根 → 右子树</strong>。递归写法三行搞定；迭代写法用<strong>栈</strong>模拟递归，反复做三件事：<strong>一路向左压栈 → 弹出栈顶并访问 → 转向它的右子树</strong>。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>这是本站第一道<strong>二叉树</strong>的题。题目本身不难，但要先把「二叉树是什么、代码里怎么表示、LeetCode 怎么用数组描述一棵树」弄清楚，后面第 17、18 题都会用到。</p>
+
+<h3>先认识二叉树</h3>
+<p>还记得链表吗？链表的每个节点存一个值，外加一个 <code>next</code> 指向下一个节点。<strong>二叉树</strong>的每个节点也存一个值，但它有<strong>两个</strong>指针：<code>left</code> 指向<strong>左孩子</strong>，<code>right</code> 指向<strong>右孩子</strong>。没有某个孩子时，对应的指针就是空（Python 的 <code>None</code>，Java 的 <code>null</code>）。「二叉」就是「最多两个叉」的意思。</p>
+<pre class="diagram">          1          ← 根节点（root）：最上面那个，没有父节点
+         / \
+        2   3        ← 2 是 1 的左孩子，3 是 1 的右孩子；1 是它们的父节点
+       / \
+      4   5          ← 4、5、3 都没有孩子，叫叶子节点（leaf）</pre>
+<p>几个要会的词：</p>
+<ul>
+  <li><strong>根节点</strong>（root）：整棵树的入口。题目给你的就是根节点，拿到它就能顺着 <code>left</code> / <code>right</code> 找到所有节点。</li>
+  <li><strong>左孩子 / 右孩子</strong>、<strong>父节点</strong>：上图里 2 的左孩子是 4、右孩子是 5，2 是 4 和 5 的父节点。左右是有区别的，不能互换。</li>
+  <li><strong>叶子节点</strong>：左右孩子都为空的节点，比如 4、5、3。</li>
+  <li><strong>子树</strong>：任何一个节点，连同它下面的所有节点，<strong>本身也是一棵二叉树</strong>。比如以 2 为根的子树就是「2、4、5」这三个节点。1 的<strong>左子树</strong>是以 2 为根的那棵，<strong>右子树</strong>是只有 3 的那棵。</li>
+  <li><strong>空树</strong>：一个节点都没有，根节点就是 <code>None</code> / <code>null</code>。叶子节点的左右子树都是空树。</li>
+</ul>
+<div class="callout tip">
+  <div class="callout-title">「子树也是一棵树」为什么重要？</div>
+  <p>因为这意味着：<strong>处理一棵树的问题，往往可以拆成「处理根 + 处理左子树 + 处理右子树」</strong>，而左右子树又是同样的问题、只是规模更小。这正是递归的用武之地，几乎所有二叉树的题都是这个套路。</p>
+</div>
+
+<h3>代码里怎么表示一个节点</h3>
+<p>LeetCode 会在题目代码的最上面<strong>帮你定义好</strong>节点类 <code>TreeNode</code>（下面代码里也照抄了），面试时如果面试官没给，要能自己写出来：</p>
+<pre class="diagram"># Python
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val      # 节点里存的数
+        self.left = left    # 左孩子
+        self.right = right  # 右孩子
+
+// Java
+class TreeNode {
+    int val;          // 节点里存的数
+    TreeNode left;    // 左孩子
+    TreeNode right;   // 右孩子
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}</pre>
+<p>手动搭出上面那棵树是这样的（Python，Java 把 <code>TreeNode(…)</code> 换成 <code>new TreeNode(…)</code> 即可）：</p>
+<pre class="diagram">root = TreeNode(1)
+root.left = TreeNode(2)
+root.right = TreeNode(3)
+root.left.left = TreeNode(4)
+root.left.right = TreeNode(5)</pre>
+<p>更多节点类的写法见 <a href="basics.html#nodes">语法速查：链表和树节点</a>。</p>
+
+<h3>LeetCode 怎么用一个数组描述一棵树</h3>
+<p>题目示例里的树都写成 <code>[1, null, 2, 3]</code> 这样的数组。规则是：</p>
+<ol class="steps">
+  <li><strong>按层</strong>从上往下、每层<strong>从左往右</strong>列出节点；第一个数是根。</li>
+  <li>然后<strong>依次</strong>给每个<strong>非空</strong>节点分配两个位置：先是它的左孩子，再是它的右孩子；没有的孩子写 <code>null</code>。</li>
+  <li><strong><code>null</code> 节点不会再有孩子</strong>，所以不给它分配位置。</li>
+  <li>末尾多余的 <code>null</code> 省略不写。</li>
+</ol>
+<p>拿 <code>[1, null, 2, 3]</code> 来拆：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>数组位置</th><th>值</th><th>它是谁</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>1</td><td class="note">根节点</td></tr>
+    <tr><td>1</td><td>null</td><td class="note">轮到给 1 分配孩子：1 的左孩子 → 空</td></tr>
+    <tr><td>2</td><td>2</td><td class="note">1 的右孩子 → 2</td></tr>
+    <tr><td>3</td><td>3</td><td class="note">1 的孩子分完了，下一个非空节点是 2（null 不算）：2 的左孩子 → 3</td></tr>
+    <tr><td>（4）</td><td>省略</td><td class="note">2 的右孩子 → 空（末尾的 null 省略了）</td></tr>
+  </tbody>
+</table>
+</div>
+<pre class="diagram">    1
+     \
+      2
+     /
+    3</pre>
+<p>再看一个：<code>[3, 9, 20, null, null, 15, 7]</code> → 3 的孩子是 9 和 20；9 的孩子是 <code>null, null</code>；20 的孩子是 15 和 7：</p>
+<pre class="diagram">      3
+     / \
+    9   20
+       /  \
+      15   7</pre>
+<div class="callout warn">
+  <div class="callout-title">别用「下标 i 的孩子在 2i+1、2i+2」去算</div>
+  <p>这个公式只在<strong>中间没有 null 的完全二叉树</strong>里成立（比如堆）。LeetCode 的数组里 <code>null</code> 节点不占孩子的位置，用公式会算错。比如 <code>[1, null, 2, 3]</code> 里，按公式 3（下标 3）应该是下标 1 那个 null 的孩子，实际上它是 2 的左孩子。</p>
+</div>
+<p>下面代码的测试部分有个 <code>build</code> 函数，就是按这个规则把数组变成树的，<strong>只是为了测试</strong>，面试不用写。</p>
+
+<h3>题目</h3>
+<p>给你一棵二叉树的根节点 <code>root</code>，返回它的<strong>中序遍历</strong>结果（一个列表）。</p>
+<p><strong>遍历</strong>就是把树里每个节点都「访问」一次，这里的访问就是「把节点的值放进结果列表」。<strong>中序遍历</strong>规定的顺序是：对每一个节点，<strong>先遍历它的左子树，再访问它自己，最后遍历它的右子树</strong>。</p>
+<p>约束：节点数 0～100（可能是空树），节点值在 -100～100 之间。进阶要求：递归很简单，你能用<strong>迭代</strong>（不用递归）写出来吗？</p>
+<div class="example"><b>输入：</b>root = [1, null, 2, 3]
+<b>输出：</b>[1, 3, 2]
+<b>解释：</b>1 没有左子树，先访问 1；再遍历右子树（以 2 为根）：先它的左子树 3，再 2 自己</div>
+<div class="example"><b>输入：</b>root = []
+<b>输出：</b>[]
+<b>解释：</b>空树，什么都没有</div>
+<div class="example"><b>输入：</b>root = [1, 2, 3, 4, 5]
+<b>输出：</b>[4, 2, 5, 1, 3]
+<b>解释：</b>就是上面「认识二叉树」那张图的树</div>
+</section>
+
+<section>
+<h2 id="brute">先用递归写：最自然的写法</h2>
+<h3>前序、中序、后序：只是「访问根」的时机不同</h3>
+<p>二叉树最基本的三种遍历，走的路线其实一样（都是先左子树、后右子树），唯一的区别是<strong>什么时候访问根</strong>：</p>
+<div class="table-wrap">
+<table class="cmp">
+  <thead><tr><th>遍历方式</th><th>顺序</th><th>上图那棵树 [1, 2, 3, 4, 5] 的结果</th></tr></thead>
+  <tbody>
+    <tr><td>前序（preorder）</td><td><strong>根</strong> → 左 → 右</td><td><code>[1, 2, 4, 5, 3]</code></td></tr>
+    <tr><td>中序（inorder）</td><td>左 → <strong>根</strong> → 右</td><td><code>[4, 2, 5, 1, 3]</code></td></tr>
+    <tr><td>后序（postorder）</td><td>左 → 右 → <strong>根</strong></td><td><code>[4, 5, 2, 3, 1]</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>「前、中、后」说的就是<strong>根</strong>排在前面、中间还是后面。记住这一点，三种遍历就不会混。</p>
+<div class="callout tip">
+  <div class="callout-title">手算中序的小技巧</div>
+  <p>把树画得规整一些（左孩子在左下、右孩子在右下），然后想象从正上方往下打光，所有节点<strong>投影到一条水平线上</strong>，从左往右读出来就是中序结果。上图从左到右是 4、2、5、1、3，正好对得上。</p>
+</div>
+
+<h3>递归的思路</h3>
+<p>按定义直接翻译：</p>
+<p style="text-align:center"><mark>中序(这棵树) = 中序(左子树) + [根的值] + 中序(右子树)；空树的中序是 []</mark></p>
+<p>左右子树也是树，所以「中序(左子树)」就是同一个函数换个参数再调用一次——这就是递归。写成代码时，为了不反复拼接列表，我们用一个辅助函数 <code>dfs(node, res)</code>，把结果直接追加到同一个列表 <code>res</code> 里：</p>
+<ol class="steps">
+  <li>如果 <code>node</code> 是空的，什么也不做，直接返回（<strong>结束条件</strong>）。</li>
+  <li>递归处理左子树：<code>dfs(node.left, res)</code>。</li>
+  <li>访问根：<code>res.append(node.val)</code>。</li>
+  <li>递归处理右子树：<code>dfs(node.right, res)</code>。</li>
+</ol>
+<p>（<code>dfs</code> 是「深度优先搜索」Depth-First Search 的缩写，指「沿着一条路先走到底再回头」，前中后序遍历都属于这种走法。）</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">递归写法（先掌握这个）</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from collections import deque  # 只有下面测试用的 build 函数用到
+from typing import List, Optional
+
+
+# 二叉树节点：LeetCode 已经帮你定义好，面试时可能要自己写
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val      # 节点里存的数
+        self.left = left    # 左孩子（没有就是 None）
+        self.right = right  # 右孩子（没有就是 None）
+
+
+class Solution:
+    def inorderTraversal(self, root: Optional[TreeNode]) -&gt; List[int]:
+        res = []
+        self.dfs(root, res)
+        return res
+
+    # dfs(node, res)：把「以 node 为根的这棵树」按中序追加到 res 里
+    def dfs(self, node: Optional[TreeNode], res: List[int]) -&gt; None:
+        # 结束条件：空树，什么都不用做
+        if node is None:
+            return
+        self.dfs(node.left, res)   # 1) 先把左子树整个遍历完
+        res.append(node.val)       # 2) 再访问根（中序：根在中间）
+        self.dfs(node.right, res)  # 3) 最后遍历右子树
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# 只是为了测试，面试不用写：按 LeetCode 的层序数组规则建树，None 表示空
+def build(vals):
+    if not vals or vals[0] is None:
+        return None
+    root = TreeNode(vals[0])
+    queue = deque([root])  # 排队等着「领孩子」的节点
+    i = 1                  # vals 里下一个要用的位置
+    while i &lt; len(vals):
+        node = queue.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i])
+            queue.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i])
+            queue.append(node.right)
+        i += 1
+    return root
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    print(s.inorderTraversal(build([1, None, 2, 3])))  # 输出: [1, 3, 2]
+    print(s.inorderTraversal(build([1, 2, 3, 4, 5])))  # 输出: [4, 2, 5, 1, 3]
+    print(s.inorderTraversal(build([])))               # 输出: []
+    print(s.inorderTraversal(build([1])))              # 输出: [1]</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 二叉树节点：LeetCode 已经帮你定义好，面试时可能要自己写
+class TreeNode {
+    int val;         // 节点里存的数
+    TreeNode left;   // 左孩子（没有就是 null）
+    TreeNode right;  // 右孩子（没有就是 null）
+
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    public List&lt;Integer&gt; inorderTraversal(TreeNode root) {
+        List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+        dfs(root, res);
+        return res;
+    }
+
+    // dfs(node, res)：把「以 node 为根的这棵树」按中序追加到 res 里
+    private void dfs(TreeNode node, List&lt;Integer&gt; res) {
+        // 结束条件：空树，什么都不用做
+        if (node == null) {
+            return;
+        }
+        dfs(node.left, res);   // 1) 先把左子树整个遍历完
+        res.add(node.val);     // 2) 再访问根（中序：根在中间）
+        dfs(node.right, res);  // 3) 最后遍历右子树
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // 只是为了测试，面试不用写：按 LeetCode 的层序数组规则建树，null 表示空
+    static TreeNode build(Integer... vals) {
+        if (vals.length == 0 || vals[0] == null) {
+            return null;
+        }
+        TreeNode root = new TreeNode(vals[0]);
+        Queue&lt;TreeNode&gt; queue = new ArrayDeque&lt;&gt;();  // 排队等着「领孩子」的节点
+        queue.offer(root);
+        int i = 1;  // vals 里下一个要用的位置
+        while (i &lt; vals.length) {
+            TreeNode node = queue.poll();
+            if (vals[i] != null) {
+                node.left = new TreeNode(vals[i]);
+                queue.offer(node.left);
+            }
+            i++;
+            if (i &lt; vals.length &amp;&amp; vals[i] != null) {
+                node.right = new TreeNode(vals[i]);
+                queue.offer(node.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        TreeNode root1 = build(1, null, 2, 3);
+        System.out.println(s.inorderTraversal(root1));  // 输出: [1, 3, 2]
+        TreeNode root2 = build(1, 2, 3, 4, 5);
+        System.out.println(s.inorderTraversal(root2));  // 输出: [4, 2, 5, 1, 3]
+        TreeNode root3 = build();  // 空树
+        System.out.println(s.inorderTraversal(root3));  // 输出: []
+        TreeNode root4 = build(1);
+        System.out.println(s.inorderTraversal(root4));  // 输出: [1]
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+
+<p>前序和后序的递归，只是把「访问根」那一行<strong>挪个位置</strong>：</p>
+<pre class="diagram"># 前序：根 → 左 → 右
+res.append(node.val)        # 先访问根
+self.dfs(node.left, res)
+self.dfs(node.right, res)
+
+# 中序：左 → 根 → 右（本题）
+self.dfs(node.left, res)
+res.append(node.val)        # 根在中间
+self.dfs(node.right, res)
+
+# 后序：左 → 右 → 根
+self.dfs(node.left, res)
+self.dfs(node.right, res)
+res.append(node.val)        # 最后访问根</pre>
+<p>Java 版同理，就是挪动 <code>res.add(node.val);</code> 这一行。</p>
+<p>递归写法简单、不容易错，面试时<strong>先写这个</strong>。但这道题的「进阶」、以及很多面试官的追问是：<strong>不用递归，能写吗？</strong>递归其实是程序在背后用一个「调用栈」帮你记住「回来以后要接着做什么」；不用递归，就得<strong>自己用一个栈</strong>来记。另外，如果树特别深（比如退化成一条几万个节点的链），递归层数太多会栈溢出（Python 默认只允许约 1000 层递归），迭代写法没有这个问题。</p>
+</section>
+
+<section>
+<h2 id="idea">核心思路：用栈模拟递归（迭代写法）</h2>
+<h3>先复习：栈</h3>
+<p><strong>栈</strong>（stack）是一种「<strong>后进先出</strong>」的容器：只能从顶上放（压栈 push），也只能从顶上拿（弹栈 pop）。就像一摞盘子，最后放上去的那个最先被拿走。</p>
+<div class="table-wrap">
+<table class="cmp">
+  <thead><tr><th>操作</th><th>Python（用 list 当栈）</th><th>Java（用 ArrayDeque 当栈）</th></tr></thead>
+  <tbody>
+    <tr><td>创建</td><td><code>stack = []</code></td><td><code>Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();</code></td></tr>
+    <tr><td>压栈</td><td><code>stack.append(x)</code></td><td><code>stack.push(x)</code></td></tr>
+    <tr><td>弹出栈顶</td><td><code>stack.pop()</code></td><td><code>stack.pop()</code></td></tr>
+    <tr><td>看栈顶（不弹出）</td><td><code>stack[-1]</code></td><td><code>stack.peek()</code></td></tr>
+    <tr><td>是否为空</td><td><code>not stack</code></td><td><code>stack.isEmpty()</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>更多见 <a href="basics.html#stack-queue">语法速查：栈和队列</a>，用栈的经典题还有 <a href="05-valid-parentheses.html">第 5 题 有效的括号</a>。</p>
+
+<h3>中序遍历时，栈里该放什么？</h3>
+<p>想一想中序遍历<strong>第一个</strong>访问的是谁：根不能先访问（它的左子树要先处理），根的左孩子也不能（它也有左子树）……一直往左走，走到<strong>最左边、没有左孩子</strong>的那个节点，它才是第一个。</p>
+<p>问题是：一路往左走时经过的那些节点（比如 1、2），现在还不能访问，但<strong>以后要回来访问它们</strong>，而且是<strong>后经过的先访问</strong>（先回到 2，再回到 1）。「先记下来，后记的先处理」——这正是栈。</p>
+<div class="callout analogy">
+  <div class="callout-title">打个比方：一路贴便签</div>
+  <p>你从根出发往左下走，每路过一个节点，就在它身上贴一张便签「待会儿回来访问」，叠在便签堆的最上面（压栈）。走到头后，从便签堆<strong>最上面</strong>取一张（弹栈），访问这个节点，然后看它有没有右子树：有，就走进右子树，<strong>重复同样的贴便签过程</strong>；没有，就再取下一张便签。</p>
+</div>
+<p>于是迭代写法就是反复做三件事：</p>
+<ol class="steps">
+  <li><strong>一路向左压栈</strong>：从当前节点 <code>cur</code> 开始，只要 <code>cur</code> 不为空，就把它压栈，然后 <code>cur = cur.left</code>。这一步要用 <code>while</code> 一直走到底。</li>
+  <li><strong>弹出并访问</strong>：<code>cur = stack.pop()</code>，把 <code>cur.val</code> 加进结果。为什么现在可以访问它了？因为它是从栈顶弹出来的，说明它的左子树<strong>要么是空的，要么已经全部访问完了</strong>，按「左 → 根 → 右」正好轮到它。</li>
+  <li><strong>转向右子树</strong>：<code>cur = cur.right</code>。右子树也是一棵树，回到第 1 步对它做同样的事。如果右子树是空的，第 1 步什么也压不进去，直接进入第 2 步，弹出下一个等着的节点（也就是「回到上一层」）。</li>
+</ol>
+<p>循环条件是 <code>while cur or stack</code>（Java：<code>cur != null || !stack.isEmpty()</code>），两个条件缺一不可：</p>
+<ul>
+  <li><code>cur</code> 不为空：还有一棵子树<strong>没开始处理</strong>（比如刚转向的右子树）；</li>
+  <li>栈不为空：还有节点<strong>等着被访问</strong>；</li>
+  <li>只有两者都空，才说明全部处理完了。下面手动走一遍时会看到，有一刻栈已经空了，但 <code>cur</code> 指向根的右子树，必须继续。</li>
+</ul>
+<div class="callout tip">
+  <div class="callout-title">这个栈和递归是一一对应的</div>
+  <p>递归写法里，执行到 <code>dfs(node.left, res)</code> 时，当前这层函数会「暂停」，等左子树处理完才回来执行下一行 <code>res.append(node.val)</code>。迭代写法的栈里放的，<strong>正是这些「暂停中、等左子树处理完再访问」的节点</strong>。我们只是把程序替我们做的事，自己手动做了一遍。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>用 <code>root = [1, 2, 3, 4, 5]</code> 这棵树：</p>
+<pre class="diagram">          1
+         / \
+        2   3
+       / \
+      4   5</pre>
+<p>一开始 <code>cur = 1</code>（根），栈为空，<code>res = []</code>。表格里「栈」一列从左到右是<strong>栈底 → 栈顶</strong>，最右边的是下一个会被弹出的：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>轮</th><th>做了什么</th><th>之后的 cur</th><th>栈（底 → 顶）</th><th>res</th></tr></thead>
+  <tbody>
+    <tr><td style="white-space:nowrap">1</td><td class="note">一路向左：压入 1，cur 变成 2；压入 2，cur 变成 4；压入 4，cur 变成 4 的左孩子（空），停</td><td style="white-space:nowrap">None</td><td style="white-space:nowrap">[1, 2, 4]</td><td style="white-space:nowrap">[]</td></tr>
+    <tr><td style="white-space:nowrap">1</td><td class="note">弹出 4，访问；转向 4 的右孩子（空）</td><td style="white-space:nowrap">None</td><td style="white-space:nowrap">[1, 2]</td><td class="hl" style="white-space:nowrap">[4]</td></tr>
+    <tr><td style="white-space:nowrap">2</td><td class="note">cur 是空的，不用压栈；弹出 2，访问；转向 2 的右孩子 5</td><td style="white-space:nowrap">5</td><td style="white-space:nowrap">[1]</td><td class="hl" style="white-space:nowrap">[4, 2]</td></tr>
+    <tr><td style="white-space:nowrap">3</td><td class="note">一路向左：压入 5，cur 变成 5 的左孩子（空），停</td><td style="white-space:nowrap">None</td><td style="white-space:nowrap">[1, 5]</td><td style="white-space:nowrap">[4, 2]</td></tr>
+    <tr><td style="white-space:nowrap">3</td><td class="note">弹出 5，访问；转向 5 的右孩子（空）</td><td style="white-space:nowrap">None</td><td style="white-space:nowrap">[1]</td><td class="hl" style="white-space:nowrap">[4, 2, 5]</td></tr>
+    <tr><td style="white-space:nowrap">4</td><td class="note">cur 是空的；弹出 1，访问；转向 1 的右孩子 3</td><td style="white-space:nowrap">3</td><td class="hl" style="white-space:nowrap">[]</td><td class="hl" style="white-space:nowrap">[4, 2, 5, 1]</td></tr>
+    <tr><td style="white-space:nowrap">5</td><td class="note"><strong>栈空了，但 cur = 3 不空，循环继续</strong>。一路向左：压入 3，cur 变成空</td><td style="white-space:nowrap">None</td><td style="white-space:nowrap">[3]</td><td style="white-space:nowrap">[4, 2, 5, 1]</td></tr>
+    <tr><td style="white-space:nowrap">5</td><td class="note">弹出 3，访问；转向 3 的右孩子（空）</td><td style="white-space:nowrap">None</td><td style="white-space:nowrap">[]</td><td class="hl" style="white-space:nowrap">[4, 2, 5, 1, 3]</td></tr>
+    <tr class="hit"><td style="white-space:nowrap">—</td><td class="note">cur 为空，栈也为空 → 结束，返回 res</td><td style="white-space:nowrap">None</td><td style="white-space:nowrap">[]</td><td style="white-space:nowrap">[4, 2, 5, 1, 3]</td></tr>
+  </tbody>
+</table>
+</div>
+<p>注意第 4 轮之后的那一刻：栈已经空了，如果循环条件只写 <code>while stack</code>，就会在这里提前结束，漏掉整个右子树（节点 3）。这就是为什么要写 <code>while cur or stack</code>。</p>
+<p>再用题目的例子 <code>[1, null, 2, 3]</code> 快速验证一下：压入 1（1 没有左孩子）→ 弹出 1，访问 → 转向 2 → 压入 2、压入 3 → 弹出 3，访问 → 弹出 2，访问 → 结束。结果 <code>[1, 3, 2]</code> ✓。</p>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>迭代写法如下。上面的递归写法和它两种都要会：面试时<strong>先写递归</strong>（快、稳），面试官要求「不用递归」时再写这个。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">迭代写法：用栈模拟（重点掌握）</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from collections import deque  # 只有下面测试用的 build 函数用到
+from typing import List, Optional
+
+
+# 二叉树节点：LeetCode 已经帮你定义好，面试时可能要自己写
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val      # 节点里存的数
+        self.left = left    # 左孩子（没有就是 None）
+        self.right = right  # 右孩子（没有就是 None）
+
+
+class Solution:
+    def inorderTraversal(self, root: Optional[TreeNode]) -&gt; List[int]:
+        res = []
+        stack = []  # 用 list 当栈：append 压到栈顶，pop 弹出栈顶
+        cur = root  # cur：接下来要处理的那棵子树的根
+        # 还有子树没处理（cur 不空），或者栈里还有节点等着访问，就继续
+        while cur or stack:
+            # 1) 一路向左：沿途的节点先压栈，它们要等左边处理完才轮到
+            while cur:
+                stack.append(cur)
+                cur = cur.left
+            # 2) 左边走到头了：弹出栈顶，它的左子树已经处理完，访问它
+            cur = stack.pop()
+            res.append(cur.val)
+            # 3) 转向它的右子树；下一轮对右子树重复同样的事
+            cur = cur.right
+        return res
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+# 只是为了测试，面试不用写：按 LeetCode 的层序数组规则建树，None 表示空
+def build(vals):
+    if not vals or vals[0] is None:
+        return None
+    root = TreeNode(vals[0])
+    queue = deque([root])  # 排队等着「领孩子」的节点
+    i = 1                  # vals 里下一个要用的位置
+    while i &lt; len(vals):
+        node = queue.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i])
+            queue.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i])
+            queue.append(node.right)
+        i += 1
+    return root
+
+
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    print(s.inorderTraversal(build([1, None, 2, 3])))  # 输出: [1, 3, 2]
+    print(s.inorderTraversal(build([1, 2, 3, 4, 5])))  # 输出: [4, 2, 5, 1, 3]
+    print(s.inorderTraversal(build([])))               # 输出: []
+    print(s.inorderTraversal(build([1])))              # 输出: [1]</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+// 二叉树节点：LeetCode 已经帮你定义好，面试时可能要自己写
+class TreeNode {
+    int val;         // 节点里存的数
+    TreeNode left;   // 左孩子（没有就是 null）
+    TreeNode right;  // 右孩子（没有就是 null）
+
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    public List&lt;Integer&gt; inorderTraversal(TreeNode root) {
+        List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+        // 用 ArrayDeque 当栈：push 压到栈顶，pop 弹出栈顶
+        Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();
+        TreeNode cur = root;  // cur：接下来要处理的那棵子树的根
+        // 还有子树没处理（cur 不空），或者栈里还有节点等着访问，就继续
+        while (cur != null || !stack.isEmpty()) {
+            // 1) 一路向左：沿途的节点先压栈，它们要等左边处理完才轮到
+            while (cur != null) {
+                stack.push(cur);
+                cur = cur.left;
+            }
+            // 2) 左边走到头了：弹出栈顶，它的左子树已经处理完，访问它
+            cur = stack.pop();
+            res.add(cur.val);
+            // 3) 转向它的右子树；下一轮对右子树重复同样的事
+            cur = cur.right;
+        }
+        return res;
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    // 只是为了测试，面试不用写：按 LeetCode 的层序数组规则建树，null 表示空
+    static TreeNode build(Integer... vals) {
+        if (vals.length == 0 || vals[0] == null) {
+            return null;
+        }
+        TreeNode root = new TreeNode(vals[0]);
+        Queue&lt;TreeNode&gt; queue = new ArrayDeque&lt;&gt;();  // 排队等着「领孩子」的节点
+        queue.offer(root);
+        int i = 1;  // vals 里下一个要用的位置
+        while (i &lt; vals.length) {
+            TreeNode node = queue.poll();
+            if (vals[i] != null) {
+                node.left = new TreeNode(vals[i]);
+                queue.offer(node.left);
+            }
+            i++;
+            if (i &lt; vals.length &amp;&amp; vals[i] != null) {
+                node.right = new TreeNode(vals[i]);
+                queue.offer(node.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        TreeNode root1 = build(1, null, 2, 3);
+        System.out.println(s.inorderTraversal(root1));  // 输出: [1, 3, 2]
+        TreeNode root2 = build(1, 2, 3, 4, 5);
+        System.out.println(s.inorderTraversal(root2));  // 输出: [4, 2, 5, 1, 3]
+        TreeNode root3 = build();  // 空树
+        System.out.println(s.inorderTraversal(root3));  // 输出: []
+        TreeNode root4 = build(1);
+        System.out.println(s.inorderTraversal(root4));  // 输出: [1]
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>class TreeNode:</code> 和 <code>def __init__(self, val=0, left=None, right=None):</code>：<code>__init__</code> 是<strong>构造函数</strong>，执行 <code>TreeNode(1)</code> 时会自动调用它。<code>val=0</code> 这种写法叫<strong>默认参数</strong>：调用时不传就用默认值，所以 <code>TreeNode(1)</code> 得到的是值为 1、左右孩子都为 <code>None</code> 的节点。<code>self.val = val</code> 是把参数存成这个节点自己的属性。</li>
+  <li><code>Optional[TreeNode]</code>：类型注解，意思是「可能是 <code>TreeNode</code>，也可能是 <code>None</code>」。只是给人看的，不影响运行。</li>
+  <li><code>stack = []</code>：Python 没有专门的栈类型，直接用列表。<code>append</code> 加到末尾（栈顶），<code>pop()</code> 不带参数就是删除并返回最后一个（栈顶），两个操作都是 O(1)。</li>
+  <li><code>while cur or stack:</code>：Python 里 <code>None</code> 和空列表在条件判断中都当作「假」，非空节点和非空列表当作「真」。所以这句等价于 <code>while cur is not None or len(stack) &gt; 0:</code>。<code>while cur:</code> 同理，就是「cur 不为空」。</li>
+  <li><code>cur = stack.pop()</code> 后紧接着 <code>cur = cur.right</code>：<code>cur</code> 在这里被「重复利用」，先指向刚弹出的节点，访问完马上改成指向它的右孩子。</li>
+  <li>递归版的 <code>self.dfs(root, res)</code>：<code>res</code> 列表作为参数传进去，所有递归层操作的都是<strong>同一个列表</strong>，所以不用返回、不用拼接。也可以把 <code>dfs</code> 写成 <code>inorderTraversal</code> 里面的嵌套函数，直接用外层的 <code>res</code>。</li>
+  <li><code>from collections import deque</code>：只有测试用的 <code>build</code> 函数用到了它（队列，<a href="18-level-order.html">第 18 题</a> 详细讲），解法本身不需要。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>class TreeNode { int val; TreeNode left; TreeNode right; … }</code>：三个<strong>字段</strong>，外加三个<strong>构造方法</strong>（名字和类名相同、没有返回类型的方法）。<code>this.val = val;</code> 里的 <code>this.val</code> 指「这个对象的字段」，右边的 <code>val</code> 是参数，两者同名，用 <code>this.</code> 区分。</li>
+  <li><code>List&lt;Integer&gt; res = new ArrayList&lt;&gt;();</code>：可变长的列表，<code>res.add(x)</code> 追加。返回类型 <code>List&lt;Integer&gt;</code> 是 LeetCode 规定的。直接 <code>System.out.println(列表)</code> 就会打印成 <code>[1, 3, 2]</code>（数组才需要 <code>Arrays.toString</code>）。</li>
+  <li><code>Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();</code>：<code>Deque</code> 是「双端队列」，两头都能进出；只用它的 <code>push</code> / <code>pop</code>（都在同一头操作）就是一个栈。Java 里也有个老的 <code>Stack</code> 类，能用但不推荐（设计较老、性能差一些），官方文档建议用 <code>ArrayDeque</code> 代替。</li>
+  <li><code>ArrayDeque</code> <strong>不能放 <code>null</code></strong>，放了会抛 <code>NullPointerException</code>。我们的内层循环 <code>while (cur != null)</code> 保证了只压非空节点，所以没问题。</li>
+  <li><code>while (cur != null || !stack.isEmpty())</code>：Java 不能像 Python 那样直接拿对象当真假，必须写出完整的比较。<code>||</code> 是「或」，<code>!</code> 是「非」。</li>
+  <li>测试用的 <code>build(Integer... vals)</code>：<code>Integer...</code> 叫<strong>可变参数</strong>，调用时可以写任意多个参数 <code>build(1, null, 2, 3)</code>，在方法里 <code>vals</code> 就是一个数组。用 <code>Integer</code>（而不是 <code>int</code>）是因为只有对象类型才能是 <code>null</code>。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(n)</div><p>每个节点恰好压栈一次、弹栈一次、访问一次。递归写法也是每个节点进入一次。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(h)</div><p>h 是树的高度。栈里同时存的节点，最多就是一条从上到下的路径。递归写法的调用栈同理。</p></div>
+</div>
+<p>树的高度 <code>h</code> 取决于形状：比较「平衡」的树，<code>h</code> 约为 <code>log n</code>；最坏情况树退化成一条链（每个节点只有一个孩子），<code>h = n</code>，空间就是 <code>O(n)</code>。返回的结果列表是题目要求的输出，一般不算在额外空间里。</p>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>递归忘了写结束条件</strong>：走到空节点时还去访问 <code>node.left</code>，Python 报 <code>AttributeError: 'NoneType' object has no attribute 'left'</code>，Java 报 <code>NullPointerException</code>。第一行就写 <code>if node is None: return</code>。</li>
+  <li><strong>在递归函数里新建结果列表</strong>：每一层 <code>dfs</code> 都 <code>res = []</code>，结果各存各的，最后拿到的是空的或不完整的。结果列表只在最外层建一次，作为参数传下去。</li>
+  <li><strong>Python 用可变默认参数</strong>：写成 <code>def dfs(self, node, res=[])</code>，这个默认列表只会创建一次，<strong>多次调用会共用</strong>，第二个测试用例会带着上一次的结果。不要用列表当默认参数。</li>
+  <li><strong>循环条件只写 <code>while stack</code></strong>：一开始栈是空的，循环一次都不执行；就算先把根压进去，弹出根之后栈空了，右子树也会被漏掉（见上面走一遍的第 5 轮）。必须是 <code>while cur or stack</code>。</li>
+  <li><strong>「一路向左」写成了 <code>if</code></strong>：只往左走一步就去弹栈，访问顺序就乱了。要用 <code>while</code> 一直走到最左边。</li>
+  <li><strong>弹出访问后忘了 <code>cur = cur.right</code></strong>：<code>cur</code> 还指着刚访问过的节点，下一轮又把它和它的左边一路压回栈里，陷入死循环。</li>
+  <li><strong>照搬前序的迭代写法</strong>：前序可以「弹出就访问，然后先压右孩子、再压左孩子」，但中序不行——中序里节点弹出时必须保证左子树已经处理完，所以要先「一路向左」。</li>
+  <li><strong>用 2i+1、2i+2 解读 LeetCode 的数组</strong>：中间有 <code>null</code> 时会建错树，规则见上面「LeetCode 怎么用一个数组描述一棵树」。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>中序遍历的顺序是左子树、根、右子树。递归写法最直接：空节点直接返回，否则先递归左子树，再把根的值加进结果，再递归右子树。</p>
+  <p>迭代写法用栈模拟递归：从当前节点开始一路向左，把经过的节点都压栈；走到头后弹出栈顶访问，然后转向它的右子树，重复这个过程，直到当前节点为空并且栈也为空。</p>
+  <p>每个节点进栈出栈各一次，时间 O(n)；栈里最多同时存一条从根往下的路径，空间 O(h)，树退化成链时是 O(n)。</p>
+  <p>前序和后序的递归只是把访问根的那一行挪到前面或后面。另外二叉搜索树的中序遍历结果是升序的，很多题会用到这个性质。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>前序、后序遍历</strong>：LeetCode 144、145。前序迭代：弹出就访问，先压右孩子再压左孩子（这样左边先出栈）；后序迭代的一个简单办法是按「根 → 右 → 左」做前序，最后把结果反转。</li>
+  <li><strong>二叉搜索树</strong>（BST）：每个节点都满足「左子树所有值 &lt; 根 &lt; 右子树所有值」，所以它的<strong>中序遍历一定是升序</strong>。LeetCode 98「验证二叉搜索树」（中序结果是否严格递增）、230「二叉搜索树中第 K 小的元素」（中序数到第 K 个），都直接用这个性质。</li>
+  <li><a href="17-max-depth.html">第 17 题 二叉树的最大深度</a>：二叉树递归的「三问」思考法，下一题详细讲。</li>
+  <li><a href="18-level-order.html">第 18 题 二叉树的层序遍历</a>：换一种走法——一层一层地走，用的是<strong>队列</strong>而不是栈。</li>
+  <li>想更进一步：Morris 遍历可以做到 O(1) 额外空间（临时修改树的指针），面试很少要求，知道有这么个东西即可。</li>
+  <li><strong>看到什么想到哪种遍历</strong>：二叉搜索树 + 「有序 / 第 K 小」→ 中序；要先拿到左右孩子的结果才能算自己（高度、子树和）→ 后序；先处理自己再往下传（复制树、记录路径）→ 前序；要求不用递归 → 自己用栈模拟。</li>
+</ul>
+</section>
+
+<footer class="p-foot">
+  <button type="button" class="master-btn" data-id="16">标记为「已掌握」</button>
+  <div class="prev-next"><a class="pn prev" href="15-merge-sort.html"><small>上一题</small>15 归并排序</a><a class="pn next" href="17-max-depth.html"><small>下一题</small>17 二叉树的最大深度</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js?v=5a7f765e"></script>
+</body>
+</html>

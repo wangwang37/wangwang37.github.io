@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03. 合并两个有序数组 · 面试手撕代码 20 题</title>
+<meta name="description" content="合并两个有序数组（LeetCode 88）：从后往前填，大的先放，不会覆盖还没用的数">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=5a7f765e">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html"><span class="full">面试手撕代码 20 题</span><span class="short">手撕 20 题</span></a>
+  <div class="topbar-right">
+    <div class="lang-switch" role="group" aria-label="代码语言">
+      <button type="button" data-lang="python">Python</button><button type="button" data-lang="java">Java</button>
+    </div>
+    <label class="practice-toggle" title="打开后代码会被遮住，先自己写，写完再点开对答案"><input type="checkbox" id="practice"> 练习模式</label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="题目目录">
+<div class="nav-top">
+<a href="index.html">首页 · 学习路线</a>
+<a href="basics.html">语法速查 · 先热身</a>
+</div>
+<div class="nav-group"><div class="nav-group-title">数组与哈希表</div>
+<a href="01-two-sum.html" class="" data-id="1"><span class="num">01</span><span class="t">两数之和</span><span class="d easy">简</span></a>
+<a href="02-move-zeroes.html" class="" data-id="2"><span class="num">02</span><span class="t">移动零</span><span class="d easy">简</span></a>
+<a href="03-merge-sorted-array.html" class="active" data-id="3"><span class="num">03</span><span class="t">合并两个有序数组</span><span class="d easy">简</span></a>
+<a href="04-best-time-stock.html" class="" data-id="4"><span class="num">04</span><span class="t">买卖股票的最佳时机</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">字符串与栈</div>
+<a href="05-valid-parentheses.html" class="" data-id="5"><span class="num">05</span><span class="t">有效的括号</span><span class="d easy">简</span></a>
+<a href="06-valid-palindrome.html" class="" data-id="6"><span class="num">06</span><span class="t">验证回文串</span><span class="d easy">简</span></a>
+<a href="07-longest-substring.html" class="" data-id="7"><span class="num">07</span><span class="t">无重复字符的最长子串</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">链表</div>
+<a href="08-reverse-linked-list.html" class="" data-id="8"><span class="num">08</span><span class="t">反转链表</span><span class="d easy">简</span></a>
+<a href="09-merge-two-lists.html" class="" data-id="9"><span class="num">09</span><span class="t">合并两个有序链表</span><span class="d easy">简</span></a>
+<a href="10-linked-list-cycle.html" class="" data-id="10"><span class="num">10</span><span class="t">环形链表</span><span class="d easy">简</span></a>
+<a href="11-remove-nth-from-end.html" class="" data-id="11"><span class="num">11</span><span class="t">删除链表的倒数第 N 个结点</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">栈与队列</div>
+<a href="12-queue-using-stacks.html" class="" data-id="12"><span class="num">12</span><span class="t">用栈实现队列</span><span class="d easy">简</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">查找与排序</div>
+<a href="13-binary-search.html" class="" data-id="13"><span class="num">13</span><span class="t">二分查找</span><span class="d easy">简</span></a>
+<a href="14-quick-sort.html" class="" data-id="14"><span class="num">14</span><span class="t">快速排序</span><span class="d medium">中</span></a>
+<a href="15-merge-sort.html" class="" data-id="15"><span class="num">15</span><span class="t">归并排序</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">二叉树</div>
+<a href="16-inorder-traversal.html" class="" data-id="16"><span class="num">16</span><span class="t">二叉树的中序遍历</span><span class="d easy">简</span></a>
+<a href="17-max-depth.html" class="" data-id="17"><span class="num">17</span><span class="t">二叉树的最大深度</span><span class="d easy">简</span></a>
+<a href="18-level-order.html" class="" data-id="18"><span class="num">18</span><span class="t">二叉树的层序遍历</span><span class="d medium">中</span></a>
+</div>
+<div class="nav-group"><div class="nav-group-title">动态规划</div>
+<a href="19-climbing-stairs.html" class="" data-id="19"><span class="num">19</span><span class="t">爬楼梯</span><span class="d easy">简</span></a>
+<a href="20-maximum-subarray.html" class="" data-id="20"><span class="num">20</span><span class="t">最大子数组和</span><span class="d medium">中</span></a>
+</div>
+  </nav>
+  <main id="main">
+<article class="problem">
+<header class="p-head">
+  <div class="p-kicker">第 3 题 · 数组与哈希表</div>
+  <h1>合并两个有序数组</h1>
+  <div class="p-meta">
+    <span class="badge easy">简单</span><span class="tag">双指针</span><span class="tag">排序</span>
+    <a class="lc-link" href="https://leetcode.cn/problems/merge-sorted-array/" target="_blank" rel="noopener">LeetCode 88 去做题 ↗</a>
+  </div>
+  <nav class="p-toc" aria-label="本页小节"><a href="#problem">题目在说什么</a><a href="#brute">先想最笨的办法</a><a href="#idea">核心思路：三指针，从后往前填</a><a href="#walk">手动走一遍</a><a href="#code">代码</a><a href="#explain">代码逐行讲解</a><a href="#complexity">复杂度分析</a><a href="#pitfalls">易错点</a><a href="#interview">面试时可以这样说</a><a href="#more">举一反三</a></nav>
+</header>
+<div class="callout key">
+  <div class="callout-title">一句话记住</div>
+  <p><strong>从后往前填</strong>：三个指针 <code>i</code>（nums1 有效部分的末尾）、<code>j</code>（nums2 的末尾）、<code>k</code>（nums1 的最后一格），每次把 <code>nums1[i]</code> 和 <code>nums2[j]</code> 里<strong>较大</strong>的放到 <code>k</code>。nums1 后面本来就是空位，所以不会盖掉还没用的数；最后只需把 nums2 剩下的搬过去。</p>
+</div>
+
+<section>
+<h2 id="problem">题目在说什么</h2>
+<p>有两个已经<strong>从小到大排好序</strong>的整数数组 <code>nums1</code> 和 <code>nums2</code>，请把 <code>nums2</code> 合并进 <code>nums1</code>，合并后的 <code>nums1</code> 仍然从小到大有序。</p>
+<p>这题的输入有点特别，要看仔细：</p>
+<ul>
+  <li><code>nums1</code> 的长度是 <code>m + n</code>，但只有<strong>前 <code>m</code> 个</strong>是真正的数；后面 <code>n</code> 个都是 <code>0</code>，它们只是<strong>占位的空座位</strong>，不是真的数，专门留给 <code>nums2</code> 用的；</li>
+  <li><code>nums2</code> 的长度是 <code>n</code>，<code>n</code> 个数全是真的；</li>
+  <li>函数<strong>没有返回值</strong>，要<strong>直接修改 <code>nums1</code></strong>，LeetCode 结束后检查 <code>nums1</code> 的内容。</li>
+  <li><code>m</code>、<code>n</code> 都可能是 0（但不会同时为 0）。题目里的「非递减」就是「从小到大，允许相等」。</li>
+</ul>
+<div class="example"><b>输入：</b>nums1 = [1, 2, 3, 0, 0, 0], m = 3, nums2 = [2, 5, 6], n = 3
+<b>输出：</b>[1, 2, 2, 3, 5, 6]
+<b>解释：</b>nums1 的真数是 [1, 2, 3]，后面三个 0 是空位；合并 [1, 2, 3] 和 [2, 5, 6]</div>
+<div class="example"><b>输入：</b>nums1 = [0], m = 0, nums2 = [1], n = 1
+<b>输出：</b>[1]
+<b>解释：</b>m = 0，说明 nums1 里一个真数都没有，那个 0 只是空位，直接放 nums2 的 1</div>
+</section>
+
+<section>
+<h2 id="brute">先想最笨的办法</h2>
+<p>最省脑子的做法：<strong>先把 <code>nums2</code> 的数抄进 <code>nums1</code> 后面的空位，然后整个排个序。</strong></p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">暴力解法：先拼接，再排序</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import List
+
+
+class Solution:
+    def merge(self, nums1: List[int], m: int,
+              nums2: List[int], n: int) -&gt; None:
+        # 1. 把 nums2 的数抄到 nums1 后面那 n 个空位上
+        for j in range(n):
+            nums1[m + j] = nums2[j]
+        # 2. 整体排个序。list.sort() 是原地排序，直接改 nums1
+        nums1.sort()
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    nums1 = [1, 2, 3, 0, 0, 0]
+    s.merge(nums1, 3, [2, 5, 6], 3)
+    print(nums1)  # 输出: [1, 2, 2, 3, 5, 6]
+    nums1 = [0]
+    s.merge(nums1, 0, [1], 1)
+    print(nums1)  # 输出: [1]</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+class Solution {
+    public void merge(int[] nums1, int m, int[] nums2, int n) {
+        // 1. 把 nums2 的数抄到 nums1 后面那 n 个空位上
+        for (int j = 0; j &lt; n; j++) {
+            nums1[m + j] = nums2[j];
+        }
+        // 2. 整体排个序。Arrays.sort 是原地排序，直接改 nums1
+        Arrays.sort(nums1);
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        int[] a = {1, 2, 3, 0, 0, 0};
+        s.merge(a, 3, new int[]{2, 5, 6}, 3);
+        System.out.println(Arrays.toString(a));  // 输出: [1, 2, 2, 3, 5, 6]
+        int[] c = {0};
+        s.merge(c, 0, new int[]{1}, 1);
+        System.out.println(Arrays.toString(c));  // 输出: [1]
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<p>这能得到正确答案，但它<strong>完全浪费了「两个数组本来就有序」这个条件</strong>。排序的时间是 O((m+n) log(m+n))，而我们接下来会看到，利用有序性只需要 O(m+n)，也就是每个数只看一次。</p>
+<div class="callout tip">
+  <div class="callout-title">排序要多少时间？</div>
+  <p>Python 的 <code>list.sort()</code>、Java 的 <code>Arrays.sort()</code> 处理 N 个数大约需要 <strong>N log N</strong> 步（log 是以 2 为底的对数，N = 1000 时 log N 约等于 10）。它比 O(N²) 快很多，但比 O(N) 慢。如果题目给的数据「已经有序」，通常就有办法不用再排序。</p>
+  <p>另外注意：<code>nums1.sort()</code> 是<strong>原地</strong>排序，直接改 <code>nums1</code>；而 <code>sorted(nums1)</code> 是返回一个<strong>新列表</strong>，原来的不变。这道题要改 <code>nums1</code> 本身，所以用前者。</p>
+</div>
+</section>
+
+<section>
+<h2 id="idea">核心思路：三指针，从后往前填</h2>
+
+<h3>第一反应：像合并两摞扑克牌那样，从小的开始放</h3>
+<p>想象桌上有两摞<strong>已经从小到大理好</strong>的扑克牌，要合成一摞。你只需要每次看两摞<strong>最上面那张</strong>（最小的），拿较小的那张放到新的一摞上。这样每张牌只碰一次，O(m+n)。这正是 <a href="09-merge-two-lists.html">第 9 题 合并两个有序链表</a> 和 <a href="15-merge-sort.html">第 15 题 归并排序</a> 里「合并」那一步的做法。</p>
+<p>问题是：如果我们<strong>从 <code>nums1</code> 的开头开始往里写</strong>，会把 <code>nums1</code> 里还没用到的数<strong>覆盖掉</strong>。看例子 1：</p>
+<div class="viz">
+  <div class="viz-cap">从前往后写到第 3 个位置时：要写入 nums2 的 2，但 nums1[2] 上的 3 还没被用过——它被盖掉了！</div>
+  <div class="arr">
+    <div class="cell ok"><span class="v">1</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell ok"><span class="v">2</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell bad"><span class="v">3→2</span><span class="i">2</span><span class="p">写这里</span></div>
+    <div class="cell dim"><span class="v">0</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">0</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">0</span><span class="i">5</span><span class="p"></span></div>
+  </div>
+</div>
+<p>要避免覆盖，可以先把 <code>nums1</code> 的前 <code>m</code> 个数<strong>复制到一个新数组</strong>里再合并——但这又要 O(m) 的额外空间了。有没有不复制的办法？</p>
+
+<h3>关键观察：空位在后面，那就从后面开始填</h3>
+<p><code>nums1</code> 的<strong>后面</strong>恰好有 <code>n</code> 个空位。如果我们从<strong>最大的数</strong>开始安排，从 <code>nums1</code> 的<strong>最后一格往前</strong>填，写的位置一开始就是空位，就不会踩到有用的数。</p>
+<p>最大的数在哪？两个数组都是从小到大的，所以各自的<strong>最后一个</strong>就是各自的最大值。整体最大的，一定是这两个「末尾」里较大的那个。</p>
+<div class="callout analogy">
+  <div class="callout-title">打个比方</div>
+  <p>电影院一排有 6 个座位，A 组 3 个人已经按身高从矮到高坐在了前 3 个座位上，后面 3 个座位空着；B 组 3 个人也按身高从矮到高在过道里排好了队。现在要让 6 个人<strong>整排</strong>从矮到高坐好。</p>
+  <p>聪明的做法：先比较 A 组最高的和 B 组最高的，<strong>更高的那位坐到最后一个座位</strong>；再比较剩下的两个「最高」，坐倒数第二个座位……因为是从最后面的空座位开始坐，A 组的人还没被请走之前，他的座位永远不会被别人先坐了。</p>
+</div>
+
+<h3>具体步骤</h3>
+<ol class="steps">
+  <li>三个下标：<code>i = m - 1</code>（nums1 真数的最后一个）、<code>j = n - 1</code>（nums2 的最后一个）、<code>k = m + n - 1</code>（nums1 的最后一格，下一个要写的位置）。</li>
+  <li>当 <code>i &gt;= 0</code> 且 <code>j &gt;= 0</code>（两边都还有数）时，比较 <code>nums1[i]</code> 和 <code>nums2[j]</code>：
+    <ul>
+      <li><code>nums1[i]</code> 更大：把它写到 <code>nums1[k]</code>，<code>i</code> 往前一格；</li>
+      <li>否则（<code>nums2[j]</code> 更大或相等）：把 <code>nums2[j]</code> 写到 <code>nums1[k]</code>，<code>j</code> 往前一格。</li>
+    </ul>
+    不管写的是哪个，<code>k</code> 都往前一格。</li>
+  <li>循环结束后，如果 <code>nums2</code> 还有剩（<code>j &gt;= 0</code>），把它们依次写到 <code>nums1[k]</code>、<code>k</code> 往前。<code>nums1</code> 有剩的话<strong>什么都不用做</strong>。</li>
+</ol>
+
+<div class="callout warn">
+  <div class="callout-title">为什么从后往前写，一定不会覆盖还没用的数？</div>
+  <p>还没用到的 nums1 的数，都在下标 <code>0 ~ i</code>。只要每次写的位置 <code>k</code> 都在 <code>i</code> 的<strong>右边</strong>（<code>k &gt; i</code>），就绝对踩不到它们。</p>
+  <p>有一个始终成立的等式：<mark><code>k - i = j + 1</code></mark>，也就是「<code>k</code> 和 <code>i</code> 之间的距离 = nums2 里还没放的数的个数」。</p>
+  <ul>
+    <li>一开始：<code>k - i = (m+n-1) - (m-1) = n</code>，而 nums2 还剩 <code>j + 1 = n</code> 个，成立；</li>
+    <li>如果这一步放的是 nums1 的数：<code>i</code> 和 <code>k</code> 都减 1，距离不变，<code>j</code> 也不变，仍成立；</li>
+    <li>如果这一步放的是 nums2 的数：<code>k</code> 减 1，距离少 1；<code>j</code> 也减 1，剩下的个数也少 1，仍成立。</li>
+  </ul>
+  <p>所以只要 nums2 还有数没放（<code>j &gt;= 0</code>，即 <code>j + 1 &gt;= 1</code>），就有 <code>k - i &gt;= 1</code>，<code>k</code> 一定在 <code>i</code> 右边。直觉上说：<strong>nums2 还剩几个数，nums1 的「待用区」右边就还有几个空位</strong>，空位刚好够用，永远不会挤到待用区里去。</p>
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">为什么循环结束后，只需要处理 nums2 剩下的？</div>
+  <p>第一个循环在「某一边用完」时停下，分两种情况：</p>
+  <ul>
+    <li><strong>nums2 先用完</strong>（<code>j = -1</code>）：根据上面的等式，<code>k - i = 0</code>，也就是 <code>k == i</code>。nums1 剩下的 <code>nums1[0..i]</code> 正好占着剩下的位置 <code>0..k</code>，它们本来就是从小到大排好的，而且比已经放好的所有数都小——<strong>它们已经待在正确位置上了</strong>，不用动。</li>
+    <li><strong>nums1 先用完</strong>（<code>i = -1</code>）：nums2 剩下的 <code>nums2[0..j]</code> 是最小的几个数，可它们还在 <code>nums2</code> 里，不在 <code>nums1</code> 里！必须把它们搬到 <code>nums1[0..j]</code>。这就是第二个 <code>while</code> 循环做的事。</li>
+  </ul>
+  <p>一句话：<strong>答案要放在 nums1 里</strong>，nums1 剩下的数本来就在 nums1 里，所以不用管；nums2 剩下的数不搬就丢了。</p>
+</div>
+</section>
+
+<section>
+<h2 id="walk">手动走一遍</h2>
+<p>例子 1：<code>nums1 = [1, 2, 3, 0, 0, 0], m = 3</code>，<code>nums2 = [2, 5, 6], n = 3</code>。</p>
+<div class="viz">
+  <div class="viz-cap">开始：i = 2，j = 2，k = 5（灰色是空位）</div>
+  <div class="arr">
+    <div class="cell"><span class="v">1</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell"><span class="v">2</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell hl"><span class="v">3</span><span class="i">2</span><span class="p">i</span></div>
+    <div class="cell dim"><span class="v">0</span><span class="i">3</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">0</span><span class="i">4</span><span class="p"></span></div>
+    <div class="cell dim"><span class="v">0</span><span class="i">5</span><span class="p">k</span></div>
+  </div>
+  <div class="viz-cap">nums2：</div>
+  <div class="arr">
+    <div class="cell"><span class="v">2</span><span class="i">0</span><span class="p"></span></div>
+    <div class="cell"><span class="v">5</span><span class="i">1</span><span class="p"></span></div>
+    <div class="cell hl"><span class="v">6</span><span class="i">2</span><span class="p">j</span></div>
+  </div>
+</div>
+<p>表里的 i、j、k 是这一步<strong>开始时</strong>的值（「动作」里写入的位置就是 <code>nums1[k]</code>）；最后一列分别是 <code>k - i</code> 和 <code>j + 1</code>，可以验证它们一直相等：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>i</th><th>j</th><th>k</th><th>nums1[i] vs nums2[j]</th><th>动作</th><th>写完后的 nums1</th><th>k−i，j+1</th></tr></thead>
+  <tbody>
+    <tr><td>2</td><td>2</td><td>5</td><td>3 vs 6</td><td class="note">写 6，j 减 1</td><td>[1,2,3,0,0,6]</td><td>3，3</td></tr>
+    <tr><td>2</td><td>1</td><td>4</td><td>3 vs 5</td><td class="note">写 5，j 减 1</td><td>[1,2,3,0,5,6]</td><td>2，2</td></tr>
+    <tr><td>2</td><td>0</td><td>3</td><td>3 vs 2</td><td class="note">写 3，i 减 1</td><td>[1,2,3,3,5,6]</td><td>1，1</td></tr>
+    <tr><td>1</td><td>0</td><td>2</td><td>2 vs 2</td><td class="note">相等走 else：写 nums2 的 2，j 减 1</td><td>[1,2,2,3,5,6]</td><td>1，1</td></tr>
+    <tr class="hit"><td>1</td><td>−1</td><td>1</td><td>—</td><td class="note">j &lt; 0，第一个循环结束；nums2 没剩，第二个循环不执行</td><td>[1,2,2,3,5,6]</td><td>0，0</td></tr>
+  </tbody>
+</table>
+</div>
+<p>注意第三步：<code>nums1[3]</code> 被写成 3 之后，<code>nums1[2]</code> 上还有一个「旧的 3」，看起来重复了。不要紧——<code>i</code> 已经移到 1，<code>nums1[2]</code> 现在是一个「已经用过、可以被覆盖」的位置，下一步就被 nums2 的 2 写掉了。最后 <code>nums1[0..1] = [1, 2]</code> 是 nums1 剩下的数，原地不动，正好是对的。</p>
+
+<p>再看例子：<code>nums1 = [4, 5, 6, 0, 0, 0], m = 3</code>，<code>nums2 = [1, 2, 3], n = 3</code>。这次是 <strong>nums1 先用完</strong>，第二个循环要干活：</p>
+<div class="table-wrap">
+<table class="trace">
+  <thead><tr><th>阶段</th><th>i</th><th>j</th><th>k</th><th>做什么</th><th>写完后的 nums1</th></tr></thead>
+  <tbody>
+    <tr><td class="note">循环 1</td><td>2</td><td>2</td><td>5</td><td class="note">6 vs 3，写 6</td><td>[4,5,6,0,0,6]</td></tr>
+    <tr><td class="note">循环 1</td><td>1</td><td>2</td><td>4</td><td class="note">5 vs 3，写 5</td><td>[4,5,6,0,5,6]</td></tr>
+    <tr><td class="note">循环 1</td><td>0</td><td>2</td><td>3</td><td class="note">4 vs 3，写 4</td><td>[4,5,6,4,5,6]</td></tr>
+    <tr><td class="note">循环 2</td><td>−1</td><td>2</td><td>2</td><td class="note">i &lt; 0，搬 nums2[2] = 3</td><td>[4,5,3,4,5,6]</td></tr>
+    <tr><td class="note">循环 2</td><td>−1</td><td>1</td><td>1</td><td class="note">搬 nums2[1] = 2</td><td>[4,2,3,4,5,6]</td></tr>
+    <tr class="hit"><td class="note">循环 2</td><td>−1</td><td>0</td><td>0</td><td class="note">搬 nums2[0] = 1，j 变成 −1，结束</td><td>[1,2,3,4,5,6]</td></tr>
+  </tbody>
+</table>
+</div>
+<p>如果忘了写第二个循环，结果会停在 <code>[4, 5, 6, 4, 5, 6]</code>——这是本题最常见的错误答案。</p>
+</section>
+
+<section>
+<h2 id="code">代码</h2>
+<p>上半部分 <code>Solution</code> 是面试时要写的；下半部分是本地测试用的。</p>
+<div class="code-group">
+<div class="code-bar"><button type="button" class="tab" data-lang="python">Python</button><button type="button" class="tab" data-lang="java">Java</button><span class="code-title">三指针从后往前（推荐）</span><span class="spacer"></span><a class="run-hint" href="basics.html#run">怎么运行？</a><button type="button" class="copy">复制</button></div>
+<div class="code-body">
+<pre class="code" data-lang="python"><code class="language-python">from typing import List
+
+
+class Solution:
+    def merge(self, nums1: List[int], m: int,
+              nums2: List[int], n: int) -&gt; None:
+        i = m - 1      # 指向 nums1 里「有效部分」的最后一个数
+        j = n - 1      # 指向 nums2 的最后一个数
+        k = m + n - 1  # 指向 nums1 的最后一个格子：下一个要填的位置
+        # 两边都还有数时：比较两个「当前最大」，大的放到 k
+        while i &gt;= 0 and j &gt;= 0:
+            if nums1[i] &gt; nums2[j]:
+                nums1[k] = nums1[i]
+                i -= 1
+            else:
+                nums1[k] = nums2[j]
+                j -= 1
+            k -= 1  # 填好一个，k 往前挪
+        # 走到这里，至少有一边用完了。
+        # 如果 nums2 还有剩，它们是最小的几个，依次搬到前面。
+        # 如果剩的是 nums1，它们本来就在正确位置，不用管。
+        while j &gt;= 0:
+            nums1[k] = nums2[j]
+            j -= 1
+            k -= 1
+
+
+# ===== 以下是本地测试代码，面试时只需写上面的 Solution =====
+if __name__ == &quot;__main__&quot;:
+    s = Solution()
+    nums1 = [1, 2, 3, 0, 0, 0]
+    s.merge(nums1, 3, [2, 5, 6], 3)
+    print(nums1)  # 输出: [1, 2, 2, 3, 5, 6]
+    nums1 = [4, 5, 6, 0, 0, 0]
+    s.merge(nums1, 3, [1, 2, 3], 3)
+    print(nums1)  # 输出: [1, 2, 3, 4, 5, 6]
+    nums1 = [0]
+    s.merge(nums1, 0, [1], 1)
+    print(nums1)  # 输出: [1]</code></pre>
+<pre class="code" data-lang="java"><code class="language-java">import java.util.*;
+
+class Solution {
+    public void merge(int[] nums1, int m, int[] nums2, int n) {
+        int i = m - 1;      // 指向 nums1 里「有效部分」的最后一个数
+        int j = n - 1;      // 指向 nums2 的最后一个数
+        int k = m + n - 1;  // 指向 nums1 的最后一个格子：下一个要填的位置
+        // 两边都还有数时：比较两个「当前最大」，大的放到 k
+        while (i &gt;= 0 &amp;&amp; j &gt;= 0) {
+            if (nums1[i] &gt; nums2[j]) {
+                nums1[k] = nums1[i];
+                i--;
+            } else {
+                nums1[k] = nums2[j];
+                j--;
+            }
+            k--;  // 填好一个，k 往前挪
+        }
+        // 走到这里，至少有一边用完了。
+        // 如果 nums2 还有剩，它们是最小的几个，依次搬到前面。
+        // 如果剩的是 nums1，它们本来就在正确位置，不用管。
+        while (j &gt;= 0) {
+            nums1[k] = nums2[j];
+            j--;
+            k--;
+        }
+    }
+}
+
+// ===== 以下是本地测试代码 =====
+// 整段保存为 Main.java，运行：javac Main.java &amp;&amp; java Main
+public class Main {
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        int[] a = {1, 2, 3, 0, 0, 0};
+        s.merge(a, 3, new int[]{2, 5, 6}, 3);
+        System.out.println(Arrays.toString(a));  // 输出: [1, 2, 2, 3, 5, 6]
+        int[] b = {4, 5, 6, 0, 0, 0};
+        s.merge(b, 3, new int[]{1, 2, 3}, 3);
+        System.out.println(Arrays.toString(b));  // 输出: [1, 2, 3, 4, 5, 6]
+        int[] c = {0};
+        s.merge(c, 0, new int[]{1}, 1);
+        System.out.println(Arrays.toString(c));  // 输出: [1]
+    }
+}</code></pre>
+<button type="button" class="reveal">练习模式：先自己写一遍，写完点这里看答案</button>
+</div>
+</div>
+<div class="callout tip">
+  <div class="callout-title">更短的写法（了解即可）</div>
+  <p>两个循环可以合成一个：只要 <code>nums2</code> 还有数就继续，<code>while j &gt;= 0:</code>，里面写 <code>if i &gt;= 0 and nums1[i] &gt; nums2[j]:</code> 放 nums1 的数，<code>else</code> 放 nums2 的数。nums1 用完以后 <code>i &gt;= 0</code> 不成立，自然一直走 <code>else</code> 去搬 nums2。</p>
+  <p>它更短，但「为什么 nums1 剩下的不用管」藏得更深。面试时写上面的两段式就很好，思路清楚、不容易错。</p>
+</div>
+</section>
+
+<section>
+<h2 id="explain">代码逐行讲解</h2>
+<h3>Python 版</h3>
+<ul>
+  <li><code>def merge(self, nums1: List[int], m: int,</code> 换行 <code>nums2: List[int], n: int) -&gt; None:</code>：参数太多一行写不下时，可以在<strong>括号里面</strong>直接换行，Python 知道括号还没结束。<code>-&gt; None</code> 表示不返回东西。</li>
+  <li><code>i = m - 1</code>：注意是 <code>m - 1</code>，<strong>不是</strong> <code>len(nums1) - 1</code>。<code>nums1</code> 后面那些 0 是空位，不能拿来比较。</li>
+  <li><code>while i &gt;= 0 and j &gt;= 0:</code>：<code>while</code> 循环在条件为真时一直执行。<code>and</code> 是「并且」，两边都有数才比较。</li>
+  <li><code>if nums1[i] &gt; nums2[j]:</code> … <code>else:</code>：相等时走 <code>else</code>，放 nums2 的数。相等时放谁都对，因为两个数一样大。</li>
+  <li><code>i -= 1</code>：等价于 <code>i = i - 1</code>。Python 没有 <code>i--</code>。</li>
+  <li>第二个 <code>while j &gt;= 0:</code>：把 nums2 剩下的搬过去；如果 nums2 已经用完（<code>j == -1</code>），这个循环一次都不执行。</li>
+</ul>
+<h3>Java 版</h3>
+<ul>
+  <li><code>public void merge(int[] nums1, int m, int[] nums2, int n)</code>：<code>void</code> 表示没有返回值，修改 <code>nums1</code> 的格子就是在修改调用者手里的数组（数组是引用类型，传进来的是同一个数组）。</li>
+  <li><code>while (i &gt;= 0 &amp;&amp; j &gt;= 0)</code>：<code>&amp;&amp;</code> 是 Java 的「并且」，相当于 Python 的 <code>and</code>。Java 的条件必须写在<strong>圆括号</strong>里。</li>
+  <li><code>i--;</code>：让 <code>i</code> 减 1，等价于 <code>i = i - 1</code>。</li>
+  <li><code>new int[]{2, 5, 6}</code>：在测试代码里直接创建一个数组作为参数传进去。声明变量时可以简写成 <code>int[] a = {1, 2, 3};</code>，但作为参数传递时必须写完整的 <code>new int[]{...}</code>。</li>
+  <li><code>Arrays.toString(a)</code>：把数组转成 <code>[1, 2, 2, 3, 5, 6]</code> 这样的文字再打印。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="complexity">复杂度分析</h2>
+<div class="cx">
+  <div><div class="k">时间复杂度</div><div class="v">O(m + n)</div><p>每一轮循环都会往 <code>nums1</code> 里写一个数、<code>k</code> 减 1，总共只写 <code>m + n</code> 次（实际上 nums1 剩下的不用写，还可能更少）。</p></div>
+  <div><div class="k">空间复杂度</div><div class="v">O(1)</div><p>只用了 <code>i</code>、<code>j</code>、<code>k</code> 三个整数，直接在 <code>nums1</code> 里完成，没有开新数组。</p></div>
+</div>
+<p>对比：暴力解法时间 O((m+n) log(m+n))，它没有利用「已经有序」；「从前往后 + 复制 nums1」的做法时间 O(m+n)，但空间 O(m)。从后往前填两者兼得。</p>
+</section>
+
+<section>
+<h2 id="pitfalls">易错点</h2>
+<ul>
+  <li><strong>从前往后写</strong>：会覆盖掉 nums1 里还没比较过的数（见「核心思路」里的图）。记住：<strong>空位在后面，就从后面填</strong>。</li>
+  <li><strong>忘了第二个循环</strong>：nums1 先用完时，nums2 剩下的最小几个数没搬过去，例如 <code>[4, 5, 6] + [1, 2, 3]</code> 会得到 <code>[4, 5, 6, 4, 5, 6]</code>。</li>
+  <li><strong>多写一个「处理 nums1 剩余」的循环</strong>：不会错，但完全多余，说明没想清楚——nums1 剩下的数本来就在正确位置。</li>
+  <li><strong><code>i</code> 从 <code>len(nums1) - 1</code> 开始</strong>：会把后面占位的 0 当成真数参与比较，结果里多出 0、丢掉真数。<code>i</code> 必须从 <code>m - 1</code> 开始。</li>
+  <li><strong><code>m = 0</code> 时访问 <code>nums1[i]</code></strong>：此时 <code>i = -1</code>。在 Java 里 <code>nums1[-1]</code> 直接报 <code>ArrayIndexOutOfBoundsException</code>；在 Python 里更隐蔽——<code>nums1[-1]</code> <strong>不报错</strong>，而是取到最后一个元素（Python 的负数下标表示「倒数第几个」），会悄悄算错。所以比较之前一定要先判断 <code>i &gt;= 0</code>。用「两段式」写法时，第一个循环的条件已经保证了这一点。</li>
+  <li><strong>写成 <code>nums1 = sorted(nums1[:m] + nums2)</code></strong>：这只是让局部变量 <code>nums1</code> 指向了一个新列表，调用者的数组没变，LeetCode 判错。要改原数组得写 <code>nums1[:] = ...</code> 或者逐个赋值。</li>
+</ul>
+</section>
+
+<section>
+<h2 id="interview">面试时可以这样说</h2>
+<div class="say">
+  <p>最简单的做法是把 nums2 拷到 nums1 后面再排序，时间 O((m+n)log(m+n))，没有利用两个数组已经有序。</p>
+  <p>利用有序性可以像归并排序那样双指针合并，但从前往后写会覆盖 nums1 里还没用的数。注意到 nums1 的后面是空位，所以我从后往前填：i、j 分别指向两个数组的末尾，k 指向 nums1 的最后一格，每次把较大的那个放到 k。</p>
+  <p>可以证明 k − i 始终等于 nums2 剩余的个数，所以只要 nums2 还有数，写的位置就一定在 i 右边，不会覆盖。</p>
+  <p>第一个循环结束后，如果 nums2 还有剩，就依次搬到前面；如果剩的是 nums1，它们已经在正确位置。时间 O(m+n)，空间 O(1)。</p>
+</div>
+</section>
+
+<section>
+<h2 id="more">举一反三</h2>
+<ul>
+  <li><strong>「两个有序序列合并」→ 双指针，每次取较小（或较大）的。</strong>链表版就是 <a href="09-merge-two-lists.html">第 9 题 合并两个有序链表</a>，归并排序的核心步骤也是它（<a href="15-merge-sort.html">第 15 题 归并排序</a>）。</li>
+  <li><strong>「原地写入，前面有数据、后面有空位」→ 从后往前填</strong>，避免覆盖。同类思想：LeetCode 面试题 10.01 合并排序的数组（就是本题）、字符串里把空格替换成 <code>%20</code>（剑指 Offer 05，先算出新长度，再从后往前写）。</li>
+  <li>LeetCode 977 有序数组的平方：数组里有负数，平方后最大的一定在两头，用左右两个指针比较、<strong>从结果数组的末尾往前</strong>填，和本题的「从大到小放」是同一个想法。</li>
+  <li>同样是「一个数组上的两个指针」，<a href="02-move-zeroes.html">第 2 题 移动零</a> 是两个指针同向从前往后走，可以对比着看。</li>
+</ul>
+</section>
+
+<footer class="p-foot">
+  <button type="button" class="master-btn" data-id="3">标记为「已掌握」</button>
+  <div class="prev-next"><a class="pn prev" href="02-move-zeroes.html"><small>上一题</small>02 移动零</a><a class="pn next" href="04-best-time-stock.html"><small>下一题</small>04 买卖股票的最佳时机</a></div>
+</footer>
+</article>
+  </main>
+</div>
+<div class="scrim"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js?v=5a7f765e"></script>
+</body>
+</html>
