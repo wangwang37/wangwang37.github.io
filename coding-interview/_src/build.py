@@ -9,6 +9,7 @@
 - 片段里写 <!--CODE:name--> 或 <!--CODE:name|标题-->，
   会被替换成 name.py 和 name.java 组成的「Python / Java」切换代码块
 - _src/pages/home.html、_src/pages/basics.html  首页和语法速查的正文片段
+- 每页最上面是全站导航栏（site_nav），样式在站点根目录的 assets/site.css
 """
 import hashlib
 import html
@@ -22,6 +23,11 @@ OUT = SRC.parent
 PROBLEMS = json.loads((SRC / "problems.json").read_text("utf-8"))
 SITE_TITLE = "面试手撕代码 20 题"
 CDN = "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0"
+# 全站导航栏的栏目，和站点首页、agent/_src/build.py 里的保持一致
+SITE_SECTIONS = (("home", "首页", "index.html"),
+                 ("coding", "手撕代码", "coding-interview/index.html"),
+                 ("agent", "Agent 学习笔记", "agent/index.html"))
+SITE_CSS = OUT.parent / "assets" / "site.css"  # 全站导航栏的样式
 
 CODE_RE = re.compile(r"<!--\s*CODE:([\w-]+)(?:\|(.*?))?\s*-->")
 H2_RE = re.compile(r'<h2 id="([^"]+)">(.*?)</h2>', re.S)
@@ -33,7 +39,18 @@ def asset_version():
     h = hashlib.sha1()
     for name in ("style.css", "app.js"):
         h.update((OUT / "assets" / name).read_bytes())
+    h.update(SITE_CSS.read_bytes())
     return h.hexdigest()[:8]
+
+
+def site_nav():
+    """全站导航栏（首页 / 手撕代码 / Agent 学习笔记），本栏目高亮。"""
+    active = ' class="active" aria-current="true"'
+    links = "".join(
+        f'<a href="../{href}"{active if key == "coding" else ""}>{label}</a>'
+        for key, label, href in SITE_SECTIONS
+    )
+    return f'<nav class="sitenav" aria-label="全站导航">\n  {links}\n</nav>'
 
 
 def diff_class(d):
@@ -76,8 +93,10 @@ def page(title, desc, active, body, ver):
 <link rel="stylesheet" href="{CDN}/styles/github.min.css" media="not all and (prefers-color-scheme: dark)">
 <link rel="stylesheet" href="{CDN}/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="assets/style.css?v={ver}">
+<link rel="stylesheet" href="../assets/site.css?v={ver}">
 </head>
 <body>
+{site_nav()}
 <header class="topbar">
   <button class="nav-toggle" type="button" aria-label="打开目录">☰</button>
   <a class="brand" href="index.html"><span class="full">{SITE_TITLE}</span><span class="short">手撕 20 题</span></a>
